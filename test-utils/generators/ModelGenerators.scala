@@ -16,4 +16,13 @@
 
 package generators
 
-trait ModelGenerators {}
+import models.ConfirmAccount
+import org.scalacheck.{Arbitrary, Gen}
+
+trait ModelGenerators {
+
+  implicit lazy val arbitraryConfirmAccount: Arbitrary[ConfirmAccount] =
+    Arbitrary {
+      Gen.oneOf(ConfirmAccount.values.toSeq)
+    }
+}

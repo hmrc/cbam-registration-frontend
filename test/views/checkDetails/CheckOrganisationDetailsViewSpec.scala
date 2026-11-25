@@ -35,6 +35,6 @@ class CheckOrganisationDetailsViewSpec extends ViewTestHelpers {
       "We’ll use the EORI number linked to your account to check the details we have for your organisation.",
       ".govuk-body"
     )
-    checkLinkOnPage("Continue", "/todo", ".govuk-button")
+    checkLinkOnPage("Continue", "/cbam/registration/confirm-account", ".govuk-button")
   }
 }

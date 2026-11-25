@@ -28,7 +28,6 @@
     <p class="govuk-body">@messages("checkOrganisationDetails.p1")</p>
 
     @govukButton(
-        // TODO routing to screen 19
-        ButtonViewModel(messages("site.continue")).asLink("/todo")
+        ButtonViewModel(messages("site.continue")).asLink(controllers.checkDetails.routes.ConfirmAccountController.onPageLoad(NormalMode).url)
     )
 }
