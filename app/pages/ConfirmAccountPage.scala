@@ -20,22 +20,10 @@ import models.{ConfirmAccount, UserAnswers}
 import play.api.libs.json.JsPath
 import play.api.mvc.Call
 
-case object ConfirmAccountPage extends QuestionPage[ConfirmAccount] {
+case object ConfirmAccountPage extends QuestionPageWithoutNavigable[ConfirmAccount] {
 
   override def path: JsPath = JsPath \ toString
 
   override def toString: String = "confirmAccount"
 
-  override protected def normalModeNextPage(userAnswers: UserAnswers): Call =
-    userAnswers.get(ConfirmAccountPage) match {
-      case Some(ConfirmAccount.Yes) => Call("GET", "/todo-confirm-account-yes")
-      case Some(ConfirmAccount.No)  => controllers.checkDetails.routes.CorrectImporterSignInController.onPageLoad()
-      case _                        => controllers.routes.JourneyRecoveryController.onPageLoad()
-    }
-
-  override protected def checkModeNextPage(userAnswers: UserAnswers, hasAnswerChanged: Boolean): Call =
-    userAnswers.get(ConfirmAccountPage) match {
-      case Some(ConfirmAccount.No) => controllers.checkDetails.routes.CorrectImporterSignInController.onPageLoad()
-      case _                       => controllers.routes.JourneyRecoveryController.onPageLoad()
-    }
 }

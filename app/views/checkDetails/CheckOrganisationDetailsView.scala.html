@@ -28,6 +28,6 @@
     <p class="govuk-body">@messages("checkOrganisationDetails.p1")</p>
 
     @govukButton(
-        ButtonViewModel(messages("site.continue")).asLink(controllers.checkDetails.routes.ConfirmAccountController.onPageLoad(NormalMode).url)
+        ButtonViewModel(messages("site.continue")).asLink(controllers.checkDetails.routes.ConfirmAccountController.onPageLoad().url)
     )
 }

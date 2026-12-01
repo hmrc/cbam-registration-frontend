@@ -19,11 +19,12 @@ package controllers.checkDetails
 import connectors.UserAnswersConnector
 import controllers.actions.*
 import forms.ConfirmAccountFormProvider
-import models.Mode
+import models.ConfirmAccount.{No, Yes}
+import models.{ConfirmAccount, Mode}
 import pages.ConfirmAccountPage
 import play.api.Logging
 import play.api.i18n.{I18nSupport, MessagesApi}
-import play.api.mvc.{Action, AnyContent, MessagesControllerComponents}
+import play.api.mvc.{Action, AnyContent, Call, MessagesControllerComponents}
 import uk.gov.hmrc.play.bootstrap.frontend.controller.FrontendBaseController
 import views.html.checkDetails.ConfirmAccountView
 
@@ -50,7 +51,7 @@ class ConfirmAccountController @Inject() (
 
   private val form = formProvider()
 
-  def onPageLoad(mode: Mode): Action[AnyContent] = (identify andThen getData andThen requireData andThen checkEori) {
+  def onPageLoad(): Action[AnyContent] = (identify andThen getData andThen requireData andThen checkEori) {
     implicit request =>
       request.cdsEori match {
         case Some(cdsEori) =>
@@ -59,26 +60,33 @@ class ConfirmAccountController @Inject() (
             case Some(value) => form.fill(value)
           }
 
-          Ok(view(preparedForm, mode, organisationName, cdsEori))
+          Ok(view(preparedForm, organisationName, cdsEori))
         case None          =>
           logger.warn("[ConfirmAccountController][onPageLoad] - No CDS EORI found. Redirecting to journey recovery")
           Redirect(controllers.routes.JourneyRecoveryController.onPageLoad())
       }
   }
 
-  def onSubmit(mode: Mode): Action[AnyContent] =
+  def onSubmit(): Action[AnyContent] =
     (identify andThen getData andThen requireData andThen checkEori).async { implicit request =>
       request.cdsEori match {
         case Some(cdsEori) =>
           form
             .bindFromRequest()
             .fold(
-              formWithErrors => Future.successful(BadRequest(view(formWithErrors, mode, organisationName, cdsEori))),
+              formWithErrors => Future.successful(BadRequest(view(formWithErrors, organisationName, cdsEori))),
               value =>
                 for {
                   updatedAnswers <- Future.fromTry(request.userAnswers.set(ConfirmAccountPage, value))
                   _              <- userAnswersConnector.set(updatedAnswers)
-                } yield Redirect(ConfirmAccountPage.nextPage(mode, updatedAnswers))
+                } yield {
+                  val redirectLocation = value match {
+                    case Yes => Call("GET", "/todo-confirm-account-yes")
+                    case No  => controllers.checkDetails.routes.CorrectImporterSignInController.onPageLoad()
+                  }
+
+                  Redirect(redirectLocation)
+                }
             )
         case None          =>
           logger.warn("[ConfirmAccountController][onSubmit] - No CDS EORI found. Redirecting to journey recovery")

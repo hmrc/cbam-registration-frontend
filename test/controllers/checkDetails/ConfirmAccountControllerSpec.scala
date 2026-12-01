@@ -20,7 +20,7 @@ import base.SpecBase
 import controllers.actions.EoriCheckAction
 import forms.ConfirmAccountFormProvider
 import models.requests.DataRequest
-import models.{ConfirmAccount, NormalMode}
+import models.ConfirmAccount
 import org.mockito.ArgumentMatchers.any
 import org.mockito.Mockito.when
 import org.scalatestplus.mockito.MockitoSugar
@@ -36,7 +36,7 @@ import scala.concurrent.{ExecutionContext, Future}
 
 class ConfirmAccountControllerSpec extends SpecBase with MockitoSugar {
 
-  lazy val confirmAccountRoute = routes.ConfirmAccountController.onPageLoad(NormalMode).url
+  lazy val confirmAccountRoute = routes.ConfirmAccountController.onPageLoad().url
 
   val formProvider = new ConfirmAccountFormProvider()
   val form         = formProvider()
@@ -63,7 +63,7 @@ class ConfirmAccountControllerSpec extends SpecBase with MockitoSugar {
         val view = application.injector.instanceOf[ConfirmAccountView]
 
         status(result)          mustEqual OK
-        contentAsString(result) mustEqual view(form, NormalMode, organisationName, eori)(
+        contentAsString(result) mustEqual view(form, organisationName, eori)(
           request,
           messages(application)
         ).toString
@@ -86,7 +86,6 @@ class ConfirmAccountControllerSpec extends SpecBase with MockitoSugar {
         status(result)          mustEqual OK
         contentAsString(result) mustEqual view(
           form.fill(ConfirmAccount.values.head),
-          NormalMode,
           organisationName,
           eori
         )(
@@ -148,7 +147,7 @@ class ConfirmAccountControllerSpec extends SpecBase with MockitoSugar {
         val result = route(application, request).value
 
         status(result)          mustEqual BAD_REQUEST
-        contentAsString(result) mustEqual view(boundForm, NormalMode, organisationName, eori)(
+        contentAsString(result) mustEqual view(boundForm, organisationName, eori)(
           request,
           messages(application)
         ).toString

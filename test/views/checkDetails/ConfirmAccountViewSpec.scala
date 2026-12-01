@@ -17,7 +17,6 @@
 package views.checkDetails
 
 import forms.ConfirmAccountFormProvider
-import models.NormalMode
 import play.twirl.api.Html
 import utils.ViewTestHelpers
 import views.html.checkDetails.ConfirmAccountView
@@ -27,7 +26,7 @@ class ConfirmAccountViewSpec extends ViewTestHelpers {
   private val form = new ConfirmAccountFormProvider()()
 
   implicit val viewTest: ViewTest = new ViewTest {
-    override val page: Html          = inject[ConfirmAccountView].apply(form, NormalMode, "ABC Limited", "GB123456789000")
+    override val page: Html          = inject[ConfirmAccountView].apply(form, "ABC Limited", "GB123456789000")
     override val pageTitle: String   = "Confirm account details"
     override val pageHeading: String = "Confirm account details"
   }
@@ -52,6 +51,6 @@ class ConfirmAccountViewSpec extends ViewTestHelpers {
     )
     checkButton("Save and continue", "#continue")
     checkLinkOnPage("Save and come back later", "/todo-answers-saved", ".govuk-button-group a")
-    checkFormCall(controllers.checkDetails.routes.ConfirmAccountController.onSubmit(NormalMode).url)
+    checkFormCall(controllers.checkDetails.routes.ConfirmAccountController.onSubmit().url)
   }
 }
