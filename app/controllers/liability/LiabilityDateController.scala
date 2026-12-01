@@ -43,7 +43,7 @@ class LiabilityDateController @Inject() (
 
     request.userAnswers.liabilityDetails match {
       case Some(details) =>
-        val registrationDeadline = details.liabilityStartDate.plusMonths(1)
+        val registrationDeadline = details.liabilityStartDate.plusDays(30)
         val isLate               = LocalDate.now(ZoneId.of("Europe/London")).isAfter(registrationDeadline)
 
         Ok(

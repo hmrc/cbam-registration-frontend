@@ -85,7 +85,7 @@ class LiabilityDateViewSpec extends ViewTestHelpers {
         checkElementDoesNotExist("#threshold-reached")
         checkElementDoesNotExist("#guidance")
 
-        checkLinkOnPage("Save and continue", checkOrganisationDetailsUrl, ".govuk-button")
+        checkLinkOnPage("Continue", checkOrganisationDetailsUrl, ".govuk-button")
         checkLinkOnPage("Save and come back later", "/todo-answers-saved", ".govuk-button-group > .govuk-link")
       }
 
@@ -111,7 +111,7 @@ class LiabilityDateViewSpec extends ViewTestHelpers {
             isForwardLook = true,
             liabilityStartDate = LocalDate.of(2027, 3, 10),
             backwardLookDate = Some(LocalDate.of(2027, 4, 15)),
-            registrationDeadline = LocalDate.of(2027, 4, 10),
+            registrationDeadline = LocalDate.of(2027, 4, 9),
             isLate = false
           )
 
@@ -132,7 +132,7 @@ class LiabilityDateViewSpec extends ViewTestHelpers {
             isForwardLook = false,
             liabilityStartDate = LocalDate.of(2027, 3, 1),
             backwardLookDate = Some(LocalDate.of(2027, 2, 15)),
-            registrationDeadline = LocalDate.of(2027, 4, 1),
+            registrationDeadline = LocalDate.of(2027, 3, 31),
             isLate = false
           )
 
@@ -149,7 +149,7 @@ class LiabilityDateViewSpec extends ViewTestHelpers {
         )
 
         checkContentOnPage(
-          "You must submit your registration by 1 April 2027. If your submission is late, you may be charged a penalty.",
+          "You must submit your registration by 31 March 2027. If your submission is late, you may be charged a penalty.",
           ".govuk-body:nth-of-type(4)"
         )
 
@@ -162,7 +162,7 @@ class LiabilityDateViewSpec extends ViewTestHelpers {
 
         checkElementDoesNotExist("#forward-look-explanation")
 
-        checkLinkOnPage("Save and continue", checkOrganisationDetailsUrl, ".govuk-button")
+        checkLinkOnPage("Continue", checkOrganisationDetailsUrl, ".govuk-button")
         checkLinkOnPage("Save and come back later", "/todo-answers-saved", ".govuk-button-group > .govuk-link")
       }
 
@@ -172,12 +172,12 @@ class LiabilityDateViewSpec extends ViewTestHelpers {
             isForwardLook = false,
             liabilityStartDate = LocalDate.of(2027, 3, 1),
             backwardLookDate = Some(LocalDate.of(2027, 2, 15)),
-            registrationDeadline = LocalDate.of(2027, 4, 1),
+            registrationDeadline = LocalDate.of(2027, 3, 31),
             isLate = true
           )
 
         checkContentOnPage(
-          "Your deadline to submit your CBAM registration was 1 April 2027. Submit your registration as soon as possible. Late submissions may be charged a penalty.",
+          "Your deadline to submit your CBAM registration was 31 March 2027. Submit your registration as soon as possible. Late submissions may be charged a penalty.",
           ".govuk-body:nth-of-type(4)"
         )
       }
