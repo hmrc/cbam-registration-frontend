@@ -34,13 +34,14 @@ class ConfirmAccountViewSpec extends ViewTestHelpers {
   "ConfirmAccount view" should {
 
     basicChecks()
-    checkContentOnPage("We found these details linked to your account", ".govuk-body")
+    checkElementExists("h1.govuk-heading-l")
+    checkContentOnPage("We found these details linked to your account.", ".govuk-body")
     checkContentOnPage("Organisation name", ".govuk-summary-list__row:nth-of-type(1) .govuk-summary-list__key")
     checkContentOnPage("ABC Limited", ".govuk-summary-list__row:nth-of-type(1) .govuk-summary-list__value")
     checkContentOnPage("EORI number", ".govuk-summary-list__row:nth-of-type(2) .govuk-summary-list__key")
     checkContentOnPage("GB123456789000", ".govuk-summary-list__row:nth-of-type(2) .govuk-summary-list__value")
     checkContentOnPage(
-      "Are these the details of the importer you're registering for CBAM?",
+      "Are these the details of the importer you’re registering for CBAM?",
       ".govuk-fieldset__legend--m"
     )
     checkRadioButton("Yes", selected = false, ".govuk-radios__item:nth-of-type(1)")

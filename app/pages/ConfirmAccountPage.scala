@@ -20,7 +20,7 @@ import models.{ConfirmAccount, UserAnswers}
 import play.api.libs.json.JsPath
 import play.api.mvc.Call
 
-case object ConfirmAccountPage extends QuestionPageWithoutNavigable[ConfirmAccount] {
+case object ConfirmAccountPage extends QuestionPageWithoutNavigable[Boolean] {
 
   override def path: JsPath = JsPath \ toString
 

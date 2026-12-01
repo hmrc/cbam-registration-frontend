@@ -16,43 +16,30 @@
 
 package models
 
-import org.scalacheck.Arbitrary.arbitrary
-import org.scalacheck.Gen
-import org.scalatestplus.scalacheck.ScalaCheckPropertyChecks
 import org.scalatest.matchers.must.Matchers
-import org.scalatest.OptionValues
 import org.scalatest.wordspec.AnyWordSpec
-import play.api.libs.json.{JsError, JsString, Json}
+import play.api.i18n.{Messages, MessagesApi}
+import play.api.inject.guice.GuiceApplicationBuilder
+import play.api.test.FakeRequest
+import uk.gov.hmrc.govukfrontend.views.Aliases.Text
 
-class ConfirmAccountSpec extends AnyWordSpec with Matchers with ScalaCheckPropertyChecks with OptionValues {
+class ConfirmAccountSpec extends AnyWordSpec with Matchers {
+
+  private implicit val messages: Messages =
+    new GuiceApplicationBuilder().build().injector.instanceOf[MessagesApi].preferred(FakeRequest())
 
   "ConfirmAccount" must {
 
-    "deserialise valid values" in {
-
-      val gen = Gen.oneOf(ConfirmAccount.values.toSeq)
-
-      forAll(gen) { confirmAccount =>
-        JsString(confirmAccount.toString).validate[ConfirmAccount].asOpt.value mustEqual confirmAccount
-      }
+    "map the yes and no options to true and false" in {
+      ConfirmAccount.values mustEqual Seq(("yes", true), ("no", false))
     }
 
-    "fail to deserialise invalid values" in {
+    "build the radio options with boolean values" in {
+      val options = ConfirmAccount.options
 
-      val gen = arbitrary[String] suchThat (!ConfirmAccount.values.map(_.toString).contains(_))
-
-      forAll(gen) { invalidValue =>
-        JsString(invalidValue).validate[ConfirmAccount] mustEqual JsError("error.invalid")
-      }
-    }
-
-    "serialise" in {
-
-      val gen = Gen.oneOf(ConfirmAccount.values.toSeq)
-
-      forAll(gen) { confirmAccount =>
-        Json.toJson(confirmAccount) mustEqual JsString(confirmAccount.toString)
-      }
+      options.map(_.content) mustEqual Seq(Text("Yes"), Text("No, I need to register a different importer"))
+      options.map(_.value)   mustEqual Seq(Some("true"), Some("false"))
+      options.map(_.id)      mustEqual Seq(Some("value_0"), Some("value_1"))
     }
   }
 }

@@ -16,24 +16,24 @@
 
 package forms
 
-import forms.behaviours.OptionFieldBehaviours
-import models.ConfirmAccount
+import forms.behaviours.BooleanFieldBehaviours
 import play.api.data.FormError
 
-class ConfirmAccountFormProviderSpec extends OptionFieldBehaviours {
+class ConfirmAccountFormProviderSpec extends BooleanFieldBehaviours {
+
+  val requiredKey = "confirmAccount.error.required"
+  val invalidKey  = "error.boolean"
 
   val form = new ConfirmAccountFormProvider()()
 
   ".value" must {
 
-    val fieldName   = "value"
-    val requiredKey = "confirmAccount.error.required"
+    val fieldName = "value"
 
-    behave like optionsField[ConfirmAccount](
+    behave like booleanField(
       form,
       fieldName,
-      validValues = ConfirmAccount.values,
-      invalidError = FormError(fieldName, "error.invalid")
+      invalidError = FormError(fieldName, invalidKey)
     )
 
     behave like mandatoryField(

@@ -27,19 +27,16 @@ object ConfirmAccount extends Enumerable.Implicits {
   case object Yes extends WithName("yes") with ConfirmAccount
   case object No extends WithName("no") with ConfirmAccount
 
-  val values: Seq[ConfirmAccount] = Seq(
-    Yes,
-    No
+  val values: Seq[(String, Boolean)] = Seq(
+    ("yes", true),
+    ("no", false)
   )
 
-  def options(implicit messages: Messages): Seq[RadioItem] = values.zipWithIndex.map { case (value, index) =>
+  def options(implicit messages: Messages): Seq[RadioItem] = values.zipWithIndex.map { case ((name, value), index) =>
     RadioItem(
-      content = Text(messages(s"confirmAccount.${value.toString}")),
+      content = Text(messages(s"confirmAccount.$name")),
       value = Some(value.toString),
       id = Some(s"value_$index")
     )
   }
-
-  implicit val enumerable: Enumerable[ConfirmAccount] =
-    Enumerable(values.map(v => v.toString -> v): _*)
 }

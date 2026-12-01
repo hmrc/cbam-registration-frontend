@@ -33,10 +33,10 @@ class EoriCheckActionImpl @Inject() (implicit val executionContext: ExecutionCon
     Future.successful {
       (request.hasEori, request.cdsEori) match {
         case (false, _)      =>
-          logger.warn("[EoriCheckAction][filter] - The request contains no EORI. Redirecting to no EORI number page")
+          logger.info("[EoriCheckAction][filter] - The request contains no EORI. Redirecting to no EORI number page")
           Some(Redirect(routes.NoEORINumberController.onPageLoad()))
         case (true, None)    =>
-          logger.warn(
+          logger.info(
             "[EoriCheckAction][filter] - The request contains no CDS enrolment. Redirecting to subscribe to CDS page"
           )
           Some(Redirect(routes.NeedToSubscribeCDSController.onPageLoad()))

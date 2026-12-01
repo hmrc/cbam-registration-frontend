@@ -81,8 +81,8 @@ class ConfirmAccountController @Inject() (
                   _              <- userAnswersConnector.set(updatedAnswers)
                 } yield {
                   val redirectLocation = value match {
-                    case Yes => Call("GET", "/todo-confirm-account-yes")
-                    case No  => controllers.checkDetails.routes.CorrectImporterSignInController.onPageLoad()
+                    case true  => Call("GET", "/todo-confirm-account-yes")
+                    case false => controllers.checkDetails.routes.CorrectImporterSignInController.onPageLoad()
                   }
 
                   Redirect(redirectLocation)

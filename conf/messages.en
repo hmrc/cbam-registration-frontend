@@ -182,12 +182,10 @@ liabilityDate.deadline.late = Your deadline to submit your CBAM registration was
 
 confirmAccount.title = Confirm account details
 confirmAccount.heading = Confirm account details
-confirmAccount.p1 = We found these details linked to your account
+confirmAccount.p1 = We found these details linked to your account.
 confirmAccount.organisationName = Organisation name
 confirmAccount.eoriNumber = EORI number
-confirmAccount.legend = Are these the details of the importer you''re registering for CBAM?
+confirmAccount.legend = Are these the details of the importer you’re registering for CBAM?
 confirmAccount.yes = Yes
 confirmAccount.no = No, I need to register a different importer
-confirmAccount.checkYourAnswersLabel = Confirm account details
-confirmAccount.error.required = Select yes if these are the details of the importer you''re registering for CBAM
-confirmAccount.change.hidden = ConfirmAccount
+confirmAccount.error.required = Select yes if these are the details of the importer you’re registering for CBAM

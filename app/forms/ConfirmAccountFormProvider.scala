@@ -24,8 +24,8 @@ import models.ConfirmAccount
 
 class ConfirmAccountFormProvider @Inject() extends Mappings {
 
-  def apply(): Form[ConfirmAccount] =
+  def apply(): Form[Boolean] =
     Form(
-      "value" -> enumerable[ConfirmAccount]("confirmAccount.error.required")
+      "value" -> boolean("confirmAccount.error.required")
     )
 }

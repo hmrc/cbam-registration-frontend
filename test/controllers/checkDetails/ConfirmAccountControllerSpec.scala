@@ -20,7 +20,6 @@ import base.SpecBase
 import controllers.actions.EoriCheckAction
 import forms.ConfirmAccountFormProvider
 import models.requests.DataRequest
-import models.ConfirmAccount
 import org.mockito.ArgumentMatchers.any
 import org.mockito.Mockito.when
 import org.scalatestplus.mockito.MockitoSugar
@@ -72,7 +71,7 @@ class ConfirmAccountControllerSpec extends SpecBase with MockitoSugar {
 
     "populate the view correctly on a GET when the question has previously been answered" in {
 
-      val userAnswers = emptyUserAnswers.withPage(ConfirmAccountPage, ConfirmAccount.values.head)
+      val userAnswers = emptyUserAnswers.withPage(ConfirmAccountPage, true)
 
       val application = applicationBuilder(userAnswers = Some(userAnswers), cdsEori = Some(eori)).build()
 
@@ -85,7 +84,7 @@ class ConfirmAccountControllerSpec extends SpecBase with MockitoSugar {
 
         status(result)          mustEqual OK
         contentAsString(result) mustEqual view(
-          form.fill(ConfirmAccount.values.head),
+          form.fill(true),
           organisationName,
           eori
         )(
@@ -104,7 +103,7 @@ class ConfirmAccountControllerSpec extends SpecBase with MockitoSugar {
       running(application) {
         val request =
           FakeRequest(POST, confirmAccountRoute)
-            .withFormUrlEncodedBody(("value", ConfirmAccount.Yes.toString))
+            .withFormUrlEncodedBody(("value", "true"))
 
         val result = route(application, request).value
 
@@ -122,7 +121,7 @@ class ConfirmAccountControllerSpec extends SpecBase with MockitoSugar {
       running(application) {
         val request =
           FakeRequest(POST, confirmAccountRoute)
-            .withFormUrlEncodedBody(("value", ConfirmAccount.No.toString))
+            .withFormUrlEncodedBody(("value", "false"))
 
         val result = route(application, request).value
 
@@ -175,7 +174,7 @@ class ConfirmAccountControllerSpec extends SpecBase with MockitoSugar {
       running(application) {
         val request =
           FakeRequest(POST, confirmAccountRoute)
-            .withFormUrlEncodedBody(("value", ConfirmAccount.values.head.toString))
+            .withFormUrlEncodedBody(("value", "true"))
 
         val result = route(application, request).value
 
@@ -206,7 +205,7 @@ class ConfirmAccountControllerSpec extends SpecBase with MockitoSugar {
       running(application) {
         val request =
           FakeRequest(POST, confirmAccountRoute)
-            .withFormUrlEncodedBody(("value", ConfirmAccount.values.head.toString))
+            .withFormUrlEncodedBody(("value", "true"))
 
         val result = route(application, request).value
 
@@ -236,7 +235,7 @@ class ConfirmAccountControllerSpec extends SpecBase with MockitoSugar {
       running(application) {
         val request =
           FakeRequest(POST, confirmAccountRoute)
-            .withFormUrlEncodedBody(("value", ConfirmAccount.values.head.toString))
+            .withFormUrlEncodedBody(("value", "true"))
 
         val result = route(application, request).value
 
@@ -270,7 +269,7 @@ class ConfirmAccountControllerSpec extends SpecBase with MockitoSugar {
       running(application) {
         val request =
           FakeRequest(POST, confirmAccountRoute)
-            .withFormUrlEncodedBody(("value", ConfirmAccount.values.head.toString))
+            .withFormUrlEncodedBody(("value", "true"))
 
         val result = route(application, request).value
 
