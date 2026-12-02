@@ -16,7 +16,6 @@
 
 package forms.importDetails
 
-import forms.SectorsToImportFormProvider
 import forms.behaviours.CheckboxFieldBehaviours
 
 class SectorsToImportFormProviderSpec extends CheckboxFieldBehaviours {
@@ -30,7 +29,7 @@ class SectorsToImportFormProviderSpec extends CheckboxFieldBehaviours {
 
     "bind a string successfully" in {
       val result = form.bind(Map(s"$fieldName[0]" -> "example"))
-      result.get mustEqual Set("example")
+      result.get mustEqual List("example")
       result.errors mustBe empty
     }
 

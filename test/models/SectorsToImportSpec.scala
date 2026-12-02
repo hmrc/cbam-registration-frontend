@@ -26,8 +26,8 @@ class SectorsToImportSpec extends SpecBase {
 
     "generate a list of checkbox items from a list of Strings" in {
 
-      val listItems             = Seq("Aluminium", "Cement", "Fertiliser")
-      val expectedCheckboxItems = Seq(
+      val listItems             = List("Aluminium", "Cement", "Fertiliser")
+      val expectedCheckboxItems = List(
         CheckboxItemViewModel(
           content = Text("Aluminium"),
           fieldId = "value",
@@ -47,7 +47,7 @@ class SectorsToImportSpec extends SpecBase {
           value = "Fertiliser"
         )
       )
-      val checkboxItems         = SectorsToImport.checkboxItems(listItems)(messages(app))
+      val checkboxItems         = SectorsToImport.checkboxItems(listItems)
 
       checkboxItems mustBe expectedCheckboxItems
     }

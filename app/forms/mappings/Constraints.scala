@@ -16,10 +16,9 @@
 
 package forms.mappings
 
-import config.CurrencyFormatter
-import java.time.LocalDate
-
 import play.api.data.validation.{Constraint, Invalid, Valid}
+
+import java.time.LocalDate
 
 trait Constraints {
 
@@ -34,7 +33,7 @@ trait Constraints {
   protected def minimumValue[A](minimum: A, errorKey: String)(implicit ev: Ordering[A]): Constraint[A] =
     Constraint { input =>
 
-      import ev._
+      import ev.*
 
       if (input >= minimum) {
         Valid
@@ -46,7 +45,7 @@ trait Constraints {
   protected def maximumValue[A](maximum: A, errorKey: String)(implicit ev: Ordering[A]): Constraint[A] =
     Constraint { input =>
 
-      import ev._
+      import ev.*
 
       if (input <= maximum) {
         Valid
@@ -58,7 +57,7 @@ trait Constraints {
   protected def inRange[A](minimum: A, maximum: A, errorKey: String)(implicit ev: Ordering[A]): Constraint[A] =
     Constraint { input =>
 
-      import ev._
+      import ev.*
 
       if (input >= minimum && input <= maximum) {
         Valid
@@ -99,29 +98,29 @@ trait Constraints {
         Valid
     }
 
-  protected def nonEmptySet(errorKey: String): Constraint[Set[_]] =
+  protected def nonEmptyList(errorKey: String): Constraint[List[_]] =
     Constraint {
-      case set if set.nonEmpty =>
+      case list if list.nonEmpty =>
         Valid
-      case _                   =>
+      case _                     =>
         Invalid(errorKey)
     }
 
-  protected def minimumCurrency(minimum: BigDecimal, errorKey: String): Constraint[BigDecimal] =
+  protected def minimumCurrency(minimum: BigDecimal, errorKey: String, args: Any*): Constraint[BigDecimal] =
     Constraint { input =>
       if (input >= minimum) {
         Valid
       } else {
-        Invalid(errorKey, CurrencyFormatter.currencyFormat(minimum))
+        Invalid(errorKey, args: _*)
       }
     }
 
-  protected def maximumCurrency(maximum: BigDecimal, errorKey: String): Constraint[BigDecimal] =
+  protected def maximumCurrency(maximum: BigDecimal, errorKey: String, args: Any*): Constraint[BigDecimal] =
     Constraint { input =>
       if (input <= maximum) {
         Valid
       } else {
-        Invalid(errorKey, CurrencyFormatter.currencyFormat(maximum))
+        Invalid(errorKey, args: _*)
       }
     }
 }

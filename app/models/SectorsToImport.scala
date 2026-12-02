@@ -16,14 +16,13 @@
 
 package models
 
-import play.api.i18n.Messages
 import uk.gov.hmrc.govukfrontend.views.viewmodels.checkboxes.CheckboxItem
 import uk.gov.hmrc.govukfrontend.views.viewmodels.content.Text
 import viewmodels.govuk.checkbox.*
 
 object SectorsToImport {
 
-  def checkboxItems(sectorList: Seq[String])(implicit messages: Messages): Seq[CheckboxItem] =
+  def checkboxItems(sectorList: List[String]): List[CheckboxItem] =
     sectorList.zipWithIndex.map { case (sector, idx) =>
       CheckboxItemViewModel(
         content = Text(sector),

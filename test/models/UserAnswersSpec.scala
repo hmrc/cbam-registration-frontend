@@ -183,4 +183,33 @@ class UserAnswersSpec extends SpecBase {
       }
     }
   }
+
+  ".getExistingImportWeightAnswers" should {
+
+    "return an empty Map when there are no existing answers" in {
+      emptyUserAnswers.getExistingImportWeightAnswers mustBe Map()
+    }
+
+    "return any existing weight answers as key/value pairs" in {
+      val userAnswers = emptyUserAnswers
+        .withPage(ImportWeightPage("cardboard"), BigDecimal(50))
+        .withPage(ImportWeightPage("titanium"), BigDecimal(20))
+        .withPage(ImportWeightPage("silicon"), BigDecimal(80))
+
+      userAnswers.getExistingImportWeightAnswers mustBe Map(
+        "importWeight-cardboard" -> BigDecimal(50),
+        "importWeight-titanium"  -> BigDecimal(20),
+        "importWeight-silicon"   -> BigDecimal(80)
+      )
+    }
+
+    "not return irrelevant answers" in {
+      val userAnswers = emptyUserAnswers
+        .withPage(ForwardLookingThresholdPage, true)
+        .withPage(ExpectToExceedThresholdPage, LocalDate.of(2027, 3, 20))
+        .withPage(SectorsToImportPage, List("cardboard", "titanium", "silicon"))
+
+      userAnswers.getExistingImportWeightAnswers mustBe Map()
+    }
+  }
 }

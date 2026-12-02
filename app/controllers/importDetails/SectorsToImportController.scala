@@ -18,7 +18,7 @@ package controllers.importDetails
 
 import connectors.UserAnswersConnector
 import controllers.actions.*
-import forms.SectorsToImportFormProvider
+import forms.importDetails.SectorsToImportFormProvider
 import models.{Mode, SectorsToImport}
 import pages.SectorsToImportPage
 import play.api.data.Form
@@ -43,7 +43,7 @@ class SectorsToImportController @Inject() (
     extends FrontendBaseController
     with I18nSupport {
 
-  val form: Form[Set[String]] = formProvider()
+  val form: Form[List[String]] = formProvider()
 
   def onPageLoad(mode: Mode): Action[AnyContent] = (identify andThen getData andThen requireData) { implicit request =>
 
@@ -53,7 +53,7 @@ class SectorsToImportController @Inject() (
     }
 
     // TODO: call external API to retrieve list of sectors
-    val sectorList    = Seq("Aluminium", "Cement", "Fertiliser", "Hydrogen", "Iron and steel")
+    val sectorList    = List("Aluminium", "Cement", "Fertiliser", "Hydrogen", "Iron and steel")
     val checkboxItems = SectorsToImport.checkboxItems(sectorList)
 
     Ok(view(preparedForm, checkboxItems, mode))
@@ -66,7 +66,7 @@ class SectorsToImportController @Inject() (
         .fold(
           formWithErrors =>
             // TODO: call external API to retrieve list of sectors
-            val sectorList    = Seq("Aluminium", "Cement", "Fertiliser", "Hydrogen", "Iron and steel")
+            val sectorList    = List("Aluminium", "Cement", "Fertiliser", "Hydrogen", "Iron and steel")
             val checkboxItems = SectorsToImport.checkboxItems(sectorList)
 
             Future.successful(BadRequest(view(formWithErrors, checkboxItems, mode)))

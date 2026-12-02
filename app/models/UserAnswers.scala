@@ -67,6 +67,18 @@ final case class UserAnswers(
     }
   }
 
+  def getExistingImportWeightAnswers(implicit rds: Reads[BigDecimal]): Map[String, BigDecimal] =
+    data
+      .asOpt[JsObject]
+      .map(
+        _.fields
+          .collect {
+            case (key, value) if key.startsWith(s"importWeight-") => key -> value.as[BigDecimal]
+          }
+          .toMap
+      )
+      .getOrElse(Map.empty)
+
   def get[A](page: Gettable[A])(implicit rds: Reads[A]): Option[A] =
     Reads.optionNoError(Reads.at(page.path)).reads(data).getOrElse(None)
 

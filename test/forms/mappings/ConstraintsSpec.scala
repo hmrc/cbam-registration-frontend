@@ -16,15 +16,14 @@
 
 package forms.mappings
 
-import java.time.LocalDate
-
-import config.CurrencyFormatter
 import generators.Generators
 import org.scalacheck.Gen
-import org.scalatestplus.scalacheck.ScalaCheckPropertyChecks
 import org.scalatest.matchers.must.Matchers
 import org.scalatest.wordspec.AnyWordSpec
+import org.scalatestplus.scalacheck.ScalaCheckPropertyChecks
 import play.api.data.validation.{Invalid, Valid}
+
+import java.time.LocalDate
 
 class ConstraintsSpec extends AnyWordSpec with Matchers with ScalaCheckPropertyChecks with Generators with Constraints {
 
@@ -195,7 +194,7 @@ class ConstraintsSpec extends AnyWordSpec with Matchers with ScalaCheckPropertyC
 
     "return Invalid for a number below the threshold" in {
       val result = minimumCurrency(1, "error.min").apply(0.99)
-      result mustEqual Invalid("error.min", CurrencyFormatter.currencyFormat(1))
+      result mustEqual Invalid("error.min")
     }
   }
 
@@ -213,7 +212,7 @@ class ConstraintsSpec extends AnyWordSpec with Matchers with ScalaCheckPropertyC
 
     "return Invalid for a number above the threshold" in {
       val result = maximumCurrency(1, "error.max").apply(1.01)
-      result mustEqual Invalid("error.max", CurrencyFormatter.currencyFormat(1))
+      result mustEqual Invalid("error.max")
     }
   }
 }

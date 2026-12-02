@@ -28,4 +28,10 @@ case class LiabilityDetails(liabilityStartDate: LocalDate, isForwardLookEarliest
     val dateFormatter       = DateTimeFormats.dateTimeFormat()
     dateFormatter.format(liabilityStartDate)
   }
+
+  def liabilityPeriodEndDateString(implicit messages: Messages): String = {
+    implicit val lang: Lang = messages.lang
+    val dateFormatter       = DateTimeFormats.dateTimeFormat()
+    dateFormatter.format(liabilityStartDate.plusMonths(12))
+  }
 }

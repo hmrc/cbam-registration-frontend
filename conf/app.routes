@@ -70,3 +70,8 @@ GET        /confirm-account                               controllers.checkDetai
 POST       /confirm-account                               controllers.checkDetails.ConfirmAccountController.onSubmit()
 
 GET         /estimated-goods                              controllers.importDetails.EstimatedGoodsController.onPageLoad()
+
+GET        /:sectorType-expected                          controllers.importDetails.ImportWeightController.onPageLoad(sectorType: String, mode: Mode = NormalMode)
+POST       /:sectorType-expected                          controllers.importDetails.ImportWeightController.onSubmit(sectorType: String, mode: Mode = NormalMode)
+GET        /change-:sectorType-expected                   controllers.importDetails.ImportWeightController.onPageLoad(sectorType: String, mode: Mode = CheckMode)
+POST       /change-:sectorType-expected                   controllers.importDetails.ImportWeightController.onSubmit(sectorType: String, mode: Mode = CheckMode)
