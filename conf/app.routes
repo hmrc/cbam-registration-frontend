@@ -65,3 +65,5 @@ GET         /change-which-sectors                         controllers.importDeta
 POST        /change-which-sectors                         controllers.importDetails.SectorsToImportController.onSubmit(mode: Mode = CheckMode)
 
 GET        /liability-date                                controllers.liability.LiabilityDateController.onPageLoad()
+
+GET         /estimated-goods                              controllers.importDetails.EstimatedGoodsController.onPageLoad()
