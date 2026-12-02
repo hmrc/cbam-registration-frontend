@@ -65,3 +65,6 @@ GET         /change-which-sectors                         controllers.importDeta
 POST        /change-which-sectors                         controllers.importDetails.SectorsToImportController.onSubmit(mode: Mode = CheckMode)
 
 GET        /liability-date                                controllers.liability.LiabilityDateController.onPageLoad()
+
+GET        /confirm-account                               controllers.checkDetails.ConfirmAccountController.onPageLoad()
+POST       /confirm-account                               controllers.checkDetails.ConfirmAccountController.onSubmit()
