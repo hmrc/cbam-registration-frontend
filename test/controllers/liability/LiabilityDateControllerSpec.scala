@@ -106,7 +106,7 @@ class LiabilityDateControllerSpec extends SpecBase {
             expectedIsForwardLook = true,
             expectedLiabilityStartDate = forwardLookDate,
             expectedBackwardLookDate = None,
-            expectedDeadline = forwardLookDate.plusMonths(1),
+            expectedDeadline = forwardLookDate.plusDays(30),
             expectedIsLate = false
           )
         }
@@ -120,7 +120,7 @@ class LiabilityDateControllerSpec extends SpecBase {
             expectedIsForwardLook = true,
             expectedLiabilityStartDate = forwardLookDate,
             expectedBackwardLookDate = Some(backwardLookDate),
-            expectedDeadline = forwardLookDate.plusMonths(1),
+            expectedDeadline = forwardLookDate.plusDays(30),
             expectedIsLate = true
           )
         }
@@ -134,7 +134,7 @@ class LiabilityDateControllerSpec extends SpecBase {
             expectedIsForwardLook = true,
             expectedLiabilityStartDate = forwardLookDate,
             expectedBackwardLookDate = Some(backwardLookDate),
-            expectedDeadline = forwardLookDate.plusMonths(1),
+            expectedDeadline = forwardLookDate.plusDays(30),
             expectedIsLate = true
           )
         }
@@ -148,7 +148,7 @@ class LiabilityDateControllerSpec extends SpecBase {
             expectedIsForwardLook = true,
             expectedLiabilityStartDate = firstOfThisMonth,
             expectedBackwardLookDate = Some(backwardLookDate),
-            expectedDeadline = firstOfThisMonth.plusMonths(1),
+            expectedDeadline = firstOfThisMonth.plusDays(30),
             expectedIsLate = false
           )
         }
@@ -164,7 +164,7 @@ class LiabilityDateControllerSpec extends SpecBase {
             expectedIsForwardLook = false,
             expectedLiabilityStartDate = firstOfThisMonth,
             expectedBackwardLookDate = Some(backwardLookDate),
-            expectedDeadline = firstOfThisMonth.plusMonths(1),
+            expectedDeadline = firstOfThisMonth.plusDays(30),
             expectedIsLate = false
           )
         }
@@ -175,7 +175,7 @@ class LiabilityDateControllerSpec extends SpecBase {
             expectedIsForwardLook = false,
             expectedLiabilityStartDate = firstOfThisMonth,
             expectedBackwardLookDate = Some(firstOfThisMonth),
-            expectedDeadline = firstOfThisMonth.plusMonths(1),
+            expectedDeadline = firstOfThisMonth.plusDays(30),
             expectedIsLate = false
           )
         }
@@ -189,15 +189,14 @@ class LiabilityDateControllerSpec extends SpecBase {
             expectedIsForwardLook = false,
             expectedLiabilityStartDate = firstOfThisMonth.minusMonths(2),
             expectedBackwardLookDate = Some(backwardLookDate),
-            expectedDeadline = firstOfThisMonth.minusMonths(1),
+            expectedDeadline = firstOfThisMonth.minusMonths(2).plusDays(30),
             expectedIsLate = true
           )
         }
       }
 
       "show the on time content when today is the registration deadline" in {
-        val forwardLookDate = today.minusMonths(1)
-        assume(forwardLookDate.plusMonths(1) == today, "today has no matching day in the previous month")
+        val forwardLookDate = today.minusDays(30)
 
         checkPage(
           forwardLookOnly(forwardLookDate),
@@ -210,14 +209,14 @@ class LiabilityDateControllerSpec extends SpecBase {
       }
 
       "show the late content when today is after the registration deadline" in {
-        val forwardLookDate = today.minusMonths(1).minusDays(1)
+        val forwardLookDate = today.minusDays(31)
 
         checkPage(
           forwardLookOnly(forwardLookDate),
           expectedIsForwardLook = true,
           expectedLiabilityStartDate = forwardLookDate,
           expectedBackwardLookDate = None,
-          expectedDeadline = forwardLookDate.plusMonths(1),
+          expectedDeadline = forwardLookDate.plusDays(30),
           expectedIsLate = true
         )
       }
