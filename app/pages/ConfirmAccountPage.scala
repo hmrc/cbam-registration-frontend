@@ -16,9 +16,7 @@
 
 package pages
 
-import models.{ConfirmAccount, UserAnswers}
 import play.api.libs.json.JsPath
-import play.api.mvc.Call
 
 case object ConfirmAccountPage extends QuestionPageWithoutNavigable[Boolean] {
 

@@ -25,13 +25,13 @@ class ConfirmAccountViewSpec extends ViewTestHelpers {
 
   private val form = new ConfirmAccountFormProvider()()
 
-  implicit val viewTest: ViewTest = new ViewTest {
-    override val page: Html          = inject[ConfirmAccountView].apply(form, "ABC Limited", "GB123456789000")
-    override val pageTitle: String   = "Confirm account details"
-    override val pageHeading: String = "Confirm account details"
-  }
-
   "ConfirmAccount view" should {
+
+    implicit val viewTest: ViewTest = new ViewTest {
+      override val page: Html          = inject[ConfirmAccountView].apply(form, "ABC Limited", "GB123456789000")
+      override val pageTitle: String   = "Confirm account details"
+      override val pageHeading: String = "Confirm account details"
+    }
 
     basicChecks()
     checkElementExists("h1.govuk-heading-l")
@@ -53,5 +53,20 @@ class ConfirmAccountViewSpec extends ViewTestHelpers {
     checkButton("Save and continue", "#continue")
     checkLinkOnPage("Save and come back later", "/todo-answers-saved", ".govuk-button-group a")
     checkFormCall(controllers.checkDetails.routes.ConfirmAccountController.onSubmit().url)
+  }
+
+  "ConfirmAccount view with no answer submitted" should {
+
+    implicit val viewTest: ViewTest = new ViewTest {
+      override val page: Html          =
+        inject[ConfirmAccountView].apply(form.bind(Map("value" -> "")), "ABC Limited", "GB123456789000")
+      override val pageTitle: String   = "Error: Confirm account details"
+      override val pageHeading: String = "Confirm account details"
+    }
+
+    checkTitle()
+    checkErrorSummary("Select yes if these are the details of the importer you’re registering for CBAM")
+    checkErrorMessageOnForm("Select yes if these are the details of the importer you’re registering for CBAM")
+    checkAttribute("href", "#value_0", ".govuk-error-summary a")
   }
 }

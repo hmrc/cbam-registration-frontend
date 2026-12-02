@@ -19,8 +19,6 @@ package controllers.checkDetails
 import connectors.UserAnswersConnector
 import controllers.actions.*
 import forms.ConfirmAccountFormProvider
-import models.ConfirmAccount.{No, Yes}
-import models.{ConfirmAccount, Mode}
 import pages.ConfirmAccountPage
 import play.api.Logging
 import play.api.i18n.{I18nSupport, MessagesApi}

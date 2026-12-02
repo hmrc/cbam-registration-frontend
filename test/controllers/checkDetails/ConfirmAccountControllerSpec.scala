@@ -130,26 +130,27 @@ class ConfirmAccountControllerSpec extends SpecBase with MockitoSugar {
       }
     }
 
-    "return a Bad Request and errors when invalid data is submitted" in {
+    "return a Bad Request and errors when no answer is submitted" in {
 
       val application = applicationBuilder(userAnswers = Some(emptyUserAnswers), cdsEori = Some(eori)).build()
 
       running(application) {
         val request =
           FakeRequest(POST, confirmAccountRoute)
-            .withFormUrlEncodedBody(("value", "invalid value"))
+            .withFormUrlEncodedBody(("value", ""))
 
-        val boundForm = form.bind(Map("value" -> "invalid value"))
+        val boundForm = form.bind(Map("value" -> ""))
 
         val view = application.injector.instanceOf[ConfirmAccountView]
 
         val result = route(application, request).value
 
-        status(result)          mustEqual BAD_REQUEST
-        contentAsString(result) mustEqual view(boundForm, organisationName, eori)(
+        status(result)                  mustEqual BAD_REQUEST
+        contentAsString(result)         mustEqual view(boundForm, organisationName, eori)(
           request,
           messages(application)
         ).toString
+        boundForm.errors.map(_.message) mustEqual Seq("confirmAccount.error.required")
       }
     }
 

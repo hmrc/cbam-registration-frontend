@@ -41,7 +41,7 @@ class AgentCannotRegisterViewSpec extends ViewTestHelpers {
       ".govuk-list--bullet:nth-of-type(1) > li:nth-child(1) > a"
     )
     checkContentOnPage(
-      "requesting authorisation to manage your clients CBAM returns",
+      "requesting authorisation to manage your client’s CBAM returns",
       ".govuk-list--bullet:nth-of-type(1) > li:nth-child(2)"
     )
 
