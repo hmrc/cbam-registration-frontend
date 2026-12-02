@@ -68,3 +68,5 @@ GET        /liability-date                                controllers.liability.
 
 GET        /confirm-account                               controllers.checkDetails.ConfirmAccountController.onPageLoad()
 POST       /confirm-account                               controllers.checkDetails.ConfirmAccountController.onSubmit()
+
+GET         /estimated-goods                              controllers.importDetails.EstimatedGoodsController.onPageLoad()

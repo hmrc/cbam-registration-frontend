@@ -189,3 +189,9 @@ confirmAccount.legend = Are these the details of the importer you’re registeri
 confirmAccount.yes = Yes
 confirmAccount.no = No, I need to register a different importer
 confirmAccount.error.required = Select yes if these are the details of the importer you’re registering for CBAM
+
+estimatedGoods.title = Estimated CBAM goods
+estimatedGoods.heading = Estimated CBAM goods
+estimatedGoods.p1 = We need to know the estimated weight of CBAM goods you expect to import, in kilograms (kg), between {0} and {1}.
+estimatedGoods.p2 = We’ll only use these details if you do not submit your first CBAM return on time.
+estimatedGoods.p3 = If this happens, we may use these figures to calculate an estimated CBAM charge.

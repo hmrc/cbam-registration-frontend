@@ -1,0 +1,53 @@
+@*
+ * Copyright 2026 HM Revenue & Customs
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ *@
+
+@import java.time.LocalDate
+@import models.NormalMode
+@import utils.DateTimeFormats
+
+@this(
+        layout: templates.Layout,
+        govukButton: GovukButton,
+        link: components.Link
+)
+
+@(liabilityStartDate: LocalDate, liabilityEndDate: LocalDate)(implicit request: Request[_], messages: Messages)
+
+@formatDate(date: LocalDate) = @{
+    DateTimeFormats.dateTimeFormat()(messages.lang).format(date)
+}
+
+@layout(pageTitle = titleNoForm(messages("estimatedGoods.title"))) {
+
+    <h1 class="govuk-heading-l">@messages("estimatedGoods.heading")</h1>
+
+    <p class="govuk-body" id="estimated-weight">@messages("estimatedGoods.p1", formatDate(liabilityStartDate), formatDate(liabilityEndDate))</p>
+
+    <p class="govuk-body" id="usage">@messages("estimatedGoods.p2")</p>
+
+    <p class="govuk-body" id="estimated-charge">@messages("estimatedGoods.p3")</p>
+
+    <div class="govuk-button-group">
+        @govukButton(
+            ButtonViewModel(messages("site.saveAndContinue")).withAttribute("id" -> "continue")
+            .asLink(controllers.importDetails.routes.SectorsToImportController.onPageLoad(NormalMode).url)
+        )
+        @link(
+            href = "/todo-answers-saved",
+            key = messages("site.saveAndComeBackLater")
+        )
+    </div>
+}
