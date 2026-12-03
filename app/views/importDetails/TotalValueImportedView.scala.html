@@ -1,0 +1,61 @@
+@*
+ * Copyright 2026 HM Revenue & Customs
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ *@
+
+@import models.LiabilityDetails
+@import viewmodels.InputWidth.*
+
+@this(
+    layout: templates.Layout,
+    formHelper: FormWithCSRF,
+    govukErrorSummary: GovukErrorSummary,
+    govukInput: GovukInput,
+    govukButton: GovukButton,
+    link: components.Link
+)
+
+@(form: Form[_], mode: Mode, liabilityDetails: LiabilityDetails)(implicit request: Request[_], messages: Messages)
+
+@layout(pageTitle = title(form, messages("totalValueImported.title", liabilityDetails.liabilityStartDateString, liabilityDetails.liabilityPeriodEndDateString))) {
+
+    @formHelper(action = controllers.importDetails.routes.TotalValueImportedController.onSubmit(mode), Symbol("autoComplete") -> "off") {
+
+        @if(form.errors.nonEmpty) {
+            @govukErrorSummary(ErrorSummaryViewModel(form))
+        }
+
+        @govukInput(
+            InputViewModel(
+                field = form("value"),
+                label = LabelViewModel(
+                  messages("totalValueImported.heading", liabilityDetails.liabilityStartDateString, liabilityDetails.liabilityPeriodEndDateString)
+                ).asPageHeading()
+            )
+            .withPrefix(PrefixOrSuffix(content = "£"))
+            .withHint(HintViewModel(messages("totalValueImported.hint")))
+            .withWidth(Fixed10)
+        )
+
+        <div class="govuk-button-group">
+            @govukButton(
+                ButtonViewModel(messages("site.saveAndContinue")).withAttribute("id" -> "continue")
+            )
+            @link(
+                href = "/todo-answers-saved", // TODO: URL for answers saved page
+                key = messages("site.saveAndComeBackLater")
+            )
+        </div>
+    }
+}

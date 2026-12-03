@@ -51,7 +51,12 @@ POST        /change-when-imported-past-12-months          controllers.liability.
 
 GET         /confirm-liability-date                       controllers.liability.LiabilityCheckYourAnswersController.onPageLoad()
 
+GET         /liability-date                               controllers.liability.LiabilityDateController.onPageLoad()
+
 GET         /check-organisation-details                   controllers.checkDetails.CheckOrganisationDetailsController.onPageLoad()
+
+GET         /confirm-account                              controllers.checkDetails.ConfirmAccountController.onPageLoad()
+POST        /confirm-account                              controllers.checkDetails.ConfirmAccountController.onSubmit()
 
 GET         /sign-in-importer-account                     controllers.checkDetails.CorrectImporterSignInController.onPageLoad()
 
@@ -59,19 +64,19 @@ GET         /no-eori-number                               controllers.checkDetai
 
 GET         /subscribe-customs-declaration-service        controllers.checkDetails.NeedToSubscribeCDSController.onPageLoad()
 
+GET         /total-value-imported                         controllers.importDetails.TotalValueImportedController.onPageLoad(mode: Mode = NormalMode)
+POST        /total-value-imported                         controllers.importDetails.TotalValueImportedController.onSubmit(mode: Mode = NormalMode)
+GET         /change-total-value-imported                  controllers.importDetails.TotalValueImportedController.onPageLoad(mode: Mode = CheckMode)
+POST        /change-total-value-imported                  controllers.importDetails.TotalValueImportedController.onSubmit(mode: Mode = CheckMode)
+
+GET         /estimated-goods                              controllers.importDetails.EstimatedGoodsController.onPageLoad()
+
 GET         /which-sectors                                controllers.importDetails.SectorsToImportController.onPageLoad(mode: Mode = NormalMode)
 POST        /which-sectors                                controllers.importDetails.SectorsToImportController.onSubmit(mode: Mode = NormalMode)
 GET         /change-which-sectors                         controllers.importDetails.SectorsToImportController.onPageLoad(mode: Mode = CheckMode)
 POST        /change-which-sectors                         controllers.importDetails.SectorsToImportController.onSubmit(mode: Mode = CheckMode)
 
-GET        /liability-date                                controllers.liability.LiabilityDateController.onPageLoad()
-
-GET        /confirm-account                               controllers.checkDetails.ConfirmAccountController.onPageLoad()
-POST       /confirm-account                               controllers.checkDetails.ConfirmAccountController.onSubmit()
-
-GET         /estimated-goods                              controllers.importDetails.EstimatedGoodsController.onPageLoad()
-
-GET        /change-:sectorType-expected                   controllers.importDetails.ImportWeightController.onPageLoad(sectorType: String, mode: Mode = CheckMode)
-POST       /change-:sectorType-expected                   controllers.importDetails.ImportWeightController.onSubmit(sectorType: String, mode: Mode = CheckMode)
-GET        /:sectorType-expected                          controllers.importDetails.ImportWeightController.onPageLoad(sectorType: String, mode: Mode = NormalMode)
-POST       /:sectorType-expected                          controllers.importDetails.ImportWeightController.onSubmit(sectorType: String, mode: Mode = NormalMode)
+GET         /change-:sectorType-expected                  controllers.importDetails.ImportWeightController.onPageLoad(sectorType: String, mode: Mode = CheckMode)
+POST        /change-:sectorType-expected                  controllers.importDetails.ImportWeightController.onSubmit(sectorType: String, mode: Mode = CheckMode)
+GET         /:sectorType-expected                         controllers.importDetails.ImportWeightController.onPageLoad(sectorType: String, mode: Mode = NormalMode)
+POST        /:sectorType-expected                         controllers.importDetails.ImportWeightController.onSubmit(sectorType: String, mode: Mode = NormalMode)

@@ -4,7 +4,7 @@ object AppDependencies {
 
   private val bootstrapVersion        = "10.9.0"
   private val hmrcMongoVersion        = "2.14.0"
-  private val playFrontendHmrcVersion = "13.16.0"
+  private val playFrontendHmrcVersion = "13.18.0"
   private val catsVersion             = "2.13.0"
 
   val compile: Seq[ModuleID] = Seq(

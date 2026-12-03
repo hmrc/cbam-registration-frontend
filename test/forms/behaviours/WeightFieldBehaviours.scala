@@ -35,7 +35,7 @@ trait WeightFieldBehaviours extends FieldBehaviours {
       }
     }
 
-    s"not bind invalid decimals (over 6dp)" in {
+    "not bind invalid decimals (over 6dp)" in {
       val result = form.bind(Map(fieldName -> "1.2345678")).apply(fieldName)
       result.errors mustEqual Seq(invalidNumericError)
     }

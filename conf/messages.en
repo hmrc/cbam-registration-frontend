@@ -133,9 +133,29 @@ backwardLookingDate.change.hidden = when your imports of CBAM goods reached £50
 liabilityCheckYourAnswers.title = Confirm liability start date
 liabilityCheckYourAnswers.heading = Confirm liability start date
 
+liabilityDate.title = Liability start date for CBAM
+liabilityDate.heading = Liability start date for CBAM
+liabilityDate.forwardLook.p1 = Your organisation’s liability for CBAM started on {0}.
+liabilityDate.forwardLook.p2 = This is the date you first expected to import £50,000 or more worth of CBAM goods into the UK within the next 30 days.
+liabilityDate.backwardLook.p1 = Your imports of CBAM goods reached £50,000 or more on {0}.
+liabilityDate.backwardLook.p2 = This means your liability for CBAM started on {0} because CBAM is tested on the first day of the month.
+liabilityDate.backwardLook.linkText = Find out more information about when you are liable to register for CBAM (opens in new tab)
+liabilityDate.deadline.onTime = You must submit your registration by {0}. If your submission is late, you may be charged a penalty.
+liabilityDate.deadline.late = Your deadline to submit your CBAM registration was {0}. Submit your registration as soon as possible. Late submissions may be charged a penalty.
+
 checkOrganisationDetails.title = We need to check your organisation’s details
 checkOrganisationDetails.heading = We need to check your organisation’s details
 checkOrganisationDetails.p1 = We’ll use the EORI number linked to your account to check the details we have for your organisation.
+
+confirmAccount.title = Confirm account details
+confirmAccount.heading = Confirm account details
+confirmAccount.p1 = We found these details linked to your account.
+confirmAccount.organisationName = Organisation name
+confirmAccount.eoriNumber = EORI number
+confirmAccount.legend = Are these the details of the importer you’re registering for CBAM?
+confirmAccount.yes = Yes
+confirmAccount.no = No, I need to register a different importer
+confirmAccount.error.required = Select yes if these are the details of the importer you’re registering for CBAM
 
 correctImporterSignIn.title = Sign in to the account for the importer that must register for CBAM
 correctImporterSignIn.heading = Sign in to the account for the importer that must register for CBAM
@@ -163,38 +183,29 @@ needToSubscribeCDS.p4 = If your organisation has already subscribed to the Custo
 needToSubscribeCDS.signOutLink = Sign out and sign in with the account linked to the importer you need to register for CBAM
 needToSubscribeCDS.button = Subscribe to Customs Declaration Service
 
-sectorsToImport.title = Which CBAM sectors do you expect to import goods from?
-sectorsToImport.heading = Which CBAM sectors do you expect to import goods from?
-sectorsToImport.hint = Sectors you do not select will be recorded as having 0kg of expected imports
-sectorsToImport.checkYourAnswersLabel = Which CBAM sectors do you expect to import goods from?
-sectorsToImport.error.required = Select which CBAM sectors you expect to import goods from
-sectorsToImport.change.hidden = which CBAM sectors you expect to import goods from
-
-liabilityDate.title = Liability start date for CBAM
-liabilityDate.heading = Liability start date for CBAM
-liabilityDate.forwardLook.p1 = Your organisation’s liability for CBAM started on {0}.
-liabilityDate.forwardLook.p2 = This is the date you first expected to import £50,000 or more worth of CBAM goods into the UK within the next 30 days.
-liabilityDate.backwardLook.p1 = Your imports of CBAM goods reached £50,000 or more on {0}.
-liabilityDate.backwardLook.p2 = This means your liability for CBAM started on {0} because CBAM is tested on the first day of the month.
-liabilityDate.backwardLook.linkText = Find out more information about when you are liable to register for CBAM (opens in new tab)
-liabilityDate.deadline.onTime = You must submit your registration by {0}. If your submission is late, you may be charged a penalty.
-liabilityDate.deadline.late = Your deadline to submit your CBAM registration was {0}. Submit your registration as soon as possible. Late submissions may be charged a penalty.
-
-confirmAccount.title = Confirm account details
-confirmAccount.heading = Confirm account details
-confirmAccount.p1 = We found these details linked to your account.
-confirmAccount.organisationName = Organisation name
-confirmAccount.eoriNumber = EORI number
-confirmAccount.legend = Are these the details of the importer you’re registering for CBAM?
-confirmAccount.yes = Yes
-confirmAccount.no = No, I need to register a different importer
-confirmAccount.error.required = Select yes if these are the details of the importer you’re registering for CBAM
+totalValueImported.title = What was the total value of CBAM goods you imported between {0} and {1}?
+totalValueImported.heading = What was the total value of CBAM goods you imported between {0} and {1}?
+totalValueImported.hint = For example, £60,000 or £190,340.54
+totalValueImported.checkYourAnswersLabel = What was the total value of CBAM goods you imported between {0} and {1}?
+totalValueImported.error.nonNumeric = Total value of CBAM goods you imported must be a number
+totalValueImported.error.required = Enter total value of CBAM goods you imported, in pounds
+totalValueImported.error.invalidNumeric = Total value of CBAM goods you imported can only include pounds and pence, for example £60,000.25
+totalValueImported.error.aboveMaximum = Total value of CBAM goods you imported must be less than £1 billion
+totalValueImported.error.belowMinimum = Total value of CBAM goods you imported must be £0.01 or more
+totalValueImported.change.hidden = the total value of CBAM goods you imported between {0} and {1}
 
 estimatedGoods.title = Estimated CBAM goods
 estimatedGoods.heading = Estimated CBAM goods
 estimatedGoods.p1 = We need to know the estimated weight of CBAM goods you expect to import, in kilograms (kg), between {0} and {1}.
 estimatedGoods.p2 = We’ll only use these details if you do not submit your first CBAM return on time.
 estimatedGoods.p3 = If this happens, we may use these figures to calculate an estimated CBAM charge.
+
+sectorsToImport.title = Which CBAM sectors do you expect to import goods from?
+sectorsToImport.heading = Which CBAM sectors do you expect to import goods from?
+sectorsToImport.hint = Sectors you do not select will be recorded as having 0kg of expected imports
+sectorsToImport.checkYourAnswersLabel = CBAM sectors expected to import
+sectorsToImport.error.required = Select which CBAM sectors you expect to import goods from
+sectorsToImport.change.hidden = sectors expected to import
 
 importWeight.title = How much {0} do you expect to import into the UK between {1} and {2} that is liable for CBAM?
 importWeight.heading = How much {0} do you expect to import into the UK between {1} and {2} that is liable for CBAM?

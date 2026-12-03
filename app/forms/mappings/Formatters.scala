@@ -114,8 +114,8 @@ trait Formatters {
       args: Seq[String] = Seq.empty
   ): Formatter[BigDecimal] =
     new Formatter[BigDecimal] {
-      val isNumeric    = """(^£?\d*$)|(^£?\d*\.\d*$)"""
-      val validDecimal = """(^£?\d*$)|(^£?\d*\.\d{1,2}$)"""
+      val isNumeric    = """(^-?£?\d*$)|(^-?£?\d*\.\d*$)"""
+      val validDecimal = """(^-?£?\d*$)|(^-?£?\d*\.\d{1,2}$)"""
 
       private val baseFormatter = stringFormatter(requiredKey, args)
 
@@ -136,7 +136,7 @@ trait Formatters {
           }
 
       override def unbind(key: String, value: BigDecimal): Map[String, String] =
-        baseFormatter.unbind(key, value.toString)
+        baseFormatter.unbind(key, if (value.isWhole) value.toString else value.setScale(2).toString)
     }
 
   private[mappings] def weightFormatter(
