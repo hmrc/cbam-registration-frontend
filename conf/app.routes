@@ -76,6 +76,11 @@ POST        /which-sectors                                controllers.importDeta
 GET         /change-which-sectors                         controllers.importDetails.SectorsToImportController.onPageLoad(mode: Mode = CheckMode)
 POST        /change-which-sectors                         controllers.importDetails.SectorsToImportController.onSubmit(mode: Mode = CheckMode)
 
+GET         /name                                         controllers.contactDetails.ContactNameController.onPageLoad(mode: Mode = NormalMode)
+POST        /name                                         controllers.contactDetails.ContactNameController.onSubmit(mode: Mode = NormalMode)
+GET         /change-name                                  controllers.contactDetails.ContactNameController.onPageLoad(mode: Mode = CheckMode)
+POST        /change-name                                  controllers.contactDetails.ContactNameController.onSubmit(mode: Mode = CheckMode)
+
 GET         /change-:sectorType-expected                  controllers.importDetails.ImportWeightController.onPageLoad(sectorType: String, mode: Mode = CheckMode)
 POST        /change-:sectorType-expected                  controllers.importDetails.ImportWeightController.onSubmit(sectorType: String, mode: Mode = CheckMode)
 GET         /:sectorType-expected                         controllers.importDetails.ImportWeightController.onPageLoad(sectorType: String, mode: Mode = NormalMode)

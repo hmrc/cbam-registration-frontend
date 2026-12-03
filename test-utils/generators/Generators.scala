@@ -85,11 +85,16 @@ trait Generators extends ModelGenerators {
       chars  <- listOfN(length, arbitrary[Char])
     } yield chars.mkString
 
-  def stringsLongerThan(minLength: Int): Gen[String] = for {
-    maxLength <- (minLength * 2).max(100)
-    length    <- Gen.chooseNum(minLength + 1, maxLength)
-    chars     <- listOfN(length, arbitrary[Char])
-  } yield chars.mkString
+  def nonEmptyStringsWithMaxLength(maxLength: Int): Gen[String] =
+    stringsWithMaxLength(maxLength).retryUntil(_.trim.nonEmpty)
+
+  def stringsLongerThan(minLength: Int): Gen[String] = {
+    for {
+      maxLength <- (minLength * 2).max(100)
+      length    <- Gen.chooseNum(minLength + 1, maxLength)
+      chars     <- listOfN(length, arbitrary[Char])
+    } yield chars.mkString
+  }.retryUntil(_.trim.length > minLength)
 
   def stringsExceptSpecificValues(excluded: Seq[String]): Gen[String] =
     nonEmptyString suchThat (!excluded.contains(_))
