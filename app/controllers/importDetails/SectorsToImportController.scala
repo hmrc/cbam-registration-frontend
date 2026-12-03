@@ -36,7 +36,7 @@ class SectorsToImportController @Inject() (
     identify: IdentifierAction,
     getData: DataRetrievalAction,
     requireData: DataRequiredAction,
-    checkEori: EoriCheckAction,
+    requireCbam: CbamEoriRequiredAction,
     formProvider: SectorsToImportFormProvider,
     val controllerComponents: MessagesControllerComponents,
     view: SectorsToImportView
@@ -46,7 +46,7 @@ class SectorsToImportController @Inject() (
 
   val form: Form[List[String]] = formProvider()
 
-  def onPageLoad(mode: Mode): Action[AnyContent] = (identify andThen getData andThen requireData andThen checkEori) {
+  def onPageLoad(mode: Mode): Action[AnyContent] = (identify andThen requireCbam andThen getData andThen requireData) {
     implicit request =>
 
       val preparedForm = request.userAnswers.get(SectorsToImportPage) match {
@@ -62,7 +62,7 @@ class SectorsToImportController @Inject() (
   }
 
   def onSubmit(mode: Mode): Action[AnyContent] =
-    (identify andThen getData andThen requireData andThen checkEori).async { implicit request =>
+    (identify andThen requireCbam andThen getData andThen requireData).async { implicit request =>
       form
         .bindFromRequest()
         .fold(

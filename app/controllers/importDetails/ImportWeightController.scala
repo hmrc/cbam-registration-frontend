@@ -37,7 +37,7 @@ class ImportWeightController @Inject() (
     identify: IdentifierAction,
     getData: DataRetrievalAction,
     requireData: DataRequiredAction,
-    checkEori: EoriCheckAction,
+    requireCbam: CbamEoriRequiredAction,
     formProvider: ImportWeightFormProvider,
     val controllerComponents: MessagesControllerComponents,
     view: ImportWeightView
@@ -47,7 +47,7 @@ class ImportWeightController @Inject() (
     with Logging {
 
   def onPageLoad(sectorType: String, mode: Mode): Action[AnyContent] =
-    (identify andThen getData andThen requireData andThen checkEori) { implicit request =>
+    (identify andThen requireCbam andThen getData andThen requireData) { implicit request =>
 
       val form = formProvider(sectorType)
 
@@ -76,7 +76,7 @@ class ImportWeightController @Inject() (
     }
 
   def onSubmit(sectorType: String, mode: Mode): Action[AnyContent] =
-    (identify andThen getData andThen requireData andThen checkEori).async { implicit request =>
+    (identify andThen requireCbam andThen getData andThen requireData).async { implicit request =>
       (request.userAnswers.liabilityDetails, request.userAnswers.get(SectorsToImportPage)) match {
         case (Some(liability), Some(sectors)) if sectors.map(sectorToUrl).contains(sectorType) =>
           val form = formProvider(sectorType)

@@ -30,14 +30,14 @@ class EstimatedGoodsController @Inject() (
     identify: IdentifierAction,
     getData: DataRetrievalAction,
     requireData: DataRequiredAction,
-    checkEori: EoriCheckAction,
+    requireCbam: CbamEoriRequiredAction,
     val controllerComponents: MessagesControllerComponents,
     view: EstimatedGoodsView
 ) extends FrontendBaseController
     with I18nSupport
     with Logging {
 
-  def onPageLoad: Action[AnyContent] = (identify andThen getData andThen requireData andThen checkEori) {
+  def onPageLoad: Action[AnyContent] = (identify andThen requireCbam andThen getData andThen requireData) {
     implicit request =>
       request.userAnswers.liabilityDetails match {
         case Some(details) =>

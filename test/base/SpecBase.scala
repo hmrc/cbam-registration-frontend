@@ -68,7 +68,7 @@ trait SpecBase
       userAnswers: Option[UserAnswers] = None,
       hasEori: Boolean = true,
       cdsEori: Option[String] = Some(testEori),
-      cbamEori: Option[String] = None
+      cbamEori: Option[String] = Some(testEori)
   ): GuiceApplicationBuilder =
     new GuiceApplicationBuilder()
       .overrides(

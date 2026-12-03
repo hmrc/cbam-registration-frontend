@@ -146,8 +146,8 @@ trait Formatters {
       args: Seq[String] = Seq.empty
   ): Formatter[BigDecimal] =
     new Formatter[BigDecimal] {
-      val isNumeric    = """(^-?\d*$)|(^£?-?\d*\.\d*$)"""
-      val validDecimal = """(^-?\d*$)|(^£?-?\d*\.\d{1,6}$)"""
+      val isNumeric    = """(^-?\d*$)|(^-?\d*\.\d*$)"""
+      val validDecimal = """(^-?\d*$)|(^-?\d*\.\d{1,6}$)"""
 
       private val baseFormatter = stringFormatter(requiredKey, args)
 
@@ -162,7 +162,7 @@ trait Formatters {
               Left(Seq(FormError(key, invalidNumericKey, args)))
             case s                             =>
               nonFatalCatch
-                .either(BigDecimal(s.replace("£", "")))
+                .either(BigDecimal(s))
                 .left
                 .map(_ => Seq(FormError(key, nonNumericKey, args)))
           }
