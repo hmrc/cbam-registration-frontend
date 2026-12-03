@@ -17,14 +17,13 @@
 package controllers.importDetails
 
 import base.SpecBase
-import forms.SectorsToImportFormProvider
+import forms.importDetails.SectorsToImportFormProvider
 import models.{NormalMode, SectorsToImport}
 import org.mockito.ArgumentMatchers.any
 import org.mockito.Mockito.when
 import org.scalatestplus.mockito.MockitoSugar
 import pages.SectorsToImportPage
 import play.api.data.Form
-import play.api.mvc.Call
 import play.api.test.FakeRequest
 import play.api.test.Helpers.*
 import uk.gov.hmrc.govukfrontend.views.viewmodels.checkboxes.CheckboxItem
@@ -36,10 +35,10 @@ class SectorsToImportControllerSpec extends SpecBase with MockitoSugar {
 
   lazy val sectorsToImportRoute: String = routes.SectorsToImportController.onPageLoad(NormalMode).url
 
-  val formProvider                     = new SectorsToImportFormProvider()
-  val form: Form[Set[String]]          = formProvider()
-  val sectorList: Seq[String]          = Seq("Aluminium", "Cement", "Fertiliser", "Hydrogen", "Iron and steel")
-  val checkboxItems: Seq[CheckboxItem] = SectorsToImport.checkboxItems(sectorList)(messages(app))
+  val formProvider                      = new SectorsToImportFormProvider()
+  val form: Form[List[String]]          = formProvider()
+  val sectorList: List[String]          = List("Aluminium", "Cement", "Fertiliser", "Hydrogen", "Iron and steel")
+  val checkboxItems: List[CheckboxItem] = SectorsToImport.checkboxItems(sectorList)
 
   "SectorsToImport Controller" must {
 
@@ -62,7 +61,7 @@ class SectorsToImportControllerSpec extends SpecBase with MockitoSugar {
 
     "populate the view correctly on a GET when the question has previously been answered" in {
 
-      val userAnswers = emptyUserAnswers.withPage(SectorsToImportPage, Set("Item1", "Item2"))
+      val userAnswers = emptyUserAnswers.withPage(SectorsToImportPage, List("Item1", "Item2"))
 
       val application = applicationBuilder(userAnswers = Some(userAnswers)).build()
 
@@ -74,7 +73,7 @@ class SectorsToImportControllerSpec extends SpecBase with MockitoSugar {
         val result = route(application, request).value
 
         status(result)          mustEqual OK
-        contentAsString(result) mustEqual view(form.fill(Set("Item1", "Item2")), checkboxItems, NormalMode)(
+        contentAsString(result) mustEqual view(form.fill(List("Item1", "Item2")), checkboxItems, NormalMode)(
           request,
           messages(application)
         ).toString
@@ -97,7 +96,7 @@ class SectorsToImportControllerSpec extends SpecBase with MockitoSugar {
         val result = route(application, request).value
 
         status(result)                 mustEqual SEE_OTHER
-        redirectLocation(result).value mustEqual Call("GET", "/todo-25").url
+        redirectLocation(result).value mustEqual routes.ImportWeightController.onPageLoad("item1", NormalMode).url
       }
     }
 

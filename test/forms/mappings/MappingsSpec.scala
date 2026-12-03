@@ -230,4 +230,62 @@ class MappingsSpec extends AnyWordSpec with Matchers with OptionValues with Mapp
       result.apply("value").value.value mustEqual "1"
     }
   }
+
+  "weight" must {
+
+    val testForm: Form[BigDecimal] =
+      Form(
+        "value" -> weight()
+      )
+
+    "bind a valid integer" in {
+      val result = testForm.bind(Map("value" -> "1"))
+      result.get mustEqual 1
+    }
+
+    "bind a valid decimal with 1 decimal place" in {
+      val result = testForm.bind(Map("value" -> "1.2"))
+      result.get mustEqual 1.2
+    }
+
+    "bind a valid decimal with 6 decimal places" in {
+      val result = testForm.bind(Map("value" -> "1.234567"))
+      result.get mustEqual 1.234567
+    }
+
+    "bind a valid number with spaces and commas" in {
+      val result = testForm.bind(Map("value" -> "1,234 . 01"))
+      result.get mustEqual 1234.01
+    }
+
+    "bind negative numbers" in {
+      val result = testForm.bind(Map("value" -> "-1"))
+      result.get mustEqual -1
+    }
+
+    "not bind values with non-numeric characters except commas, spaces and hyphens" in {
+      val result = testForm.bind(Map("value" -> "abc"))
+      result.errors must contain only FormError("value", "error.nonNumeric")
+    }
+
+    "not bind an empty value" in {
+      val result = testForm.bind(Map("value" -> ""))
+      result.errors must contain(FormError("value", "error.required"))
+    }
+
+    "not bind an empty map" in {
+      val result = testForm.bind(Map.empty[String, String])
+      result.errors must contain(FormError("value", "error.required"))
+    }
+
+    "not bind a number with more than 6 decimal places" in {
+      val result = testForm.bind(Map("value" -> "1.2345678"))
+      result.errors must contain only FormError("value", "error.invalidNumeric")
+    }
+
+    "unbind a valid value" in {
+      val result = testForm.fill(1)
+      result.apply("value").value.value mustEqual "1"
+    }
+  }
 }

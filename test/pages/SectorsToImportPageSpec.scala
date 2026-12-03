@@ -17,35 +17,61 @@
 package pages
 
 import base.SpecBase
-import controllers.routes
+import controllers.importDetails.routes
 import models.*
 import play.api.mvc.Call
 
 class SectorsToImportPageSpec extends SpecBase {
 
+  val answersWithSectors: UserAnswers = emptyUserAnswers
+    .withPage(SectorsToImportPage, List("Aluminium", "Cement"))
+    .withPage(ImportWeightPage("aluminium"), BigDecimal(5000))
+    .withPage(ImportWeightPage("cement"), BigDecimal(2000))
+
   "SectorsToImportPage" when {
 
     "in Normal mode" must {
 
-      "go to the next page" when {
+      "go to the first import weight page when sectors have been selected" in {
+        SectorsToImportPage.nextPage(NormalMode, answersWithSectors) mustBe routes.ImportWeightController
+          .onPageLoad("aluminium", NormalMode)
+      }
 
-        "sectors have been selected" in {
-          val answers = emptyUserAnswers.withPage(SectorsToImportPage, Set("Aluminium", "Cement"))
-          SectorsToImportPage.nextPage(NormalMode, answers) mustBe Call("GET", "/todo-25")
-        }
-
-        "there is no answer in the user answers" in {
-          val answers = emptyUserAnswers
-          SectorsToImportPage.nextPage(NormalMode, answers) mustBe routes.JourneyRecoveryController.onPageLoad()
-        }
+      "go to journey recovery when there is no answer in the user answers" in {
+        SectorsToImportPage.nextPage(NormalMode, emptyUserAnswers) mustBe controllers.routes.JourneyRecoveryController
+          .onPageLoad()
       }
     }
 
     "in Check mode" must {
 
-      "go to Journey Recovery" in {
-        val answers = emptyUserAnswers.withPage(SectorsToImportPage, Set("Aluminium"))
-        SectorsToImportPage.nextPage(CheckMode, answers) mustBe routes.JourneyRecoveryController.onPageLoad()
+      "go to the first import weight page when the sectors have been changed" in {
+        SectorsToImportPage.nextPage(CheckMode, answersWithSectors) mustBe routes.ImportWeightController
+          .onPageLoad("aluminium", NormalMode)
+      }
+
+      "go to CYA when the sectors have not been changed" in {
+        SectorsToImportPage.nextPage(CheckMode, answersWithSectors, false) mustBe Call("GET", "/todo-29B")
+      }
+
+      "go to journey recovery when there is no answer in the user answers" in {
+        SectorsToImportPage.nextPage(CheckMode, emptyUserAnswers) mustBe controllers.routes.JourneyRecoveryController
+          .onPageLoad()
+      }
+    }
+
+    ".cleanup" must {
+
+      "remove existing answers from individual sector weight pages that are no longer selected" in {
+        val result = SectorsToImportPage.cleanup(Some(List("Cement")), answersWithSectors).get
+        result.get(ImportWeightPage("aluminium")) mustBe None
+        result.get(ImportWeightPage("cement"))    mustBe Some(BigDecimal(2000))
+      }
+
+      "not remove existing answers if they match sectors that have been selected" in {
+        val result = SectorsToImportPage.cleanup(Some(List("Aluminium", "Cement")), answersWithSectors).get
+        result.get(ImportWeightPage("aluminium")) mustBe Some(BigDecimal(5000))
+        result.get(ImportWeightPage("cement"))    mustBe Some(BigDecimal(2000))
       }
     }
   }

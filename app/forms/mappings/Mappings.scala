@@ -66,4 +66,12 @@ trait Mappings extends Formatters with Constraints {
       args: Seq[String] = Seq.empty
   ): FieldMapping[BigDecimal] =
     of(currencyFormatter(requiredKey, invalidNumeric, nonNumericKey, args))
+
+  protected def weight(
+      requiredKey: String = "error.required",
+      invalidNumeric: String = "error.invalidNumeric",
+      nonNumericKey: String = "error.nonNumeric",
+      args: Seq[String] = Seq.empty
+  ): FieldMapping[BigDecimal] =
+    of(weightFormatter(requiredKey, invalidNumeric, nonNumericKey, args))
 }

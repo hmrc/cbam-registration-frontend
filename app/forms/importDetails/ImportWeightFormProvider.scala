@@ -14,19 +14,25 @@
  * limitations under the License.
  */
 
-package forms
+package forms.importDetails
 
 import forms.mappings.Mappings
 import play.api.data.Form
-import play.api.data.Forms.set
+import utils.importDetails.SectorConvert.urlToContent
 
 import javax.inject.Inject
 
-class SectorsToImportFormProvider @Inject() extends Mappings {
+class ImportWeightFormProvider @Inject() extends Mappings {
 
-  def apply(): Form[Set[String]] =
+  def apply(sectorType: String): Form[BigDecimal] =
     Form(
-      "value" -> set(text("sectorsToImport.error.required"))
-        .verifying(nonEmptySet("sectorsToImport.error.required"))
+      "value" -> weight(
+        "importWeight.error.required",
+        "importWeight.error.invalidNumeric",
+        "importWeight.error.nonNumeric",
+        Seq(urlToContent(sectorType))
+      )
+        .verifying(maximumCurrency(1000000000, "importWeight.error.aboveMaximum", urlToContent(sectorType)))
+        .verifying(minimumCurrency(0, "importWeight.error.belowMinimum", urlToContent(sectorType)))
     )
 }

@@ -17,7 +17,7 @@
 package views.importDetails
 
 import controllers.importDetails.routes
-import forms.SectorsToImportFormProvider
+import forms.importDetails.SectorsToImportFormProvider
 import models.NormalMode
 import play.api.data.Form
 import play.twirl.api.Html
@@ -50,7 +50,7 @@ class SectorsToImportViewSpec extends ViewTestHelpers {
     "there are no errors in the form" should {
 
       implicit val viewTest: ViewTest = new ViewTest {
-        val form: Form[Set[String]]      = SectorsToImportFormProvider()()
+        val form: Form[List[String]]     = SectorsToImportFormProvider()()
         override val page: Html          = inject[SectorsToImportView].apply(form, checkboxes, NormalMode)
         override val pageTitle: String   = title
         override val pageHeading: String = title
@@ -77,7 +77,7 @@ class SectorsToImportViewSpec extends ViewTestHelpers {
     "there are errors in the form" should {
 
       implicit val viewTest: ViewTest = new ViewTest {
-        val form: Form[Set[String]]      = SectorsToImportFormProvider()().bind(Map("value" -> ""))
+        val form: Form[List[String]]     = SectorsToImportFormProvider()().bind(Map("value" -> ""))
         override val page: Html          = inject[SectorsToImportView].apply(form, checkboxes, NormalMode)
         override val pageTitle: String   = s"Error: $title"
         override val pageHeading: String = title

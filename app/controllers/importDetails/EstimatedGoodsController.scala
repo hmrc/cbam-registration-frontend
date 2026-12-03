@@ -30,22 +30,24 @@ class EstimatedGoodsController @Inject() (
     identify: IdentifierAction,
     getData: DataRetrievalAction,
     requireData: DataRequiredAction,
+    requireCbam: CbamEoriRequiredAction,
     val controllerComponents: MessagesControllerComponents,
     view: EstimatedGoodsView
 ) extends FrontendBaseController
     with I18nSupport
     with Logging {
 
-  def onPageLoad: Action[AnyContent] = (identify andThen getData andThen requireData) { implicit request =>
-    request.userAnswers.liabilityDetails match {
-      case Some(details) =>
-        val startDate = details.liabilityStartDate
-        Ok(view(startDate, startDate.plusYears(1)))
-      case _             =>
-        logger.warn(
-          "[EstimatedGoodsController][onPageLoad] Unable to determine liability start date due to missing answers"
-        )
-        Redirect(controllers.routes.JourneyRecoveryController.onPageLoad())
-    }
+  def onPageLoad: Action[AnyContent] = (identify andThen requireCbam andThen getData andThen requireData) {
+    implicit request =>
+      request.userAnswers.liabilityDetails match {
+        case Some(details) =>
+          val startDate = details.liabilityStartDate
+          Ok(view(startDate, startDate.plusYears(1)))
+        case _             =>
+          logger.warn(
+            "[EstimatedGoodsController][onPageLoad] Unable to determine liability start date due to missing answers"
+          )
+          Redirect(controllers.routes.JourneyRecoveryController.onPageLoad())
+      }
   }
 }

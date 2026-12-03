@@ -195,3 +195,13 @@ estimatedGoods.heading = Estimated CBAM goods
 estimatedGoods.p1 = We need to know the estimated weight of CBAM goods you expect to import, in kilograms (kg), between {0} and {1}.
 estimatedGoods.p2 = We’ll only use these details if you do not submit your first CBAM return on time.
 estimatedGoods.p3 = If this happens, we may use these figures to calculate an estimated CBAM charge.
+
+importWeight.title = How much {0} do you expect to import into the UK between {1} and {2} that is liable for CBAM?
+importWeight.heading = How much {0} do you expect to import into the UK between {1} and {2} that is liable for CBAM?
+importWeight.checkYourAnswersLabel = {0}
+importWeight.error.nonNumeric = Amount of {0} you expect to import into the UK must be a number
+importWeight.error.required = Enter how much {0} you expect to import into the UK
+importWeight.error.invalidNumeric = Amount of {0} you expect to import into the UK must have 6 decimal places or less
+importWeight.error.aboveMaximum = Amount of {0} you expect to import into the UK must be 1,000,000,000kg or less
+importWeight.error.belowMinimum = Amount of {0} you expect to import into the UK must be 0kg or more
+importWeight.change.hidden = the estimated weight of {0} you expect to import

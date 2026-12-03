@@ -1,0 +1,74 @@
+/*
+ * Copyright 2026 HM Revenue & Customs
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+package pages
+
+import base.SpecBase
+import controllers.importDetails.routes
+import models.{CheckMode, NormalMode, UserAnswers}
+import play.api.mvc.Call
+
+class ImportWeightPageSpec extends SpecBase {
+
+  val answersWithSectors: UserAnswers = emptyUserAnswers
+    .withPage(SectorsToImportPage, List("Aluminium", "Cement"))
+    .withPage(ImportWeightPage("aluminium"), BigDecimal(5000))
+    .withPage(ImportWeightPage("cement"), BigDecimal(2000))
+
+  "ImportWeightPage" when {
+
+    "in Normal mode" must {
+
+      "go to the next sector question page when there is another sector weight question to answer" in {
+        ImportWeightPage("aluminium").nextPage(NormalMode, answersWithSectors) mustBe routes.ImportWeightController
+          .onPageLoad("cement", NormalMode)
+      }
+
+      "go to the CYA page when there are no more sector weight questions to answer" in {
+        ImportWeightPage("cement").nextPage(NormalMode, answersWithSectors) mustBe Call("GET", "/todo-29B")
+      }
+
+      "go to journey recovery if there are no sectors to import in the user answers" in {
+        val userAnswers = answersWithSectors.withoutPage(SectorsToImportPage)
+        ImportWeightPage("aluminium")
+          .nextPage(NormalMode, userAnswers) mustBe controllers.routes.JourneyRecoveryController.onPageLoad()
+      }
+
+      "go to journey recovery if there is no answer for the given weight in the user answers" in {
+        val userAnswers =
+          answersWithSectors.withoutPage(ImportWeightPage("aluminium")).withoutPage(ImportWeightPage("cement"))
+        ImportWeightPage("aluminium")
+          .nextPage(NormalMode, userAnswers) mustBe controllers.routes.JourneyRecoveryController.onPageLoad()
+      }
+    }
+
+    "in Check mode" must {
+
+      "go the CYA page when the answer has been changed" in {
+        ImportWeightPage("aluminium").nextPage(CheckMode, answersWithSectors) mustBe Call("GET", "/todo-29B")
+      }
+
+      "go the CYA page when the answer has not been changed" in {
+        ImportWeightPage("aluminium").nextPage(CheckMode, answersWithSectors, false) mustBe Call("GET", "/todo-29B")
+      }
+
+      "go to the journey recovery if there is no answer for the given weight in the user answers" in {
+        ImportWeightPage("aluminium")
+          .nextPage(CheckMode, emptyUserAnswers) mustBe controllers.routes.JourneyRecoveryController.onPageLoad()
+      }
+    }
+  }
+}

@@ -16,24 +16,52 @@
 
 package pages
 
-import models.UserAnswers
+import controllers.importDetails.routes
+import models.{NormalMode, UserAnswers}
 import play.api.libs.json.JsPath
 import play.api.mvc.Call
+import utils.importDetails.SectorConvert.sectorToUrl
 
-case object SectorsToImportPage extends QuestionPage[Set[String]] {
+import scala.util.Try
+
+case object SectorsToImportPage extends QuestionPage[List[String]] {
 
   override def path: JsPath = JsPath \ toString
 
   override def toString: String = "sectorsToImport"
 
-  // TODO: Replace with the next page in the import details journey once it exists
+  override def cleanup(value: Option[List[String]], userAnswers: UserAnswers): Try[UserAnswers] = {
+    val existingWeightAnswers = userAnswers.getExistingImportWeightAnswers
+    value match {
+      case Some(sectors) if existingWeightAnswers.nonEmpty =>
+        val normalisedSectors = sectors.map(sectorToUrl)
+        val answersToRemove   =
+          existingWeightAnswers.keySet.map(_.replace("importWeight-", "")).diff(normalisedSectors.toSet)
+        answersToRemove.foldLeft(Try(userAnswers)) { (answers, sector) =>
+          answers.flatMap(_.remove(ImportWeightPage(sector)))
+        }
+      case _                                               =>
+        super.cleanup(value, userAnswers)
+    }
+  }
+
   override protected def normalModeNextPage(userAnswers: UserAnswers): Call =
     userAnswers.get(SectorsToImportPage) match {
-      case Some(_) => Call("GET", "/todo-25")
-      case _       => controllers.routes.JourneyRecoveryController.onPageLoad()
+      case Some(sectors) =>
+        val sectorType = sectorToUrl(sectors.head)
+        routes.ImportWeightController.onPageLoad(sectorType, NormalMode)
+      case _             => controllers.routes.JourneyRecoveryController.onPageLoad()
     }
 
-  // TODO: Replace with the import details check your answers page once it exists
   override protected def checkModeNextPage(userAnswers: UserAnswers, hasAnswerChanged: Boolean): Call =
-    controllers.routes.JourneyRecoveryController.onPageLoad()
+    userAnswers.get(SectorsToImportPage) match {
+      case Some(sectors) =>
+        if (hasAnswerChanged) {
+          val sectorType = sectorToUrl(sectors.head)
+          routes.ImportWeightController.onPageLoad(sectorType, NormalMode)
+        } else {
+          Call("GET", "/todo-29B") // TODO awaiting CYA
+        }
+      case _             => controllers.routes.JourneyRecoveryController.onPageLoad()
+    }
 }

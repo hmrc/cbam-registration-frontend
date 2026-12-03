@@ -18,7 +18,7 @@ package controllers.importDetails
 
 import connectors.UserAnswersConnector
 import controllers.actions.*
-import forms.SectorsToImportFormProvider
+import forms.importDetails.SectorsToImportFormProvider
 import models.{Mode, SectorsToImport}
 import pages.SectorsToImportPage
 import play.api.data.Form
@@ -36,6 +36,7 @@ class SectorsToImportController @Inject() (
     identify: IdentifierAction,
     getData: DataRetrievalAction,
     requireData: DataRequiredAction,
+    requireCbam: CbamEoriRequiredAction,
     formProvider: SectorsToImportFormProvider,
     val controllerComponents: MessagesControllerComponents,
     view: SectorsToImportView
@@ -43,30 +44,31 @@ class SectorsToImportController @Inject() (
     extends FrontendBaseController
     with I18nSupport {
 
-  val form: Form[Set[String]] = formProvider()
+  val form: Form[List[String]] = formProvider()
 
-  def onPageLoad(mode: Mode): Action[AnyContent] = (identify andThen getData andThen requireData) { implicit request =>
+  def onPageLoad(mode: Mode): Action[AnyContent] = (identify andThen requireCbam andThen getData andThen requireData) {
+    implicit request =>
 
-    val preparedForm = request.userAnswers.get(SectorsToImportPage) match {
-      case None        => form
-      case Some(value) => form.fill(value)
-    }
+      val preparedForm = request.userAnswers.get(SectorsToImportPage) match {
+        case None        => form
+        case Some(value) => form.fill(value)
+      }
 
-    // TODO: call external API to retrieve list of sectors
-    val sectorList    = Seq("Aluminium", "Cement", "Fertiliser", "Hydrogen", "Iron and steel")
-    val checkboxItems = SectorsToImport.checkboxItems(sectorList)
+      // TODO: call external API to retrieve list of sectors
+      val sectorList    = List("Aluminium", "Cement", "Fertiliser", "Hydrogen", "Iron and steel")
+      val checkboxItems = SectorsToImport.checkboxItems(sectorList)
 
-    Ok(view(preparedForm, checkboxItems, mode))
+      Ok(view(preparedForm, checkboxItems, mode))
   }
 
-  def onSubmit(mode: Mode): Action[AnyContent] = (identify andThen getData andThen requireData).async {
-    implicit request =>
+  def onSubmit(mode: Mode): Action[AnyContent] =
+    (identify andThen requireCbam andThen getData andThen requireData).async { implicit request =>
       form
         .bindFromRequest()
         .fold(
           formWithErrors =>
             // TODO: call external API to retrieve list of sectors
-            val sectorList    = Seq("Aluminium", "Cement", "Fertiliser", "Hydrogen", "Iron and steel")
+            val sectorList    = List("Aluminium", "Cement", "Fertiliser", "Hydrogen", "Iron and steel")
             val checkboxItems = SectorsToImport.checkboxItems(sectorList)
 
             Future.successful(BadRequest(view(formWithErrors, checkboxItems, mode)))
@@ -77,5 +79,5 @@ class SectorsToImportController @Inject() (
               _              <- userAnswersConnector.set(updatedAnswers)
             } yield Redirect(SectorsToImportPage.nextPage(mode, updatedAnswers))
         )
-  }
+    }
 }
