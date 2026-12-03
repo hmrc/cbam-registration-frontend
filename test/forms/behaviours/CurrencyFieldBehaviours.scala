@@ -35,7 +35,7 @@ trait CurrencyFieldBehaviours extends FieldBehaviours {
       }
     }
 
-    s"not bind invalid decimals (over 2dp)" in {
+    "not bind invalid decimals (over 2dp)" in {
       val result = form.bind(Map(fieldName -> "1.234")).apply(fieldName)
       result.errors mustEqual Seq(invalidNumericError)
     }
