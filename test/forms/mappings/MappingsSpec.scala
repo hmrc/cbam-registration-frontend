@@ -253,8 +253,8 @@ class MappingsSpec extends AnyWordSpec with Matchers with OptionValues with Mapp
       result.get mustEqual 1.234567
     }
 
-    "bind a valid number with spaces, commas and `£` characters" in {
-      val result = testForm.bind(Map("value" -> "£ 1,234 . 01"))
+    "bind a valid number with spaces and commas" in {
+      val result = testForm.bind(Map("value" -> "1,234 . 01"))
       result.get mustEqual 1234.01
     }
 
@@ -263,12 +263,7 @@ class MappingsSpec extends AnyWordSpec with Matchers with OptionValues with Mapp
       result.get mustEqual -1
     }
 
-    "not bind values with a `£` after any numbers" in {
-      val result = testForm.bind(Map("value" -> "123 £456"))
-      result.errors must contain only FormError("value", "error.nonNumeric")
-    }
-
-    "not bind values with non-numeric characters except commas, spaces and `£`s" in {
+    "not bind values with non-numeric characters except commas, spaces and hyphens" in {
       val result = testForm.bind(Map("value" -> "abc"))
       result.errors must contain only FormError("value", "error.nonNumeric")
     }

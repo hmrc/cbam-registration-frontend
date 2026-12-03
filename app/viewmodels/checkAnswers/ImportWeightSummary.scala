@@ -16,14 +16,14 @@
 
 package viewmodels.checkAnswers
 
-import config.CurrencyFormatter.currencyFormat
+import config.WeightFormatter.weightFormat
 import controllers.importDetails.routes
 import models.{CheckMode, UserAnswers}
 import pages.ImportWeightPage
 import play.api.i18n.Messages
 import uk.gov.hmrc.govukfrontend.views.viewmodels.summarylist.SummaryListRow
-import viewmodels.govuk.summarylist._
-import viewmodels.implicits._
+import viewmodels.govuk.summarylist.*
+import viewmodels.implicits.*
 
 object ImportWeightSummary {
 
@@ -31,7 +31,7 @@ object ImportWeightSummary {
     answers.get(ImportWeightPage(sectorType)).map { answer =>
       SummaryListRowViewModel(
         key = "importWeight.checkYourAnswersLabel",
-        value = ValueViewModel(currencyFormat(answer)),
+        value = ValueViewModel(weightFormat(answer)),
         actions = Seq(
           ActionItemViewModel("site.change", routes.ImportWeightController.onPageLoad(sectorType, CheckMode).url)
             .withVisuallyHiddenText(messages("importWeight.change.hidden", sectorType))

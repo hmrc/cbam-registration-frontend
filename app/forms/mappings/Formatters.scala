@@ -146,8 +146,8 @@ trait Formatters {
       args: Seq[String] = Seq.empty
   ): Formatter[BigDecimal] =
     new Formatter[BigDecimal] {
-      val isNumeric    = """(^£?-?\d*$)|(^£?-?\d*\.\d*$)"""
-      val validDecimal = """(^£?-?\d*$)|(^£?-?\d*\.\d{1,6}$)"""
+      val isNumeric    = """(^-?\d*$)|(^£?-?\d*\.\d*$)"""
+      val validDecimal = """(^-?\d*$)|(^£?-?\d*\.\d{1,6}$)"""
 
       private val baseFormatter = stringFormatter(requiredKey, args)
 

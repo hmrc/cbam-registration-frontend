@@ -37,7 +37,7 @@ class ImportWeightFormProviderSpec extends WeightFieldBehaviours {
     val validDataGenerator =
       Gen
         .choose[BigDecimal](minimum, maximum)
-        .map(_.setScale(2, RoundingMode.HALF_UP))
+        .map(_.setScale(6, RoundingMode.HALF_UP))
         .map(_.toString)
 
     behave like fieldThatBindsValidData(

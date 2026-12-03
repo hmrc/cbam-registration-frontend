@@ -204,4 +204,4 @@ importWeight.error.required = Enter how much {0} you expect to import into the U
 importWeight.error.invalidNumeric = Amount of {0} you expect to import into the UK must have 6 decimal places or less
 importWeight.error.aboveMaximum = Amount of {0} you expect to import into the UK must be 1,000,000,000kg or less
 importWeight.error.belowMinimum = Amount of {0} you expect to import into the UK must be 0kg or more
-importWeight.change.hidden = how much {0} you expect to import into the UK
+importWeight.change.hidden = the estimated weight of {0} you expect to import

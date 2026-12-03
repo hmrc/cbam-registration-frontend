@@ -188,6 +188,20 @@ class ImportWeightControllerSpec extends SpecBase with MockitoSugar {
           redirectLocation(result).value mustEqual controllers.routes.JourneyRecoveryController.onPageLoad().url
         }
       }
+
+      "the sector type is not one that was selected by the user" in {
+        val incorrectRoute: String = routes.ImportWeightController.onPageLoad("cardboard", NormalMode).url
+        val application            = applicationBuilder(userAnswers = Some(userAnswers)).build()
+
+        running(application) {
+          val request = FakeRequest(GET, incorrectRoute)
+
+          val result = route(application, request).value
+
+          status(result)                 mustEqual SEE_OTHER
+          redirectLocation(result).value mustEqual controllers.routes.JourneyRecoveryController.onPageLoad().url
+        }
+      }
     }
 
     "redirect to Journey Recovery for a POST" when {
@@ -228,6 +242,21 @@ class ImportWeightControllerSpec extends SpecBase with MockitoSugar {
 
         running(application) {
           val request = FakeRequest(POST, importWeightRoute)
+            .withFormUrlEncodedBody(("value", validAnswer.toString))
+
+          val result = route(application, request).value
+
+          status(result)                 mustEqual SEE_OTHER
+          redirectLocation(result).value mustEqual controllers.routes.JourneyRecoveryController.onPageLoad().url
+        }
+      }
+
+      "the sector type is not one that was selected by the user" in {
+        val incorrectRoute: String = routes.ImportWeightController.onPageLoad("cardboard", NormalMode).url
+        val application            = applicationBuilder(userAnswers = Some(userAnswers)).build()
+
+        running(application) {
+          val request = FakeRequest(POST, incorrectRoute)
             .withFormUrlEncodedBody(("value", validAnswer.toString))
 
           val result = route(application, request).value

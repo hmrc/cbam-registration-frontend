@@ -28,7 +28,7 @@ class NeedToSubscribeCDSControllerSpec extends SpecBase {
 
     "return OK and the correct view when the user has no CDS EORI" in {
 
-      val application = applicationBuilder(userAnswers = Some(emptyUserAnswers)).build()
+      val application = applicationBuilder(userAnswers = Some(emptyUserAnswers), cdsEori = None).build()
 
       val dateString = "11 July 2024"
 
@@ -47,10 +47,7 @@ class NeedToSubscribeCDSControllerSpec extends SpecBase {
 
     "return 303 and redirect to journey recovery when the user has a CDS EORI" in {
 
-      val application = applicationBuilder(
-        userAnswers = Some(emptyUserAnswers),
-        cdsEori = Some(testEori)
-      ).build()
+      val application = applicationBuilder(userAnswers = Some(emptyUserAnswers)).build()
 
       running(application) {
         val request = FakeRequest(GET, routes.NeedToSubscribeCDSController.onPageLoad().url)

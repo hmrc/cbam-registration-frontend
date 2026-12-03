@@ -67,7 +67,7 @@ trait SpecBase
   protected def applicationBuilder(
       userAnswers: Option[UserAnswers] = None,
       hasEori: Boolean = true,
-      cdsEori: Option[String] = None,
+      cdsEori: Option[String] = Some(testEori),
       cbamEori: Option[String] = None
   ): GuiceApplicationBuilder =
     new GuiceApplicationBuilder()
