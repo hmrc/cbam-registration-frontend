@@ -55,12 +55,7 @@ case object SectorsToImportPage extends QuestionPage[List[String]] {
 
   override protected def checkModeNextPage(userAnswers: UserAnswers, hasAnswerChanged: Boolean): Call =
     userAnswers.get(SectorsToImportPage) match {
-      case Some(sectors) =>
-        if (hasAnswerChanged) {
-          getNextEmptyImportWeightPage(sectors, userAnswers)
-        } else {
-          controllers.importDetails.routes.CheckImportDetailsController.onPageLoad()
-        }
+      case Some(sectors) => getNextEmptyImportWeightPage(sectors, userAnswers)
       case _             => controllers.routes.JourneyRecoveryController.onPageLoad()
     }
 
