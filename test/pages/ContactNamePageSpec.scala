@@ -29,7 +29,8 @@ class ContactNamePageSpec extends SpecBase {
 
       "go to the job title page when a name has been provided" in {
         val answers = emptyUserAnswers.withPage(ContactNamePage, testName)
-        ContactNamePage.nextPage(NormalMode, answers) mustBe Call("GET", "/todo-31")
+        ContactNamePage.nextPage(NormalMode, answers) mustBe
+          controllers.contactDetails.routes.JobTitleController.onPageLoad(NormalMode)
       }
 
       "go to journey recovery when there is no answer in the user answers" in {
@@ -42,12 +43,12 @@ class ContactNamePageSpec extends SpecBase {
 
       "go to the CYA page when the answer has changed" in {
         val answers = emptyUserAnswers.withPage(ContactNamePage, testName)
-        ContactNamePage.nextPage(CheckMode, answers) mustBe Call("GET", "/todo-41")
+        ContactNamePage.nextPage(CheckMode, answers) mustBe Call("GET", "/todo-43")
       }
 
       "go to the CYA page when the answer has not changed" in {
         val answers = emptyUserAnswers.withPage(ContactNamePage, testName)
-        ContactNamePage.nextPage(CheckMode, answers, hasAnswerChanged = false) mustBe Call("GET", "/todo-41")
+        ContactNamePage.nextPage(CheckMode, answers, hasAnswerChanged = false) mustBe Call("GET", "/todo-43")
       }
 
       "go to journey recovery when there is no answer in the user answers" in {

@@ -16,7 +16,7 @@
 
 package pages
 
-import models.UserAnswers
+import models.{NormalMode, UserAnswers}
 import play.api.libs.json.JsPath
 import play.api.mvc.Call
 
@@ -26,17 +26,16 @@ case object ContactNamePage extends QuestionPage[String] {
 
   override def toString: String = "contactName"
 
-  // TODO: Replace with the page to go to next in NormalMode
   override protected def normalModeNextPage(userAnswers: UserAnswers): Call =
     userAnswers.get(ContactNamePage) match {
-      case Some(_) => Call("GET", "/todo-31")
+      case Some(_) => controllers.contactDetails.routes.JobTitleController.onPageLoad(NormalMode)
       case _       => controllers.routes.JourneyRecoveryController.onPageLoad()
     }
 
   // TODO: Replace with the page to go to next in CheckMode
   override protected def checkModeNextPage(userAnswers: UserAnswers, hasAnswerChanged: Boolean): Call =
     userAnswers.get(ContactNamePage) match {
-      case Some(_) => Call("GET", "/todo-41")
+      case Some(_) => Call("GET", "/todo-43")
       case _       => controllers.routes.JourneyRecoveryController.onPageLoad()
     }
 }

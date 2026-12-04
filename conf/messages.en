@@ -217,6 +217,13 @@ importWeight.error.aboveMaximum = Amount of {0} you expect to import into the UK
 importWeight.error.belowMinimum = Amount of {0} you expect to import into the UK must be 0kg or more
 importWeight.change.hidden = the estimated weight of {0} you expect to import
 
+checkImportDetails.title = Check import details
+checkImportDetails.heading = Check import details
+checkImportDetails.estimatedAmounts.heading = Estimated CBAM amounts
+checkImportDetails.sectors.heading = CBAM imports
+checkImportDetails.estimatedWeights.heading = Estimated weights of CBAM imports
+checkImportDetails.estimatedWeights.p1 = These are the estimated weights of the goods you expect to import into the UK from {0} to {1}.
+
 contactName.title = What is your name?
 contactName.heading = What is your name?
 contactName.hint = Full name
@@ -225,9 +232,10 @@ contactName.error.required = Enter your full name
 contactName.error.length = Full name must be 100 characters or less
 contactName.change.hidden = name
 
-checkImportDetails.title = Check import details
-checkImportDetails.heading = Check import details
-checkImportDetails.estimatedAmounts.heading = Estimated CBAM amounts
-checkImportDetails.sectors.heading = CBAM imports
-checkImportDetails.estimatedWeights.heading = Estimated weights of CBAM imports
-checkImportDetails.estimatedWeights.p1 = These are the estimated weights of the goods you expect to import into the UK from {0} to {1}.
+jobTitle.title = What is your job title?
+jobTitle.heading = What is your job title?
+jobTitle.hint = For example, Finance Director or Accountant
+jobTitle.checkYourAnswersLabel = Job title
+jobTitle.error.required = Enter your job title
+jobTitle.error.length = Job title must be 100 characters or less
+jobTitle.change.hidden = job title

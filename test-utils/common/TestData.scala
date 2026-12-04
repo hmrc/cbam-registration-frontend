@@ -29,7 +29,8 @@ trait TestData {
   val testCredId: String = "cred0"
   val testEori: String   = "GB12345612345678"
 
-  val testName: String = "John Doe"
+  val testName: String     = "John Doe"
+  val testJobTitle: String = "Accountant"
 
   def emptyUserAnswers: UserAnswers = UserAnswers(testCredId, lastUpdated = Instant.now(clock))
 
