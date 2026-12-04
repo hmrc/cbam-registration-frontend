@@ -60,7 +60,7 @@ case object SectorsToImportPage extends QuestionPage[List[String]] {
           val sectorType = sectorToUrl(sectors.head)
           routes.ImportWeightController.onPageLoad(sectorType, NormalMode)
         } else {
-          Call("GET", "/todo-29B") // TODO awaiting CYA
+          controllers.importDetails.routes.CheckImportDetailsController.onPageLoad()
         }
       case _             => controllers.routes.JourneyRecoveryController.onPageLoad()
     }

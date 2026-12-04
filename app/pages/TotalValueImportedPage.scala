@@ -32,10 +32,9 @@ case object TotalValueImportedPage extends QuestionPage[BigDecimal] {
       case _       => controllers.routes.JourneyRecoveryController.onPageLoad()
     }
 
-  // TODO: Replace with the page to go to next in CheckMode
   override protected def checkModeNextPage(userAnswers: UserAnswers, hasAnswerChanged: Boolean): Call =
     userAnswers.get(TotalValueImportedPage) match {
-      case Some(_) => Call("GET", "/todo-29B")
+      case Some(_) => controllers.importDetails.routes.CheckImportDetailsController.onPageLoad()
       case _       => controllers.routes.JourneyRecoveryController.onPageLoad()
     }
 }

@@ -23,18 +23,20 @@ import pages.ImportWeightPage
 import play.api.i18n.Messages
 import uk.gov.hmrc.govukfrontend.views.viewmodels.summarylist.SummaryListRow
 import viewmodels.govuk.summarylist.*
+import utils.importDetails.SectorConvert.urlToContent
 import viewmodels.implicits.*
 
 object ImportWeightSummary {
 
   def row(answers: UserAnswers, sectorType: String)(implicit messages: Messages): Option[SummaryListRow] =
     answers.get(ImportWeightPage(sectorType)).map { answer =>
+      val sectorName = urlToContent(sectorType)
       SummaryListRowViewModel(
-        key = "importWeight.checkYourAnswersLabel",
+        key = KeyViewModel(messages("importWeight.checkYourAnswersLabel", sectorName.capitalize)),
         value = ValueViewModel(weightFormat(answer)),
         actions = Seq(
           ActionItemViewModel("site.change", routes.ImportWeightController.onPageLoad(sectorType, CheckMode).url)
-            .withVisuallyHiddenText(messages("importWeight.change.hidden", sectorType))
+            .withVisuallyHiddenText(messages("importWeight.change.hidden", sectorName))
         )
       )
     }

@@ -51,7 +51,11 @@ class SectorsToImportPageSpec extends SpecBase {
       }
 
       "go to CYA when the sectors have not been changed" in {
-        SectorsToImportPage.nextPage(CheckMode, answersWithSectors, false) mustBe Call("GET", "/todo-29B")
+        SectorsToImportPage.nextPage(
+          CheckMode,
+          answersWithSectors,
+          false
+        ) mustBe controllers.importDetails.routes.CheckImportDetailsController.onPageLoad()
       }
 
       "go to journey recovery when there is no answer in the user answers" in {

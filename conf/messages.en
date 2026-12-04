@@ -224,3 +224,10 @@ contactName.checkYourAnswersLabel = Name
 contactName.error.required = Enter your full name
 contactName.error.length = Full name must be 100 characters or less
 contactName.change.hidden = name
+
+checkImportDetails.title = Check import details
+checkImportDetails.heading = Check import details
+checkImportDetails.estimatedAmounts.heading = Estimated CBAM amounts
+checkImportDetails.sectors.heading = CBAM imports
+checkImportDetails.estimatedWeights.heading = Estimated weights of CBAM imports
+checkImportDetails.estimatedWeights.p1 = These are the estimated weights of the goods you expect to import into the UK from {0} to {1}.

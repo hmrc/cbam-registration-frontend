@@ -19,7 +19,6 @@ package pages
 import base.SpecBase
 import controllers.importDetails.routes
 import models.{CheckMode, NormalMode, UserAnswers}
-import play.api.mvc.Call
 
 class ImportWeightPageSpec extends SpecBase {
 
@@ -38,7 +37,8 @@ class ImportWeightPageSpec extends SpecBase {
       }
 
       "go to the CYA page when there are no more sector weight questions to answer" in {
-        ImportWeightPage("cement").nextPage(NormalMode, answersWithSectors) mustBe Call("GET", "/todo-29B")
+        ImportWeightPage("cement").nextPage(NormalMode, answersWithSectors) mustBe routes.CheckImportDetailsController
+          .onPageLoad()
       }
 
       "go to journey recovery if there are no sectors to import in the user answers" in {
@@ -58,11 +58,13 @@ class ImportWeightPageSpec extends SpecBase {
     "in Check mode" must {
 
       "go the CYA page when the answer has been changed" in {
-        ImportWeightPage("aluminium").nextPage(CheckMode, answersWithSectors) mustBe Call("GET", "/todo-29B")
+        ImportWeightPage("aluminium").nextPage(CheckMode, answersWithSectors) mustBe routes.CheckImportDetailsController
+          .onPageLoad()
       }
 
       "go the CYA page when the answer has not been changed" in {
-        ImportWeightPage("aluminium").nextPage(CheckMode, answersWithSectors, false) mustBe Call("GET", "/todo-29B")
+        ImportWeightPage("aluminium")
+          .nextPage(CheckMode, answersWithSectors, false) mustBe routes.CheckImportDetailsController.onPageLoad()
       }
 
       "go to the journey recovery if there is no answer for the given weight in the user answers" in {

@@ -35,7 +35,7 @@ case class ImportWeightPage(sectorType: String) extends QuestionPage[BigDecimal]
         val nextSectorQuestion = normalisedSectors.dropWhile(_ != sectorType).drop(1).headOption
         nextSectorQuestion match {
           case Some(sector) => routes.ImportWeightController.onPageLoad(sector, NormalMode)
-          case None         => Call("GET", "/todo-29B") // TODO awaiting CYA
+          case None         => routes.CheckImportDetailsController.onPageLoad()
         }
       case _                        =>
         controllers.routes.JourneyRecoveryController.onPageLoad()
@@ -43,7 +43,7 @@ case class ImportWeightPage(sectorType: String) extends QuestionPage[BigDecimal]
 
   override protected def checkModeNextPage(userAnswers: UserAnswers, hasAnswerChanged: Boolean): Call =
     userAnswers.get(ImportWeightPage(sectorType)) match {
-      case Some(_) => Call("GET", "/todo-29B") // TODO awaiting CYA
+      case Some(_) => routes.CheckImportDetailsController.onPageLoad()
       case _       => controllers.routes.JourneyRecoveryController.onPageLoad()
     }
 }

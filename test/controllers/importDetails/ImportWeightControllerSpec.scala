@@ -115,7 +115,7 @@ class ImportWeightControllerSpec extends SpecBase with MockitoSugar {
         val result = route(application, request).value
 
         status(result)                 mustEqual SEE_OTHER
-        redirectLocation(result).value mustEqual "/todo-29B"
+        redirectLocation(result).value mustEqual routes.CheckImportDetailsController.onPageLoad().url
       }
     }
 
