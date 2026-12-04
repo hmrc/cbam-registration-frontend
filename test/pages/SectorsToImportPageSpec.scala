@@ -45,9 +45,32 @@ class SectorsToImportPageSpec extends SpecBase {
 
     "in Check mode" must {
 
-      "go to the first import weight page when the sectors have been changed" in {
-        SectorsToImportPage.nextPage(CheckMode, answersWithSectors) mustBe routes.ImportWeightController
-          .onPageLoad("aluminium", NormalMode)
+      "go to the next sector without a weight, skipping sectors that already have one, when the sectors have been changed" in {
+        val answers = emptyUserAnswers
+          .withPage(SectorsToImportPage, List("Aluminium", "Cement", "Hydrogen"))
+          .withPage(ImportWeightPage("aluminium"), BigDecimal(5000))
+          .withPage(ImportWeightPage("cement"), BigDecimal(2000))
+
+        SectorsToImportPage.nextPage(CheckMode, answers) mustBe routes.ImportWeightController
+          .onPageLoad("hydrogen", CheckMode)
+      }
+
+      "go to CYA when the sectors have been changed and every sector already has a weight" in {
+        SectorsToImportPage.nextPage(CheckMode, answersWithSectors) mustBe
+          routes.CheckImportDetailsController.onPageLoad()
+      }
+
+      "go to CYA when sectors have only been removed" in {
+        val existingAnswers = emptyUserAnswers
+          .withPage(SectorsToImportPage, List("Aluminium", "Cement", "Hydrogen"))
+          .withPage(ImportWeightPage("aluminium"), BigDecimal(5000))
+          .withPage(ImportWeightPage("cement"), BigDecimal(2000))
+          .withPage(ImportWeightPage("hydrogen"), BigDecimal(3000))
+
+        val updatedAnswers = existingAnswers.set(SectorsToImportPage, List("Aluminium", "Hydrogen")).get
+
+        updatedAnswers.get(ImportWeightPage("cement"))          mustBe None
+        SectorsToImportPage.nextPage(CheckMode, updatedAnswers) mustBe routes.CheckImportDetailsController.onPageLoad()
       }
 
       "go to CYA when the sectors have not been changed" in {
@@ -55,7 +78,7 @@ class SectorsToImportPageSpec extends SpecBase {
           CheckMode,
           answersWithSectors,
           false
-        ) mustBe controllers.importDetails.routes.CheckImportDetailsController.onPageLoad()
+        ) mustBe routes.CheckImportDetailsController.onPageLoad()
       }
 
       "go to journey recovery when there is no answer in the user answers" in {

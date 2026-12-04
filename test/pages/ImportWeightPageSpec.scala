@@ -57,6 +57,16 @@ class ImportWeightPageSpec extends SpecBase {
 
     "in Check mode" must {
 
+      "go to the next sector without a weight, skipping sectors that already have one" in {
+        val answers = emptyUserAnswers
+          .withPage(SectorsToImportPage, List("Aluminium", "Cement", "Hydrogen"))
+          .withPage(ImportWeightPage("aluminium"), BigDecimal(5000))
+          .withPage(ImportWeightPage("cement"), BigDecimal(2000))
+
+        ImportWeightPage("aluminium").nextPage(CheckMode, answers) mustBe routes.ImportWeightController
+          .onPageLoad("hydrogen", CheckMode)
+      }
+
       "go the CYA page when the answer has been changed" in {
         ImportWeightPage("aluminium").nextPage(CheckMode, answersWithSectors) mustBe routes.CheckImportDetailsController
           .onPageLoad()

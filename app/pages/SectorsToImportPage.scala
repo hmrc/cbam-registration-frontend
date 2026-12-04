@@ -17,7 +17,7 @@
 package pages
 
 import controllers.importDetails.routes
-import models.{NormalMode, UserAnswers}
+import models.{CheckMode, NormalMode, UserAnswers}
 import play.api.libs.json.JsPath
 import play.api.mvc.Call
 import utils.importDetails.SectorConvert.sectorToUrl
@@ -57,11 +57,17 @@ case object SectorsToImportPage extends QuestionPage[List[String]] {
     userAnswers.get(SectorsToImportPage) match {
       case Some(sectors) =>
         if (hasAnswerChanged) {
-          val sectorType = sectorToUrl(sectors.head)
-          routes.ImportWeightController.onPageLoad(sectorType, NormalMode)
+          getNextEmptyImportWeightPage(sectors, userAnswers)
         } else {
           controllers.importDetails.routes.CheckImportDetailsController.onPageLoad()
         }
       case _             => controllers.routes.JourneyRecoveryController.onPageLoad()
     }
+
+  def getNextEmptyImportWeightPage(selectedSectors: List[String], userAnswers: UserAnswers): Call =
+    selectedSectors
+      .find(sector => userAnswers.get(ImportWeightPage(sectorToUrl(sector))).isEmpty)
+      .fold(
+        controllers.importDetails.routes.CheckImportDetailsController.onPageLoad()
+      )(foundSector => routes.ImportWeightController.onPageLoad(sectorToUrl(foundSector), CheckMode))
 }

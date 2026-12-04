@@ -35,14 +35,14 @@ class CheckImportDetailsController @Inject() (
     identify: IdentifierAction,
     getData: DataRetrievalAction,
     requireData: DataRequiredAction,
-    requireEori: EoriCheckAction,
+    requireCbamEori: CbamEoriRequiredAction,
     val controllerComponents: MessagesControllerComponents,
     view: CheckImportDetailsView
 ) extends FrontendBaseController
     with I18nSupport
     with Logging {
 
-  def onPageLoad(): Action[AnyContent] = (identify andThen getData andThen requireData andThen requireEori) {
+  def onPageLoad(): Action[AnyContent] = (identify andThen requireCbamEori andThen getData andThen requireData) {
     implicit request =>
       val userAnswers = request.userAnswers
 

@@ -17,7 +17,7 @@
 package pages
 
 import controllers.importDetails.routes
-import models.{NormalMode, UserAnswers}
+import models.{CheckMode, NormalMode, UserAnswers}
 import play.api.libs.json.JsPath
 import play.api.mvc.Call
 import utils.importDetails.SectorConvert.sectorToUrl
@@ -43,7 +43,15 @@ case class ImportWeightPage(sectorType: String) extends QuestionPage[BigDecimal]
 
   override protected def checkModeNextPage(userAnswers: UserAnswers, hasAnswerChanged: Boolean): Call =
     userAnswers.get(ImportWeightPage(sectorType)) match {
-      case Some(_) => routes.CheckImportDetailsController.onPageLoad()
+      case Some(_) =>
+        userAnswers
+          .get(SectorsToImportPage)
+          .map { selectedSectors =>
+            SectorsToImportPage.getNextEmptyImportWeightPage(selectedSectors, userAnswers)
+          }
+          .fold(
+            routes.CheckImportDetailsController.onPageLoad()
+          )(nextImportWeightPage => nextImportWeightPage)
       case _       => controllers.routes.JourneyRecoveryController.onPageLoad()
     }
 }
