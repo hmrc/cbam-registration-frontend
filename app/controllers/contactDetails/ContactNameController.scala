@@ -33,7 +33,7 @@ import scala.concurrent.{ExecutionContext, Future}
 class ContactNameController @Inject() (
     override val messagesApi: MessagesApi,
     userAnswersConnector: UserAnswersConnector,
-    requireCbamEori: CbamEoriRequiredAction,
+    requireCbam: CbamEoriRequiredAction,
     identify: IdentifierAction,
     getData: DataRetrievalAction,
     requireData: DataRequiredAction,
@@ -47,7 +47,7 @@ class ContactNameController @Inject() (
   val form: Form[String] = formProvider()
 
   def onPageLoad(mode: Mode): Action[AnyContent] =
-    (identify andThen requireCbamEori andThen getData andThen requireData) { implicit request =>
+    (identify andThen requireCbam andThen getData andThen requireData) { implicit request =>
 
       val preparedForm = request.userAnswers.get(ContactNamePage) match {
         case None        => form
@@ -58,7 +58,7 @@ class ContactNameController @Inject() (
     }
 
   def onSubmit(mode: Mode): Action[AnyContent] =
-    (identify andThen requireCbamEori andThen getData andThen requireData).async { implicit request =>
+    (identify andThen requireCbam andThen getData andThen requireData).async { implicit request =>
       form
         .bindFromRequest()
         .fold(

@@ -76,12 +76,17 @@ POST        /which-sectors                                controllers.importDeta
 GET         /change-which-sectors                         controllers.importDetails.SectorsToImportController.onPageLoad(mode: Mode = CheckMode)
 POST        /change-which-sectors                         controllers.importDetails.SectorsToImportController.onSubmit(mode: Mode = CheckMode)
 
+GET         /check-import-details                         controllers.importDetails.CheckImportDetailsController.onPageLoad()
+
 GET         /name                                         controllers.contactDetails.ContactNameController.onPageLoad(mode: Mode = NormalMode)
 POST        /name                                         controllers.contactDetails.ContactNameController.onSubmit(mode: Mode = NormalMode)
 GET         /change-name                                  controllers.contactDetails.ContactNameController.onPageLoad(mode: Mode = CheckMode)
 POST        /change-name                                  controllers.contactDetails.ContactNameController.onSubmit(mode: Mode = CheckMode)
 
-GET         /check-import-details                         controllers.importDetails.CheckImportDetailsController.onPageLoad()
+GET         /job-title                                    controllers.contactDetails.JobTitleController.onPageLoad(mode: Mode = NormalMode)
+POST        /job-title                                    controllers.contactDetails.JobTitleController.onSubmit(mode: Mode = NormalMode)
+GET         /change-job-title                             controllers.contactDetails.JobTitleController.onPageLoad(mode: Mode = CheckMode)
+POST        /change-job-title                             controllers.contactDetails.JobTitleController.onSubmit(mode: Mode = CheckMode)
 
 GET         /change-:sectorType-expected                  controllers.importDetails.ImportWeightController.onPageLoad(sectorType: String, mode: Mode = CheckMode)
 POST        /change-:sectorType-expected                  controllers.importDetails.ImportWeightController.onSubmit(sectorType: String, mode: Mode = CheckMode)
