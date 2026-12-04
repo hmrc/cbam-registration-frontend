@@ -43,9 +43,10 @@ class SectorsToImportPageSpec extends SpecBase {
 
     "in Check mode" must {
 
-      "go to Journey Recovery" in {
+      "go to Check Import Details" in {
         val answers = emptyUserAnswers.withPage(SectorsToImportPage, Set("Aluminium"))
-        SectorsToImportPage.nextPage(CheckMode, answers) mustBe routes.JourneyRecoveryController.onPageLoad()
+        SectorsToImportPage.nextPage(CheckMode, answers) mustBe
+          controllers.importDetails.routes.CheckImportDetailsController.onPageLoad()
       }
     }
   }

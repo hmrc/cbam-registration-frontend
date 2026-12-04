@@ -1,0 +1,79 @@
+@*
+ * Copyright 2026 HM Revenue & Customs
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ *@
+
+@import java.time.LocalDate
+@import models.CheckMode
+@import utils.DateTimeFormats
+
+@this(
+    layout: templates.Layout,
+    govukSummaryList: GovukSummaryList,
+    govukButton: GovukButton,
+    link: components.Link
+)
+
+@(
+    estimatedAmounts: SummaryList,
+    sectors: Seq[String],
+    estimatedWeights: SummaryList,
+    liabilityStartDate: LocalDate,
+    liabilityEndDate: LocalDate
+)(implicit request: Request[_], messages: Messages)
+
+@formatDate(date: LocalDate) = @{
+    DateTimeFormats.dateTimeFormat()(messages.lang).format(date)
+}
+
+@layout(pageTitle = titleNoForm(messages("checkImportDetails.title"))) {
+
+    <h1 class="govuk-heading-l">@messages("checkImportDetails.heading")</h1>
+
+    <h2 class="govuk-heading-m" id="estimated-amounts-heading">@messages("checkImportDetails.estimatedAmounts.heading")</h2>
+    @govukSummaryList(estimatedAmounts.withAttribute("id" -> "estimated-amounts"))
+
+    <h2 class="govuk-heading-m" id="sectors-heading">@messages("checkImportDetails.sectors.heading")</h2>
+    @govukSummaryList(
+        SummaryListViewModel(
+            rows = Seq(
+                SummaryListRowViewModel(
+                    key = KeyViewModel(Text(messages("checkImportDetails.sectors.label"))),
+                    value = ValueViewModel(HtmlContent(sectors.map(sector => HtmlFormat.escape(sector).toString).mkString("<br>"))),
+                    actions = Seq(
+                        ActionItemViewModel(
+                            messages("site.change"),
+                            controllers.importDetails.routes.SectorsToImportController.onPageLoad(CheckMode).url
+                        ).withVisuallyHiddenText(messages("sectorsToImport.change.hidden"))
+                    )
+                )
+            )
+        ).withAttribute("id" -> "sectors")
+    )
+
+    <h2 class="govuk-heading-m" id="estimated-weights-heading">@messages("checkImportDetails.estimatedWeights.heading")</h2>
+    <p class="govuk-body" id="estimated-weights-p1">@messages("checkImportDetails.estimatedWeights.p1", formatDate(liabilityStartDate), formatDate(liabilityEndDate))</p>
+    @govukSummaryList(estimatedWeights.withAttribute("id" -> "estimated-weights"))
+
+    <div class="govuk-button-group">
+        @govukButton(
+            ButtonViewModel(messages("site.saveAndContinue")).withAttribute("id" -> "continue")
+              .asLink("/todo-check-import-details-continue") // TODO: Next page in the journey
+        )
+        @link(
+            href = "/todo-answers-saved", // TODO: URL for answers saved page
+            key = messages("site.saveAndComeBackLater")
+        )
+    </div>
+}

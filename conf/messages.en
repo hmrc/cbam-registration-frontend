@@ -195,3 +195,14 @@ estimatedGoods.heading = Estimated CBAM goods
 estimatedGoods.p1 = We need to know the estimated weight of CBAM goods you expect to import, in kilograms (kg), between {0} and {1}.
 estimatedGoods.p2 = We’ll only use these details if you do not submit your first CBAM return on time.
 estimatedGoods.p3 = If this happens, we may use these figures to calculate an estimated CBAM charge.
+
+checkImportDetails.title = Check import details
+checkImportDetails.heading = Check import details
+checkImportDetails.estimatedAmounts.heading = Estimated CBAM amounts
+checkImportDetails.estimatedAmounts.label = What was the total value of CBAM goods you imported?
+checkImportDetails.estimatedAmounts.change.hidden = the total value of CBAM goods you imported
+checkImportDetails.sectors.heading = CBAM imports
+checkImportDetails.sectors.label = CBAM sectors expected to import
+checkImportDetails.estimatedWeights.heading = Estimated weights of CBAM imports
+checkImportDetails.estimatedWeights.p1 = These are the estimated weights of the goods you expect to import into the UK from {0} to {1}.
+checkImportDetails.estimatedWeights.change.hidden = the estimated weight of {0} imports

@@ -33,7 +33,6 @@ case object SectorsToImportPage extends QuestionPage[Set[String]] {
       case _       => controllers.routes.JourneyRecoveryController.onPageLoad()
     }
 
-  // TODO: Replace with the import details check your answers page once it exists
   override protected def checkModeNextPage(userAnswers: UserAnswers, hasAnswerChanged: Boolean): Call =
-    controllers.routes.JourneyRecoveryController.onPageLoad()
+    controllers.importDetails.routes.CheckImportDetailsController.onPageLoad()
 }

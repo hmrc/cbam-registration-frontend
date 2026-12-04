@@ -70,3 +70,5 @@ GET        /confirm-account                               controllers.checkDetai
 POST       /confirm-account                               controllers.checkDetails.ConfirmAccountController.onSubmit()
 
 GET         /estimated-goods                              controllers.importDetails.EstimatedGoodsController.onPageLoad()
+
+GET         /check-import-details                         controllers.importDetails.CheckImportDetailsController.onPageLoad()
