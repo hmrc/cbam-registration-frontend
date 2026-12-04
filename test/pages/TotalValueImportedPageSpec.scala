@@ -19,7 +19,6 @@ package pages
 import base.SpecBase
 import controllers.routes
 import models.*
-import play.api.mvc.Call
 
 class TotalValueImportedPageSpec extends SpecBase {
 
@@ -41,14 +40,16 @@ class TotalValueImportedPageSpec extends SpecBase {
 
     "in Check mode" must {
 
-      "go to the CYA page when the answer has changed" in {
+      "go to Check Import Details when the answer has changed" in {
         val answers = emptyUserAnswers.withPage(TotalValueImportedPage, 1234.56)
-        TotalValueImportedPage.nextPage(CheckMode, answers) mustBe Call("GET", "/todo-29B")
+        TotalValueImportedPage.nextPage(CheckMode, answers) mustBe
+          controllers.importDetails.routes.CheckImportDetailsController.onPageLoad()
       }
 
-      "go to the CYA page when the answer has not changed" in {
+      "go to Check Import Details when the answer has not changed" in {
         val answers = emptyUserAnswers.withPage(TotalValueImportedPage, 1234.56)
-        TotalValueImportedPage.nextPage(CheckMode, answers, hasAnswerChanged = false) mustBe Call("GET", "/todo-29B")
+        TotalValueImportedPage.nextPage(CheckMode, answers, hasAnswerChanged = false) mustBe
+          controllers.importDetails.routes.CheckImportDetailsController.onPageLoad()
       }
 
       "go to journey recovery when there is no answer in the user answers" in {

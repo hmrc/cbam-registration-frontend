@@ -34,10 +34,8 @@ object SectorsToImportSummary {
       val value = ValueViewModel(
         HtmlContent(
           answers
-            .map { answer =>
-              HtmlFormat.escape(messages(s"sectorsToImport.$answer")).toString
-            }
-            .mkString(",<br>")
+            .map(answer => HtmlFormat.escape(answer).toString)
+            .mkString("<br>")
         )
       )
 

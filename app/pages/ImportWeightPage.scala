@@ -17,7 +17,7 @@
 package pages
 
 import controllers.importDetails.routes
-import models.{NormalMode, UserAnswers}
+import models.{CheckMode, NormalMode, UserAnswers}
 import play.api.libs.json.JsPath
 import play.api.mvc.Call
 import utils.importDetails.SectorConvert.sectorToUrl
@@ -35,7 +35,7 @@ case class ImportWeightPage(sectorType: String) extends QuestionPage[BigDecimal]
         val nextSectorQuestion = normalisedSectors.dropWhile(_ != sectorType).drop(1).headOption
         nextSectorQuestion match {
           case Some(sector) => routes.ImportWeightController.onPageLoad(sector, NormalMode)
-          case None         => Call("GET", "/todo-29B") // TODO awaiting CYA
+          case None         => routes.CheckImportDetailsController.onPageLoad()
         }
       case _                        =>
         controllers.routes.JourneyRecoveryController.onPageLoad()
@@ -43,7 +43,15 @@ case class ImportWeightPage(sectorType: String) extends QuestionPage[BigDecimal]
 
   override protected def checkModeNextPage(userAnswers: UserAnswers, hasAnswerChanged: Boolean): Call =
     userAnswers.get(ImportWeightPage(sectorType)) match {
-      case Some(_) => Call("GET", "/todo-29B") // TODO awaiting CYA
+      case Some(_) =>
+        userAnswers
+          .get(SectorsToImportPage)
+          .map { selectedSectors =>
+            SectorsToImportPage.getNextEmptyImportWeightPage(selectedSectors, userAnswers)
+          }
+          .fold(
+            routes.CheckImportDetailsController.onPageLoad()
+          )(nextImportWeightPage => nextImportWeightPage)
       case _       => controllers.routes.JourneyRecoveryController.onPageLoad()
     }
 }
