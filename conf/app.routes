@@ -88,6 +88,9 @@ POST        /job-title                                    controllers.contactDet
 GET         /change-job-title                             controllers.contactDetails.JobTitleController.onPageLoad(mode: Mode = CheckMode)
 POST        /change-job-title                             controllers.contactDetails.JobTitleController.onSubmit(mode: Mode = CheckMode)
 
+GET         /saved-contact-details                        controllers.contactDetails.SavedContactDetailsController.onPageLoad()
+POST        /saved-contact-details                        controllers.contactDetails.SavedContactDetailsController.onSubmit()
+
 GET         /email-request-limit                          controllers.contactDetails.EmailRequestLimitController.onPageLoad()
 
 GET         /change-:sectorType-expected                  controllers.importDetails.ImportWeightController.onPageLoad(sectorType: String, mode: Mode = CheckMode)

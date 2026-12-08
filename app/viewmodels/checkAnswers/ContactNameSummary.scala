@@ -18,7 +18,7 @@ package viewmodels.checkAnswers
 
 import controllers.contactDetails.routes
 import models.{CheckMode, UserAnswers}
-import pages.ContactNamePage
+import pages.contactDetails.ContactNamePage
 import play.api.i18n.Messages
 import play.twirl.api.HtmlFormat
 import uk.gov.hmrc.govukfrontend.views.viewmodels.summarylist.SummaryListRow

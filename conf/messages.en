@@ -240,6 +240,16 @@ jobTitle.error.required = Enter your job title
 jobTitle.error.length = Job title must be 100 characters or less
 jobTitle.change.hidden = job title
 
+savedContactDetails.heading = Saved contact details
+savedContactDetails.title = Saved contact details
+savedContactDetails.p = We found these contact details linked to your account.
+savedContactDetails.email = Email address
+savedContactDetails.phone = Phone number
+savedContactDetails.address = Address
+savedContactDetails.question = Can we use these details to contact you?
+savedContactDetails.no = No, I need to enter different contact details
+savedContactDetails.error.required = Select yes if we can use these details to contact you
+
 emailRequestLimit.title = You have entered the wrong confirmation code too many times
 emailRequestLimit.heading = You have entered the wrong confirmation code too many times
 emailRequestLimit.p1 = To keep your account secure, we limit how many times you can enter an email confirmation code.

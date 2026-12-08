@@ -14,11 +14,12 @@
  * limitations under the License.
  */
 
-package pages
+package pages.contactDetails
 
 import base.SpecBase
 import controllers.routes
 import models.*
+import pages.contactDetails.ContactNamePage
 import play.api.mvc.Call
 
 class ContactNamePageSpec extends SpecBase {

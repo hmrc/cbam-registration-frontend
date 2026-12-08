@@ -14,11 +14,12 @@
  * limitations under the License.
  */
 
-package pages
+package pages.contactDetails
 
 import base.SpecBase
 import controllers.routes
 import models.*
+import pages.contactDetails.JobTitlePage
 import play.api.mvc.Call
 
 class JobTitlePageSpec extends SpecBase {
@@ -29,7 +30,8 @@ class JobTitlePageSpec extends SpecBase {
 
       "go to the saved contact details page when an answer has been provided" in {
         val answers = emptyUserAnswers.withPage(JobTitlePage, testJobTitle)
-        JobTitlePage.nextPage(NormalMode, answers) mustBe Call("GET", "/todo-32")
+        JobTitlePage.nextPage(NormalMode, answers) mustBe
+          controllers.contactDetails.routes.SavedContactDetailsController.onPageLoad()
       }
 
       "go to journey recovery when there is no answer in the user answers" in {

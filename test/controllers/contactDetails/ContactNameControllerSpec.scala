@@ -22,7 +22,7 @@ import forms.contactDetails.ContactNameFormProvider
 import models.NormalMode
 import org.mockito.ArgumentMatchers.any
 import org.mockito.Mockito.when
-import pages.ContactNamePage
+import pages.contactDetails.ContactNamePage
 import play.api.data.Form
 import play.api.test.FakeRequest
 import play.api.test.Helpers.*

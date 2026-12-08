@@ -14,27 +14,28 @@
  * limitations under the License.
  */
 
-package pages
+package pages.contactDetails
 
-import models.{NormalMode, UserAnswers}
+import models.UserAnswers
+import pages.QuestionPage
 import play.api.libs.json.JsPath
 import play.api.mvc.Call
 
-case object ContactNamePage extends QuestionPage[String] {
+case object JobTitlePage extends QuestionPage[String] {
 
   override def path: JsPath = JsPath \ toString
 
-  override def toString: String = "contactName"
+  override def toString: String = "jobTitle"
 
   override protected def normalModeNextPage(userAnswers: UserAnswers): Call =
-    userAnswers.get(ContactNamePage) match {
-      case Some(_) => controllers.contactDetails.routes.JobTitleController.onPageLoad(NormalMode)
+    userAnswers.get(JobTitlePage) match {
+      case Some(_) => controllers.contactDetails.routes.SavedContactDetailsController.onPageLoad()
       case _       => controllers.routes.JourneyRecoveryController.onPageLoad()
     }
 
   // TODO: Replace with the page to go to next in CheckMode
   override protected def checkModeNextPage(userAnswers: UserAnswers, hasAnswerChanged: Boolean): Call =
-    userAnswers.get(ContactNamePage) match {
+    userAnswers.get(JobTitlePage) match {
       case Some(_) => Call("GET", "/todo-43")
       case _       => controllers.routes.JourneyRecoveryController.onPageLoad()
     }
