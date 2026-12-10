@@ -16,6 +16,8 @@
 
 package models
 
+import play.api.libs.json.{Json, OFormat}
+
 case class ContactInformation(
     streetAndNumber: String,
     city: String,
@@ -30,4 +32,8 @@ case class ContactInformation(
       postcode = postalCode,
       country = Country(countryCode, countryName)
     )
+}
+
+object ContactInformation {
+  implicit val format: OFormat[ContactInformation] = Json.format[ContactInformation]
 }

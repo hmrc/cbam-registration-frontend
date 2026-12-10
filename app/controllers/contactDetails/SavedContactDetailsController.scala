@@ -16,7 +16,7 @@
 
 package controllers.contactDetails
 
-import connectors.UserAnswersConnector
+import connectors.{CdsSubscriptionConnector, UserAnswersConnector}
 import controllers.actions.*
 import forms.contactDetails.SavedContactDetailsFormProvider
 import models.{Address, UserAnswers}
@@ -25,7 +25,6 @@ import play.api.Logging
 import play.api.i18n.{I18nSupport, MessagesApi}
 import play.api.mvc.*
 import services.CountryService
-import testonly.SavedContactDetailsService
 import uk.gov.hmrc.http.HeaderCarrier
 import uk.gov.hmrc.play.bootstrap.frontend.controller.FrontendBaseController
 import utils.contactDetails.SavedContactDetailsHelper
@@ -43,7 +42,7 @@ class SavedContactDetailsController @Inject() (
     getData: DataRetrievalAction,
     requireData: DataRequiredAction,
     helper: SavedContactDetailsHelper,
-    savedContactDetailsService: SavedContactDetailsService,
+    cdsSubscriptionConnector: CdsSubscriptionConnector,
     countryService: CountryService,
     formProvider: SavedContactDetailsFormProvider,
     val controllerComponents: MessagesControllerComponents,
@@ -58,8 +57,7 @@ class SavedContactDetailsController @Inject() (
   def onPageLoad(): Action[AnyContent] =
     (identify andThen requireCbam andThen getData andThen requireData).async { implicit request =>
       val eori = request.cbamEori.get
-      // TODO: Retrieve contact details from API
-      savedContactDetailsService.getOrganisationContactDetails(eori).value.map {
+      cdsSubscriptionConnector.getOrganisationContactDetails(eori).value.map {
         case Left(error)               =>
           logger.warn(s"[SavedContactDetailsController][onPageLoad] Unable to retrieve contact details: $error")
           Redirect(controllers.routes.JourneyRecoveryController.onPageLoad())
@@ -88,8 +86,7 @@ class SavedContactDetailsController @Inject() (
   def onSubmit(): Action[AnyContent] =
     (identify andThen requireCbam andThen getData andThen requireData).async { implicit request =>
       val eori = request.cbamEori.get
-      // TODO: Retrieve contact details from API
-      savedContactDetailsService.getOrganisationContactDetails(eori).value.flatMap {
+      cdsSubscriptionConnector.getOrganisationContactDetails(eori).value.flatMap {
         case Left(error)               =>
           logger.warn(s"[SavedContactDetailsController][onPageLoad] Unable to retrieve contact details: $error")
           Future.successful(Redirect(controllers.routes.JourneyRecoveryController.onPageLoad()))

@@ -17,6 +17,7 @@
 package controllers.contactDetails
 
 import base.SpecBase
+import connectors.CdsSubscriptionConnector
 import forms.contactDetails.SavedContactDetailsFormProvider
 import models.errors.ApiError.InternalServerError
 import org.mockito.ArgumentMatchers.{any, eq as eqTo}
@@ -27,7 +28,6 @@ import play.api.mvc.Call
 import play.api.test.FakeRequest
 import play.api.test.Helpers.*
 import services.CountryService
-import testonly.SavedContactDetailsService
 import types.ResultT
 import utils.contactDetails.SavedContactDetailsHelper
 import views.html.contactDetails.SavedContactDetailsView
@@ -38,15 +38,15 @@ class SavedContactDetailsControllerSpec extends SpecBase {
 
   val form = new SavedContactDetailsFormProvider()()
 
-  val mockSavedContactDetailsService: SavedContactDetailsService = mock[SavedContactDetailsService]
-  val mockCountryService: CountryService                         = mock[CountryService]
-  val mockHelper: SavedContactDetailsHelper                      = mock[SavedContactDetailsHelper]
+  val mockCdsSubscriptionConnector: CdsSubscriptionConnector = mock[CdsSubscriptionConnector]
+  val mockCountryService: CountryService                     = mock[CountryService]
+  val mockHelper: SavedContactDetailsHelper                  = mock[SavedContactDetailsHelper]
 
   lazy val savedContactDetailsRoute: String = routes.SavedContactDetailsController.onPageLoad().url
 
   override def beforeEach(): Unit = {
     super.beforeEach()
-    reset(mockSavedContactDetailsService, mockCountryService, mockHelper)
+    reset(mockCdsSubscriptionConnector, mockCountryService, mockHelper)
   }
 
   "SavedContactDetails Controller" when {
@@ -54,14 +54,14 @@ class SavedContactDetailsControllerSpec extends SpecBase {
     "onPageLoad" must {
 
       "return OK and the correct view for a GET" in {
-        when(mockSavedContactDetailsService.getOrganisationContactDetails(any()))
+        when(mockCdsSubscriptionConnector.getOrganisationContactDetails(any())(any()))
           .thenReturn(ResultT.fromValue(testContactInformation))
         when(mockCountryService.getCountryName(any())).thenReturn(Some("United Kingdom"))
         when(mockHelper.getSummaryList(any(), any(), any())(any())).thenReturn(testSummaryListNoActions)
 
         val application = applicationBuilder(userAnswers = Some(emptyUserAnswers))
           .overrides(
-            bind[SavedContactDetailsService].toInstance(mockSavedContactDetailsService),
+            bind[CdsSubscriptionConnector].toInstance(mockCdsSubscriptionConnector),
             bind[CountryService].toInstance(mockCountryService),
             bind[SavedContactDetailsHelper].toInstance(mockHelper)
           )
@@ -80,7 +80,7 @@ class SavedContactDetailsControllerSpec extends SpecBase {
             messages(application)
           ).toString
 
-          verify(mockSavedContactDetailsService, times(1)).getOrganisationContactDetails(eqTo(testEori))
+          verify(mockCdsSubscriptionConnector, times(1)).getOrganisationContactDetails(eqTo(testEori))(any())
           verify(mockCountryService, times(1)).getCountryName(eqTo("GB"))
           verify(mockHelper, times(1)).getSummaryList(eqTo(testEmail), eqTo(Some(testPhone)), eqTo(testAddress))(any())
         }
@@ -89,14 +89,14 @@ class SavedContactDetailsControllerSpec extends SpecBase {
       "populate the view correctly on a GET when the question has previously been answered" in {
         val userAnswers = emptyUserAnswers.withPage(SavedContactDetailsPage, true)
 
-        when(mockSavedContactDetailsService.getOrganisationContactDetails(any()))
+        when(mockCdsSubscriptionConnector.getOrganisationContactDetails(any())(any()))
           .thenReturn(ResultT.fromValue(testContactInformation))
         when(mockCountryService.getCountryName(any())).thenReturn(Some("United Kingdom"))
         when(mockHelper.getSummaryList(any(), any(), any())(any())).thenReturn(testSummaryListNoActions)
 
         val application = applicationBuilder(userAnswers = Some(userAnswers))
           .overrides(
-            bind[SavedContactDetailsService].toInstance(mockSavedContactDetailsService),
+            bind[CdsSubscriptionConnector].toInstance(mockCdsSubscriptionConnector),
             bind[CountryService].toInstance(mockCountryService),
             bind[SavedContactDetailsHelper].toInstance(mockHelper)
           )
@@ -115,19 +115,19 @@ class SavedContactDetailsControllerSpec extends SpecBase {
             messages(application)
           ).toString
 
-          verify(mockSavedContactDetailsService, times(1)).getOrganisationContactDetails(eqTo(testEori))
+          verify(mockCdsSubscriptionConnector, times(1)).getOrganisationContactDetails(eqTo(testEori))(any())
           verify(mockCountryService, times(1)).getCountryName(eqTo("GB"))
           verify(mockHelper, times(1)).getSummaryList(eqTo(testEmail), eqTo(Some(testPhone)), eqTo(testAddress))(any())
         }
       }
 
       "redirect to Journey Recovery if there is an error retrieving contact details" in {
-        when(mockSavedContactDetailsService.getOrganisationContactDetails(any()))
+        when(mockCdsSubscriptionConnector.getOrganisationContactDetails(any())(any()))
           .thenReturn(ResultT.fromError(InternalServerError))
 
         val application = applicationBuilder(userAnswers = Some(emptyUserAnswers))
           .overrides(
-            bind[SavedContactDetailsService].toInstance(mockSavedContactDetailsService),
+            bind[CdsSubscriptionConnector].toInstance(mockCdsSubscriptionConnector),
             bind[CountryService].toInstance(mockCountryService),
             bind[SavedContactDetailsHelper].toInstance(mockHelper)
           )
@@ -141,20 +141,20 @@ class SavedContactDetailsControllerSpec extends SpecBase {
           status(result)                 mustEqual SEE_OTHER
           redirectLocation(result).value mustEqual controllers.routes.JourneyRecoveryController.onPageLoad().url
 
-          verify(mockSavedContactDetailsService, times(1)).getOrganisationContactDetails(eqTo(testEori))
+          verify(mockCdsSubscriptionConnector, times(1)).getOrganisationContactDetails(eqTo(testEori))(any())
           verify(mockCountryService, times(0)).getCountryName(any())
           verify(mockHelper, times(0)).getSummaryList(any(), any(), any())(any())
         }
       }
 
       "redirect to Journey Recovery if the country name cannot be found" in {
-        when(mockSavedContactDetailsService.getOrganisationContactDetails(any()))
+        when(mockCdsSubscriptionConnector.getOrganisationContactDetails(any())(any()))
           .thenReturn(ResultT.fromValue(testContactInformation.copy(countryCode = "XX")))
         when(mockCountryService.getCountryName(any())).thenReturn(None)
 
         val application = applicationBuilder(userAnswers = Some(emptyUserAnswers))
           .overrides(
-            bind[SavedContactDetailsService].toInstance(mockSavedContactDetailsService),
+            bind[CdsSubscriptionConnector].toInstance(mockCdsSubscriptionConnector),
             bind[CountryService].toInstance(mockCountryService),
             bind[SavedContactDetailsHelper].toInstance(mockHelper)
           )
@@ -168,7 +168,7 @@ class SavedContactDetailsControllerSpec extends SpecBase {
           status(result)                 mustEqual SEE_OTHER
           redirectLocation(result).value mustEqual controllers.routes.JourneyRecoveryController.onPageLoad().url
 
-          verify(mockSavedContactDetailsService, times(1)).getOrganisationContactDetails(eqTo(testEori))
+          verify(mockCdsSubscriptionConnector, times(1)).getOrganisationContactDetails(eqTo(testEori))(any())
           verify(mockCountryService, times(1)).getCountryName(eqTo("XX"))
           verify(mockHelper, times(0)).getSummaryList(any(), any(), any())(any())
         }
@@ -191,14 +191,14 @@ class SavedContactDetailsControllerSpec extends SpecBase {
     "onSubmit" must {
 
       "return a Bad Request and errors when invalid data is submitted" in {
-        when(mockSavedContactDetailsService.getOrganisationContactDetails(any()))
+        when(mockCdsSubscriptionConnector.getOrganisationContactDetails(any())(any()))
           .thenReturn(ResultT.fromValue(testContactInformation))
         when(mockCountryService.getCountryName(any())).thenReturn(Some("United Kingdom"))
         when(mockHelper.getSummaryList(any(), any(), any())(any())).thenReturn(testSummaryListNoActions)
 
         val application = applicationBuilder(userAnswers = Some(emptyUserAnswers))
           .overrides(
-            bind[SavedContactDetailsService].toInstance(mockSavedContactDetailsService),
+            bind[CdsSubscriptionConnector].toInstance(mockCdsSubscriptionConnector),
             bind[CountryService].toInstance(mockCountryService),
             bind[SavedContactDetailsHelper].toInstance(mockHelper)
           )
@@ -219,7 +219,7 @@ class SavedContactDetailsControllerSpec extends SpecBase {
             messages(application)
           ).toString
 
-          verify(mockSavedContactDetailsService, times(1)).getOrganisationContactDetails(eqTo(testEori))
+          verify(mockCdsSubscriptionConnector, times(1)).getOrganisationContactDetails(eqTo(testEori))(any())
           verify(mockCountryService, times(1)).getCountryName(eqTo("GB"))
           verify(mockHelper, times(1)).getSummaryList(eqTo(testEmail), eqTo(Some(testPhone)), eqTo(testAddress))(any())
           verify(mockUserAnswersConnector, times(0)).set(any())(any())
@@ -227,7 +227,7 @@ class SavedContactDetailsControllerSpec extends SpecBase {
       }
 
       "save the contact details and redirect to CYA when the answer is Yes and phone number is present" in {
-        when(mockSavedContactDetailsService.getOrganisationContactDetails(any()))
+        when(mockCdsSubscriptionConnector.getOrganisationContactDetails(any())(any()))
           .thenReturn(ResultT.fromValue(testContactInformation))
         when(mockCountryService.getCountryName(any())).thenReturn(Some("United Kingdom"))
         when(mockUserAnswersConnector.set(any())(any())).thenReturn(Future.successful(true))
@@ -242,7 +242,7 @@ class SavedContactDetailsControllerSpec extends SpecBase {
 
         val application = applicationBuilder(userAnswers = Some(emptyUserAnswers))
           .overrides(
-            bind[SavedContactDetailsService].toInstance(mockSavedContactDetailsService),
+            bind[CdsSubscriptionConnector].toInstance(mockCdsSubscriptionConnector),
             bind[CountryService].toInstance(mockCountryService),
             bind[SavedContactDetailsHelper].toInstance(mockHelper)
           )
@@ -256,7 +256,7 @@ class SavedContactDetailsControllerSpec extends SpecBase {
           status(result)                 mustEqual SEE_OTHER
           redirectLocation(result).value mustEqual Call("GET", "/todo-43").url
 
-          verify(mockSavedContactDetailsService, times(1)).getOrganisationContactDetails(eqTo(testEori))
+          verify(mockCdsSubscriptionConnector, times(1)).getOrganisationContactDetails(eqTo(testEori))(any())
           verify(mockCountryService, times(1)).getCountryName(eqTo("GB"))
           verify(mockHelper, times(0)).getSummaryList(any(), any(), any())(any())
           verify(mockUserAnswersConnector, times(1)).set(eqTo(userAnswersWithContactDetails))(any())
@@ -264,7 +264,7 @@ class SavedContactDetailsControllerSpec extends SpecBase {
       }
 
       "save the contact details and redirect to CYA when the answer is Yes and phone number is absent" in {
-        when(mockSavedContactDetailsService.getOrganisationContactDetails(any()))
+        when(mockCdsSubscriptionConnector.getOrganisationContactDetails(any())(any()))
           .thenReturn(ResultT.fromValue(testContactInformation.copy(telephoneNumber = None)))
         when(mockCountryService.getCountryName(any())).thenReturn(Some("United Kingdom"))
         when(mockUserAnswersConnector.set(any())(any())).thenReturn(Future.successful(true))
@@ -278,7 +278,7 @@ class SavedContactDetailsControllerSpec extends SpecBase {
 
         val application = applicationBuilder(userAnswers = Some(emptyUserAnswers))
           .overrides(
-            bind[SavedContactDetailsService].toInstance(mockSavedContactDetailsService),
+            bind[CdsSubscriptionConnector].toInstance(mockCdsSubscriptionConnector),
             bind[CountryService].toInstance(mockCountryService),
             bind[SavedContactDetailsHelper].toInstance(mockHelper)
           )
@@ -292,7 +292,7 @@ class SavedContactDetailsControllerSpec extends SpecBase {
           status(result)                 mustEqual SEE_OTHER
           redirectLocation(result).value mustEqual Call("GET", "/todo-43").url
 
-          verify(mockSavedContactDetailsService, times(1)).getOrganisationContactDetails(eqTo(testEori))
+          verify(mockCdsSubscriptionConnector, times(1)).getOrganisationContactDetails(eqTo(testEori))(any())
           verify(mockCountryService, times(1)).getCountryName(eqTo("GB"))
           verify(mockHelper, times(0)).getSummaryList(any(), any(), any())(any())
           verify(mockUserAnswersConnector, times(1)).set(eqTo(userAnswersWithContactDetails))(any())
@@ -300,7 +300,7 @@ class SavedContactDetailsControllerSpec extends SpecBase {
       }
 
       "clear contact details and redirect to the next page when the answer changes from Yes to No" in {
-        when(mockSavedContactDetailsService.getOrganisationContactDetails(any()))
+        when(mockCdsSubscriptionConnector.getOrganisationContactDetails(any())(any()))
           .thenReturn(ResultT.fromValue(testContactInformation))
         when(mockCountryService.getCountryName(any())).thenReturn(Some("United Kingdom"))
         when(mockUserAnswersConnector.set(any())(any())).thenReturn(Future.successful(true))
@@ -315,7 +315,7 @@ class SavedContactDetailsControllerSpec extends SpecBase {
 
         val application = applicationBuilder(userAnswers = Some(userAnswersWithContactDetails))
           .overrides(
-            bind[SavedContactDetailsService].toInstance(mockSavedContactDetailsService),
+            bind[CdsSubscriptionConnector].toInstance(mockCdsSubscriptionConnector),
             bind[CountryService].toInstance(mockCountryService),
             bind[SavedContactDetailsHelper].toInstance(mockHelper)
           )
@@ -329,19 +329,17 @@ class SavedContactDetailsControllerSpec extends SpecBase {
           status(result)                 mustEqual SEE_OTHER
           redirectLocation(result).value mustEqual Call("GET", "/todo-33").url
 
-          verify(mockSavedContactDetailsService, times(1)).getOrganisationContactDetails(eqTo(testEori))
+          verify(mockCdsSubscriptionConnector, times(1)).getOrganisationContactDetails(eqTo(testEori))(any())
           verify(mockCountryService, times(1)).getCountryName(eqTo("GB"))
           verify(mockHelper, times(0)).getSummaryList(any(), any(), any())(any())
           verify(mockUserAnswersConnector, times(1)).set(
-            eqTo(
-              emptyUserAnswers.withPage(SavedContactDetailsPage, false)
-            )
+            eqTo(emptyUserAnswers.withPage(SavedContactDetailsPage, false))
           )(any())
         }
       }
 
       "redirect to the next page without clearing answers when the answer is No but hasn't changed from Yes" in {
-        when(mockSavedContactDetailsService.getOrganisationContactDetails(any()))
+        when(mockCdsSubscriptionConnector.getOrganisationContactDetails(any())(any()))
           .thenReturn(ResultT.fromValue(testContactInformation))
         when(mockCountryService.getCountryName(any())).thenReturn(Some("United Kingdom"))
         when(mockUserAnswersConnector.set(any())(any())).thenReturn(Future.successful(true))
@@ -352,7 +350,7 @@ class SavedContactDetailsControllerSpec extends SpecBase {
 
         val application = applicationBuilder(userAnswers = Some(userAnswersWithContactDetails))
           .overrides(
-            bind[SavedContactDetailsService].toInstance(mockSavedContactDetailsService),
+            bind[CdsSubscriptionConnector].toInstance(mockCdsSubscriptionConnector),
             bind[CountryService].toInstance(mockCountryService),
             bind[SavedContactDetailsHelper].toInstance(mockHelper)
           )
@@ -366,7 +364,7 @@ class SavedContactDetailsControllerSpec extends SpecBase {
           status(result)                 mustEqual SEE_OTHER
           redirectLocation(result).value mustEqual Call("GET", "/todo-33").url
 
-          verify(mockSavedContactDetailsService, times(1)).getOrganisationContactDetails(eqTo(testEori))
+          verify(mockCdsSubscriptionConnector, times(1)).getOrganisationContactDetails(eqTo(testEori))(any())
           verify(mockCountryService, times(1)).getCountryName(eqTo("GB"))
           verify(mockHelper, times(0)).getSummaryList(any(), any(), any())(any())
           verify(mockUserAnswersConnector, times(1)).set(eqTo(userAnswersWithContactDetails))(any())
@@ -374,12 +372,12 @@ class SavedContactDetailsControllerSpec extends SpecBase {
       }
 
       "redirect to Journey Recovery if there is an error retrieving contact details" in {
-        when(mockSavedContactDetailsService.getOrganisationContactDetails(any()))
+        when(mockCdsSubscriptionConnector.getOrganisationContactDetails(any())(any()))
           .thenReturn(ResultT.fromError(InternalServerError))
 
         val application = applicationBuilder(userAnswers = Some(emptyUserAnswers))
           .overrides(
-            bind[SavedContactDetailsService].toInstance(mockSavedContactDetailsService),
+            bind[CdsSubscriptionConnector].toInstance(mockCdsSubscriptionConnector),
             bind[CountryService].toInstance(mockCountryService),
             bind[SavedContactDetailsHelper].toInstance(mockHelper)
           )
@@ -393,7 +391,7 @@ class SavedContactDetailsControllerSpec extends SpecBase {
           status(result)                 mustEqual SEE_OTHER
           redirectLocation(result).value mustEqual controllers.routes.JourneyRecoveryController.onPageLoad().url
 
-          verify(mockSavedContactDetailsService, times(1)).getOrganisationContactDetails(eqTo(testEori))
+          verify(mockCdsSubscriptionConnector, times(1)).getOrganisationContactDetails(eqTo(testEori))(any())
           verify(mockCountryService, times(0)).getCountryName(any())
           verify(mockHelper, times(0)).getSummaryList(any(), any(), any())(any())
           verify(mockUserAnswersConnector, times(0)).set(any())(any())
@@ -401,13 +399,13 @@ class SavedContactDetailsControllerSpec extends SpecBase {
       }
 
       "redirect to Journey Recovery if the country name cannot be found" in {
-        when(mockSavedContactDetailsService.getOrganisationContactDetails(any()))
+        when(mockCdsSubscriptionConnector.getOrganisationContactDetails(any())(any()))
           .thenReturn(ResultT.fromValue(testContactInformation.copy(countryCode = "XX")))
         when(mockCountryService.getCountryName(any())).thenReturn(None)
 
         val application = applicationBuilder(userAnswers = Some(emptyUserAnswers))
           .overrides(
-            bind[SavedContactDetailsService].toInstance(mockSavedContactDetailsService),
+            bind[CdsSubscriptionConnector].toInstance(mockCdsSubscriptionConnector),
             bind[CountryService].toInstance(mockCountryService),
             bind[SavedContactDetailsHelper].toInstance(mockHelper)
           )
@@ -421,7 +419,7 @@ class SavedContactDetailsControllerSpec extends SpecBase {
           status(result)                 mustEqual SEE_OTHER
           redirectLocation(result).value mustEqual controllers.routes.JourneyRecoveryController.onPageLoad().url
 
-          verify(mockSavedContactDetailsService, times(1)).getOrganisationContactDetails(eqTo(testEori))
+          verify(mockCdsSubscriptionConnector, times(1)).getOrganisationContactDetails(eqTo(testEori))(any())
           verify(mockCountryService, times(1)).getCountryName(eqTo("XX"))
           verify(mockHelper, times(0)).getSummaryList(any(), any(), any())(any())
           verify(mockUserAnswersConnector, times(0)).set(any())(any())
