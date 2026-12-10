@@ -17,7 +17,7 @@
 package pages
 
 import controllers.importDetails.routes
-import models.{CheckMode, NormalMode, UserAnswers}
+import models.{NormalMode, UserAnswers}
 import play.api.libs.json.JsPath
 import play.api.mvc.Call
 import utils.importDetails.SectorConvert.sectorToUrl

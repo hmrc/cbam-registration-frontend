@@ -22,7 +22,7 @@ import forms.contactDetails.JobTitleFormProvider
 import models.NormalMode
 import org.mockito.ArgumentMatchers.any
 import org.mockito.Mockito.when
-import pages.JobTitlePage
+import pages.contactDetails.JobTitlePage
 import play.api.data.Form
 import play.api.test.FakeRequest
 import play.api.test.Helpers.*

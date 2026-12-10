@@ -16,7 +16,7 @@
 
 package common
 
-import models.UserAnswers
+import models.{Address, ContactInformation, Country, UserAnswers}
 import uk.gov.hmrc.govukfrontend.views.Aliases.Text
 import uk.gov.hmrc.govukfrontend.views.viewmodels.summarylist.*
 
@@ -32,6 +32,25 @@ trait TestData {
   val testName: String     = "John Doe"
   val testJobTitle: String = "Accountant"
 
+  val testEmail: String = "john.doe@example.com"
+  val testPhone: String = "07123456789"
+
+  val testContactInformation: ContactInformation =
+    ContactInformation(
+      streetAndNumber = "18 Arundel Mews",
+      city = "Worthing",
+      postalCode = Some("BN11 5RG"),
+      countryCode = "GB",
+      telephoneNumber = Some(testPhone),
+      emailAddress = testEmail
+    )
+
+  val testAddress: Address = Address(
+    lines = List("18 Arundel Mews", "Worthing"),
+    postcode = Some("BN11 5RG"),
+    country = Country("GB", "United Kingdom")
+  )
+
   def emptyUserAnswers: UserAnswers = UserAnswers(testCredId, lastUpdated = Instant.now(clock))
 
   val testSummaryList: SummaryList = SummaryList(
@@ -40,6 +59,15 @@ trait TestData {
         Key(Text("Question")),
         Value(Text("Answer")),
         actions = Some(Actions(items = Seq(ActionItem(content = Text("Change")))))
+      )
+    )
+  )
+
+  val testSummaryListNoActions: SummaryList = SummaryList(
+    Seq(
+      SummaryListRow(
+        Key(Text("Key")),
+        Value(Text("Value"))
       )
     )
   )
