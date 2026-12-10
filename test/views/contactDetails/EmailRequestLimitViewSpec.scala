@@ -22,7 +22,7 @@ import views.html.contactDetails.EmailRequestLimitView
 
 class EmailRequestLimitViewSpec extends ViewTestHelpers {
 
-  val title = "You have entered the wrong verification code too many times"
+  val title = "You have entered the wrong confirmation code too many times"
 
   "EmailRequestLimit view" should {
 

@@ -240,7 +240,7 @@ jobTitle.error.required = Enter your job title
 jobTitle.error.length = Job title must be 100 characters or less
 jobTitle.change.hidden = job title
 
-emailRequestLimit.title = You have entered the wrong verification code too many times
-emailRequestLimit.heading = You have entered the wrong verification code too many times
+emailRequestLimit.title = You have entered the wrong confirmation code too many times
+emailRequestLimit.heading = You have entered the wrong confirmation code too many times
 emailRequestLimit.p1 = To keep your account secure, we limit how many times you can enter an email confirmation code.
 emailRequestLimit.p2 = Try again in 24 hours.
