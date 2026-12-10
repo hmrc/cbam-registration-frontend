@@ -91,6 +91,11 @@ POST        /change-job-title                             controllers.contactDet
 GET         /saved-contact-details                        controllers.contactDetails.SavedContactDetailsController.onPageLoad()
 POST        /saved-contact-details                        controllers.contactDetails.SavedContactDetailsController.onSubmit()
 
+GET         /email-address                                controllers.contactDetails.EmailAddressController.onPageLoad(mode: Mode = NormalMode)
+POST        /email-address                                controllers.contactDetails.EmailAddressController.onSubmit(mode: Mode = NormalMode)
+GET         /change-email-address                         controllers.contactDetails.EmailAddressController.onPageLoad(mode: Mode = CheckMode)
+POST        /change-email-address                         controllers.contactDetails.EmailAddressController.onSubmit(mode: Mode = CheckMode)
+
 GET         /email-request-limit                          controllers.contactDetails.EmailRequestLimitController.onPageLoad()
 
 GET         /change-:sectorType-expected                  controllers.importDetails.ImportWeightController.onPageLoad(sectorType: String, mode: Mode = CheckMode)
