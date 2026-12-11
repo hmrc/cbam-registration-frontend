@@ -97,7 +97,7 @@ class ForwardLookingThresholdPageSpec extends SpecBase {
               .withPage(BackwardLookingThresholdPage, false)
 
             ForwardLookingThresholdPage.nextPage(CheckMode, answers) mustBe
-              controllers.liability.routes.DoNotRegisterController.onPageLoad()
+              controllers.liability.routes.LiabilityCheckYourAnswersController.onPageLoad()
           }
 
           "there is no expected answer for the BackwardLookingThreshold page" in {

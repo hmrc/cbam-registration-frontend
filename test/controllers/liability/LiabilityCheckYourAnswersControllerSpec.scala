@@ -104,5 +104,66 @@ class LiabilityCheckYourAnswersControllerSpec extends SpecBase {
         redirectLocation(result).value mustEqual controllers.routes.JourneyRecoveryController.onPageLoad().url
       }
     }
+
+    "onSubmit" must {
+
+      lazy val submitRoute: String = routes.LiabilityCheckYourAnswersController.onSubmit().url
+
+      "redirect to the Do Not Register page when neither threshold is met" in {
+        val userAnswers = emptyUserAnswers
+          .withPage(ForwardLookingThresholdPage, false)
+          .withPage(BackwardLookingThresholdPage, false)
+
+        val application = applicationBuilder(userAnswers = Some(userAnswers)).build()
+
+        running(application) {
+          val result = route(application, FakeRequest(POST, submitRoute)).value
+
+          status(result)                 mustEqual SEE_OTHER
+          redirectLocation(result).value mustEqual routes.DoNotRegisterController.onPageLoad().url
+        }
+      }
+
+      Seq((true, false), (false, true), (true, true)).foreach { case (forwardLookMet, backwardLookMet) =>
+        s"redirect to the Liability Date page when forward look is $forwardLookMet and backward look is $backwardLookMet" in {
+          val userAnswers = emptyUserAnswers
+            .withPage(ForwardLookingThresholdPage, forwardLookMet)
+            .withPage(BackwardLookingThresholdPage, backwardLookMet)
+
+          val application = applicationBuilder(userAnswers = Some(userAnswers)).build()
+
+          running(application) {
+            val result = route(application, FakeRequest(POST, submitRoute)).value
+
+            status(result)                 mustEqual SEE_OTHER
+            redirectLocation(result).value mustEqual routes.LiabilityDateController.onPageLoad().url
+          }
+        }
+      }
+
+      "redirect to Journey Recovery when a threshold answer is missing" in {
+        val userAnswers = emptyUserAnswers.withPage(ForwardLookingThresholdPage, false)
+
+        val application = applicationBuilder(userAnswers = Some(userAnswers)).build()
+
+        running(application) {
+          val result = route(application, FakeRequest(POST, submitRoute)).value
+
+          status(result)                 mustEqual SEE_OTHER
+          redirectLocation(result).value mustEqual controllers.routes.JourneyRecoveryController.onPageLoad().url
+        }
+      }
+
+      "redirect to Journey Recovery if no existing data is found" in {
+        val application = applicationBuilder(userAnswers = None).build()
+
+        running(application) {
+          val result = route(application, FakeRequest(POST, submitRoute)).value
+
+          status(result)                 mustEqual SEE_OTHER
+          redirectLocation(result).value mustEqual controllers.routes.JourneyRecoveryController.onPageLoad().url
+        }
+      }
+    }
   }
 }
