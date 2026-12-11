@@ -20,7 +20,7 @@ import connectors.UserAnswersConnector
 import controllers.actions.*
 import forms.contactDetails.EmailAddressFormProvider
 import models.Mode
-import pages.EmailAddressPage
+import pages.contactDetails.{EmailAddressPage, EmailVerifiedPage}
 import play.api.data.Form
 import play.api.i18n.{I18nSupport, MessagesApi}
 import play.api.mvc.{Action, AnyContent, MessagesControllerComponents}
@@ -63,11 +63,16 @@ class EmailAddressController @Inject() (
         .bindFromRequest()
         .fold(
           formWithErrors => Future.successful(BadRequest(view(formWithErrors, mode))),
-          value =>
+          value => {
+            val hasChanged = request.userAnswers.get(EmailAddressPage).exists(_ != value)
             for {
-              updatedAnswers <- Future.fromTry(request.userAnswers.set(EmailAddressPage, value))
-              _              <- userAnswersConnector.set(updatedAnswers)
-            } yield Redirect(EmailAddressPage.nextPage(mode, updatedAnswers))
+              answersWithEmail <- Future.fromTry(request.userAnswers.set(EmailAddressPage, value))
+              updatedAnswers   <-
+                if (hasChanged) Future.fromTry(answersWithEmail.remove(EmailVerifiedPage))
+                else Future.successful(answersWithEmail)
+              _                <- userAnswersConnector.set(updatedAnswers)
+            } yield Redirect(EmailAddressPage.nextPage(mode, updatedAnswers, hasChanged))
+          }
         )
     }
 }

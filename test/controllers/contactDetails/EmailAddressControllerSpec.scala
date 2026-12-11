@@ -19,11 +19,14 @@ package controllers.contactDetails
 import base.SpecBase
 import controllers.contactDetails.routes
 import forms.contactDetails.EmailAddressFormProvider
-import models.NormalMode
+import models.{CheckMode, NormalMode}
+import models.UserAnswers
+import org.mockito.ArgumentCaptor
 import org.mockito.ArgumentMatchers.any
-import org.mockito.Mockito.when
-import pages.EmailAddressPage
+import org.mockito.Mockito.{verify, when}
+import pages.contactDetails.{EmailAddressPage, EmailVerifiedPage}
 import play.api.data.Form
+import play.api.mvc.Call
 import play.api.test.FakeRequest
 import play.api.test.Helpers.*
 import views.html.contactDetails.EmailAddressView
@@ -94,6 +97,103 @@ class EmailAddressControllerSpec extends SpecBase {
         status(result)                 mustEqual SEE_OTHER
         redirectLocation(result).value mustEqual
           EmailAddressPage.nextPage(NormalMode, emptyUserAnswers.withPage(EmailAddressPage, testEmailAddress)).url
+      }
+    }
+
+    "remove the email verified answer when a different email address is submitted" in {
+
+      when(mockUserAnswersConnector.set(any())(any())) thenReturn Future.successful(true)
+
+      val userAnswers = emptyUserAnswers
+        .withPage(EmailAddressPage, testEmailAddress)
+        .withPage(EmailVerifiedPage, true)
+
+      val application = applicationBuilder(userAnswers = Some(userAnswers)).build()
+
+      running(application) {
+        val request =
+          FakeRequest(POST, emailAddressRoute)
+            .withFormUrlEncodedBody(("value", "jane.doe@example.com"))
+
+        val result = route(application, request).value
+
+        status(result) mustEqual SEE_OTHER
+
+        val captor: ArgumentCaptor[UserAnswers] = ArgumentCaptor.forClass(classOf[UserAnswers])
+        verify(mockUserAnswersConnector).set(captor.capture())(any())
+        captor.getValue.get(EmailAddressPage)  mustBe Some("jane.doe@example.com")
+        captor.getValue.get(EmailVerifiedPage) mustBe None
+      }
+    }
+
+    "keep the email verified answer when the same email address is submitted" in {
+
+      when(mockUserAnswersConnector.set(any())(any())) thenReturn Future.successful(true)
+
+      val userAnswers = emptyUserAnswers
+        .withPage(EmailAddressPage, testEmailAddress)
+        .withPage(EmailVerifiedPage, true)
+
+      val application = applicationBuilder(userAnswers = Some(userAnswers)).build()
+
+      running(application) {
+        val request =
+          FakeRequest(POST, emailAddressRoute)
+            .withFormUrlEncodedBody(("value", testEmailAddress))
+
+        val result = route(application, request).value
+
+        status(result) mustEqual SEE_OTHER
+
+        val captor: ArgumentCaptor[UserAnswers] = ArgumentCaptor.forClass(classOf[UserAnswers])
+        verify(mockUserAnswersConnector).set(captor.capture())(any())
+        captor.getValue.get(EmailAddressPage)  mustBe Some(testEmailAddress)
+        captor.getValue.get(EmailVerifiedPage) mustBe Some(true)
+      }
+    }
+
+    "in Check mode" must {
+
+      lazy val changeEmailAddressRoute: String = routes.EmailAddressController.onSubmit(CheckMode).url
+
+      "redirect to the email verification handoff page when a different email address is submitted" in {
+
+        when(mockUserAnswersConnector.set(any())(any())) thenReturn Future.successful(true)
+
+        val userAnswers = emptyUserAnswers.withPage(EmailAddressPage, testEmailAddress)
+
+        val application = applicationBuilder(userAnswers = Some(userAnswers)).build()
+
+        running(application) {
+          val request =
+            FakeRequest(POST, changeEmailAddressRoute)
+              .withFormUrlEncodedBody(("value", "jane.doe@example.com"))
+
+          val result = route(application, request).value
+
+          status(result)                 mustEqual SEE_OTHER
+          redirectLocation(result).value mustEqual Call("GET", "/email-verification-handoff").url
+        }
+      }
+
+      "redirect to the CYA page when the same email address is submitted" in {
+
+        when(mockUserAnswersConnector.set(any())(any())) thenReturn Future.successful(true)
+
+        val userAnswers = emptyUserAnswers.withPage(EmailAddressPage, testEmailAddress)
+
+        val application = applicationBuilder(userAnswers = Some(userAnswers)).build()
+
+        running(application) {
+          val request =
+            FakeRequest(POST, changeEmailAddressRoute)
+              .withFormUrlEncodedBody(("value", testEmailAddress))
+
+          val result = route(application, request).value
+
+          status(result)                 mustEqual SEE_OTHER
+          redirectLocation(result).value mustEqual Call("GET", "/cya").url
+        }
       }
     }
 

@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-package pages
+package pages.contactDetails
 
 import base.SpecBase
 import controllers.routes
@@ -40,14 +40,17 @@ class EmailAddressPageSpec extends SpecBase {
 
     "in Check mode" must {
 
-      "go to the CYA page when the answer has changed" in {
+      "go to the email verification handoff page when the answer has changed" in {
         val answers = emptyUserAnswers.withPage(EmailAddressPage, testEmailAddress)
-        EmailAddressPage.nextPage(CheckMode, answers) mustBe Call("GET", "/todo-43")
+        EmailAddressPage.nextPage(CheckMode, answers, hasAnswerChanged = true) mustBe Call(
+          "GET",
+          "/email-verification-handoff"
+        )
       }
 
       "go to the CYA page when the answer has not changed" in {
         val answers = emptyUserAnswers.withPage(EmailAddressPage, testEmailAddress)
-        EmailAddressPage.nextPage(CheckMode, answers, hasAnswerChanged = false) mustBe Call("GET", "/todo-43")
+        EmailAddressPage.nextPage(CheckMode, answers, hasAnswerChanged = false) mustBe Call("GET", "/cya")
       }
 
       "go to journey recovery when there is no answer in the user answers" in {
