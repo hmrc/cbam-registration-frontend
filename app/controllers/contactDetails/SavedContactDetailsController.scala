@@ -131,16 +131,16 @@ class SavedContactDetailsController @Inject() (
   )(implicit hc: HeaderCarrier): Future[Result] =
     if (pageAnswer) {
       for {
-        updatedAnswers1 <- Future.fromTry(userAnswers.set(SavedContactDetailsPage, pageAnswer))
-        updatedAnswers2 <- Future.fromTry(updatedAnswers1.set(EmailAddressPage, email))
-        updatedAnswers3 <- Future.fromTry(updatedAnswers2.set(EmailVerifiedPage, true))
-        updatedAnswers4 <- Future.fromTry(updatedAnswers3.set(HavePhonePage, maybePhone.isDefined))
-        updatedAnswers5 <-
+        answersWithPageAnswer    <- Future.fromTry(userAnswers.set(SavedContactDetailsPage, pageAnswer))
+        answersWithEmailAddress  <- Future.fromTry(answersWithPageAnswer.set(EmailAddressPage, email))
+        answersWithEmailVerified <- Future.fromTry(answersWithEmailAddress.set(EmailVerifiedPage, true))
+        answersWithHavePhone     <- Future.fromTry(answersWithEmailVerified.set(HavePhonePage, maybePhone.isDefined))
+        answersWithPhoneNumber   <-
           Future.fromTry(
-            maybePhone.fold(Success(updatedAnswers4))(phone => updatedAnswers4.set(PhoneNumberPage, phone))
+            maybePhone.fold(Success(answersWithHavePhone))(phone => answersWithHavePhone.set(PhoneNumberPage, phone))
           )
-        updatedAnswers6 <- Future.fromTry(updatedAnswers5.set(AddressPage, address))
-        _               <- userAnswersConnector.set(updatedAnswers6)
+        answersWithAddress       <- Future.fromTry(answersWithPhoneNumber.set(AddressPage, address))
+        _                        <- userAnswersConnector.set(answersWithAddress)
       } yield Redirect(Call("GET", "/todo-43"))
     } else {
       val changedFromYes = userAnswers.get(SavedContactDetailsPage).contains(true)
