@@ -16,14 +16,48 @@
 
 package services
 
+import models.Country
+import play.api.Environment
+import play.api.libs.json.*
+
 import javax.inject.{Inject, Singleton}
+import scala.collection.mutable.ArrayBuffer
+import scala.io.Source
 
 @Singleton
-class CountryService @Inject() {
+class CountryService @Inject (environment: Environment) {
 
-  // TODO: Implement mapping of country code to country name
-  private val countryMap: Map[String, String] = Map("GB" -> "United Kingdom", "US" -> "United States")
+  private def mdgCountryCodes(fileName: String): List[String] =
+    Source
+      .fromInputStream(
+        environment
+          .resourceAsStream(fileName)
+          .getOrElse(throw new IllegalArgumentException(s"Could not read list of country codes from $fileName"))
+      )
+      .getLines()
+      .mkString
+      .split(',')
+      .map(_.replace("\"", ""))
+      .toList
 
-  def getCountryName(countryCode: String): Option[String] = countryMap.get(countryCode)
+  private def countryList: List[Country] =
+    environment
+      .resourceAsStream("/ecc-location-autocomplete-canonical-list.json")
+      .map(Json.parse) match {
+      case Some(JsArray(countries)) =>
+        countries.toList
+          .collect { case JsArray(ArrayBuffer(name: JsString, code: JsString)) =>
+            Country(countryCode(code.value), name.value)
+          }
+          .filter(country => mdgCountryCodes("/mdg-country-codes.csv").contains(country.code))
+      case _                        =>
+        val error = "Could not read JSON array of countries from /ecc-location-autocomplete-canonical-list.json"
+        throw new IllegalArgumentException(error)
+    }
+
+  private def countryCode: String => String = cc => cc.split(":")(1).trim
+
+  def getCountryName(countryCode: String): Option[String] =
+    countryList.find(_.code == countryCode).map(_.name)
 
 }
