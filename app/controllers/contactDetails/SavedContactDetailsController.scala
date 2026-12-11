@@ -19,7 +19,7 @@ package controllers.contactDetails
 import connectors.UserAnswersConnector
 import controllers.actions.*
 import forms.contactDetails.SavedContactDetailsFormProvider
-import models.{Address, UserAnswers}
+import models.{Address, NormalMode, UserAnswers}
 import pages.contactDetails.*
 import play.api.Logging
 import play.api.i18n.{I18nSupport, MessagesApi}
@@ -158,6 +158,6 @@ class SavedContactDetailsController @Inject() (
           else Future.fromTry(Success(userAnswers))
         updatedAnswers          <- Future.fromTry(answersWithPagesRemoved.set(SavedContactDetailsPage, pageAnswer))
         _                       <- userAnswersConnector.set(updatedAnswers)
-      } yield Redirect(Call("GET", "/todo-33"))
+      } yield Redirect(routes.EmailAddressController.onPageLoad(NormalMode))
     }
 }
