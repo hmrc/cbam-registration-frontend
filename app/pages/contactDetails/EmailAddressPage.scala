@@ -16,13 +16,31 @@
 
 package pages.contactDetails
 
-import pages.QuestionPageWithoutNavigable
+import models.UserAnswers
+import pages.QuestionPage
 import play.api.libs.json.JsPath
+import play.api.mvc.Call
 
-case object EmailAddressPage extends QuestionPageWithoutNavigable[String] {
+case object EmailAddressPage extends QuestionPage[String] {
 
   override def path: JsPath = JsPath \ toString
 
   override def toString: String = "emailAddress"
 
+  // TODO: Replace with the page to go to next in NormalMode
+  override protected def normalModeNextPage(userAnswers: UserAnswers): Call =
+    userAnswers.get(EmailAddressPage) match {
+      case Some(_) => Call("GET", "/email-verification-handoff")
+      case _       => controllers.routes.JourneyRecoveryController.onPageLoad()
+    }
+
+  // TODO: Replace with the page to go to next in CheckMode
+  override protected def checkModeNextPage(userAnswers: UserAnswers, hasAnswerChanged: Boolean): Call =
+    userAnswers.get(EmailAddressPage) match {
+      case Some(_) =>
+        if (hasAnswerChanged) {
+          Call("GET", "/email-verification-handoff")
+        } else Call("GET", "/cya")
+      case _       => controllers.routes.JourneyRecoveryController.onPageLoad()
+    }
 }

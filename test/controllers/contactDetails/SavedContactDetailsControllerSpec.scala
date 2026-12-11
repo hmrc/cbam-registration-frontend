@@ -19,6 +19,7 @@ package controllers.contactDetails
 import base.SpecBase
 import connectors.CdsSubscriptionConnector
 import forms.contactDetails.SavedContactDetailsFormProvider
+import models.NormalMode
 import models.errors.ApiError.InternalServerError
 import org.mockito.ArgumentMatchers.{any, eq as eqTo}
 import org.mockito.Mockito.{reset, times, verify, when}
@@ -327,7 +328,7 @@ class SavedContactDetailsControllerSpec extends SpecBase {
           val result = route(application, request).value
 
           status(result)                 mustEqual SEE_OTHER
-          redirectLocation(result).value mustEqual Call("GET", "/todo-33").url
+          redirectLocation(result).value mustEqual routes.EmailAddressController.onPageLoad(NormalMode).url
 
           verify(mockCdsSubscriptionConnector, times(1)).getOrganisationContactDetails(eqTo(testEori))(any())
           verify(mockCountryService, times(1)).getCountryName(eqTo("GB"))
@@ -362,7 +363,7 @@ class SavedContactDetailsControllerSpec extends SpecBase {
           val result = route(application, request).value
 
           status(result)                 mustEqual SEE_OTHER
-          redirectLocation(result).value mustEqual Call("GET", "/todo-33").url
+          redirectLocation(result).value mustEqual routes.EmailAddressController.onPageLoad(NormalMode).url
 
           verify(mockCdsSubscriptionConnector, times(1)).getOrganisationContactDetails(eqTo(testEori))(any())
           verify(mockCountryService, times(1)).getCountryName(eqTo("GB"))
