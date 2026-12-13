@@ -236,7 +236,7 @@ class SavedContactDetailsControllerSpec extends SpecBase {
           .withPage(SavedContactDetailsPage, true)
           .withPage(EmailAddressPage, testEmail)
           .withPage(EmailVerifiedPage, true)
-          .withPage(HavePhonePage, true)
+          .withPage(ContactByPhonePage, true)
           .withPage(PhoneNumberPage, testPhone)
           .withPage(AddressPage, testAddress)
 
@@ -273,7 +273,7 @@ class SavedContactDetailsControllerSpec extends SpecBase {
           .withPage(SavedContactDetailsPage, true)
           .withPage(EmailAddressPage, testEmail)
           .withPage(EmailVerifiedPage, true)
-          .withPage(HavePhonePage, false)
+          .withPage(ContactByPhonePage, false)
           .withPage(AddressPage, testAddress)
 
         val application = applicationBuilder(userAnswers = Some(emptyUserAnswers))
@@ -309,7 +309,7 @@ class SavedContactDetailsControllerSpec extends SpecBase {
           .withPage(SavedContactDetailsPage, true)
           .withPage(EmailAddressPage, testEmail)
           .withPage(EmailVerifiedPage, true)
-          .withPage(HavePhonePage, true)
+          .withPage(ContactByPhonePage, true)
           .withPage(PhoneNumberPage, testPhone)
           .withPage(AddressPage, testAddress)
 

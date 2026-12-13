@@ -21,25 +21,25 @@ import controllers.routes
 import models.*
 import play.api.mvc.Call
 
-class HavePhonePageSpec extends SpecBase {
+class ContactByPhonePageSpec extends SpecBase {
 
-  "HavePhonePage" when {
+  "ContactByPhonePage" when {
 
     "in Normal mode" must {
 
       "go to the phone number page when the answer is yes" in {
-        val answers = emptyUserAnswers.withPage(HavePhonePage, true)
-        HavePhonePage.nextPage(NormalMode, answers) mustBe Call("GET", "/todo-37")
+        val answers = emptyUserAnswers.withPage(ContactByPhonePage, true)
+        ContactByPhonePage.nextPage(NormalMode, answers) mustBe Call("GET", "/todo-37")
       }
 
       "go to the address lookup handoff controller when the answer is no" in {
-        val answers = emptyUserAnswers.withPage(HavePhonePage, false)
-        HavePhonePage.nextPage(NormalMode, answers) mustBe Call("GET", "/todo-38")
+        val answers = emptyUserAnswers.withPage(ContactByPhonePage, false)
+        ContactByPhonePage.nextPage(NormalMode, answers) mustBe Call("GET", "/todo-38")
       }
 
       "go to journey recovery when there is no answer in the user answers" in {
         val answers = emptyUserAnswers
-        HavePhonePage.nextPage(NormalMode, answers) mustBe routes.JourneyRecoveryController.onPageLoad()
+        ContactByPhonePage.nextPage(NormalMode, answers) mustBe routes.JourneyRecoveryController.onPageLoad()
       }
     }
 
@@ -47,25 +47,25 @@ class HavePhonePageSpec extends SpecBase {
 
       "the answer has not changed" must {
         "go to the CYA page" in {
-          val answers = emptyUserAnswers.withPage(HavePhonePage, true)
-          HavePhonePage.nextPage(CheckMode, answers, hasAnswerChanged = false) mustBe Call("GET", "/todo-43")
+          val answers = emptyUserAnswers.withPage(ContactByPhonePage, true)
+          ContactByPhonePage.nextPage(CheckMode, answers, hasAnswerChanged = false) mustBe Call("GET", "/todo-43")
         }
       }
 
       "the answer has changed" must {
         "go to the phone number page when the answer is yes" in {
-          val answers = emptyUserAnswers.withPage(HavePhonePage, true)
-          HavePhonePage.nextPage(CheckMode, answers) mustBe Call("GET", "/todo-37")
+          val answers = emptyUserAnswers.withPage(ContactByPhonePage, true)
+          ContactByPhonePage.nextPage(CheckMode, answers) mustBe Call("GET", "/todo-37")
         }
 
         "go to the CYA page when the answer is no" in {
-          val answers = emptyUserAnswers.withPage(HavePhonePage, false)
-          HavePhonePage.nextPage(CheckMode, answers) mustBe Call("GET", "/todo-43")
+          val answers = emptyUserAnswers.withPage(ContactByPhonePage, false)
+          ContactByPhonePage.nextPage(CheckMode, answers) mustBe Call("GET", "/todo-43")
         }
 
         "go to journey recovery when there is no answer in the user answers" in {
           val answers = emptyUserAnswers
-          HavePhonePage.nextPage(CheckMode, answers) mustBe routes.JourneyRecoveryController.onPageLoad()
+          ContactByPhonePage.nextPage(CheckMode, answers) mustBe routes.JourneyRecoveryController.onPageLoad()
         }
       }
     }

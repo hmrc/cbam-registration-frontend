@@ -23,11 +23,11 @@ import play.api.mvc.Call
 
 import scala.util.Try
 
-case object HavePhonePage extends QuestionPage[Boolean] {
+case object ContactByPhonePage extends QuestionPage[Boolean] {
 
   override def path: JsPath = JsPath \ toString
 
-  override def toString: String = "havePhone"
+  override def toString: String = "contactByPhone"
 
   override def cleanup(value: Option[Boolean], userAnswers: UserAnswers): Try[UserAnswers] =
     if (value.contains(false)) {
@@ -36,18 +36,18 @@ case object HavePhonePage extends QuestionPage[Boolean] {
       super.cleanup(value, userAnswers)
     }
 
-  // TODO: Replace with the page to go to next in NormalMode
+  // TODO: navigation - decide NormalMode next page for Yes (phone number page?) and No (address lookup?)
   override protected def normalModeNextPage(userAnswers: UserAnswers): Call =
-    userAnswers.get(HavePhonePage) match {
+    userAnswers.get(ContactByPhonePage) match {
       case Some(true)  => Call("GET", "/todo-37")
       case Some(false) => Call("GET", "/todo-38")
       case None        => controllers.routes.JourneyRecoveryController.onPageLoad()
     }
 
-  // TODO: Replace with the page to go to next in CheckMode
+  // TODO: navigation - decide CheckMode next page for Yes (phone number page?) and No/unchanged (CYA?)
   override protected def checkModeNextPage(userAnswers: UserAnswers, hasAnswerChanged: Boolean): Call =
     if (hasAnswerChanged) {
-      userAnswers.get(HavePhonePage) match {
+      userAnswers.get(ContactByPhonePage) match {
         case Some(true)  => Call("GET", "/todo-37")
         case Some(false) => Call("GET", "/todo-43")
         case None        => controllers.routes.JourneyRecoveryController.onPageLoad()

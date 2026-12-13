@@ -97,3 +97,8 @@ GET         /change-:sectorType-expected                  controllers.importDeta
 POST        /change-:sectorType-expected                  controllers.importDetails.ImportWeightController.onSubmit(sectorType: String, mode: Mode = CheckMode)
 GET         /:sectorType-expected                         controllers.importDetails.ImportWeightController.onPageLoad(sectorType: String, mode: Mode = NormalMode)
 POST        /:sectorType-expected                         controllers.importDetails.ImportWeightController.onSubmit(sectorType: String, mode: Mode = NormalMode)
+
+GET         /contact-by-phone                             controllers.contactDetails.ContactByPhoneController.onPageLoad(mode: Mode = NormalMode)
+POST        /contact-by-phone                             controllers.contactDetails.ContactByPhoneController.onSubmit(mode: Mode = NormalMode)
+GET         /change-contact-by-phone                      controllers.contactDetails.ContactByPhoneController.onPageLoad(mode: Mode = CheckMode)
+POST        /change-contact-by-phone                      controllers.contactDetails.ContactByPhoneController.onSubmit(mode: Mode = CheckMode)

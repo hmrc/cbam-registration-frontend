@@ -134,7 +134,7 @@ class SavedContactDetailsController @Inject() (
         answersWithPageAnswer    <- Future.fromTry(userAnswers.set(SavedContactDetailsPage, pageAnswer))
         answersWithEmailAddress  <- Future.fromTry(answersWithPageAnswer.set(EmailAddressPage, email))
         answersWithEmailVerified <- Future.fromTry(answersWithEmailAddress.set(EmailVerifiedPage, true))
-        answersWithHavePhone     <- Future.fromTry(answersWithEmailVerified.set(HavePhonePage, maybePhone.isDefined))
+        answersWithHavePhone     <- Future.fromTry(answersWithEmailVerified.set(ContactByPhonePage, maybePhone.isDefined))
         answersWithPhoneNumber   <-
           Future.fromTry(
             maybePhone.fold(Success(answersWithHavePhone))(phone => answersWithHavePhone.set(PhoneNumberPage, phone))
@@ -149,7 +149,7 @@ class SavedContactDetailsController @Inject() (
           if (changedFromYes)
             Future.fromTry(
               userAnswers.remove(
-                List(EmailAddressPage, EmailVerifiedPage, HavePhonePage, PhoneNumberPage, AddressPage)
+                List(EmailAddressPage, EmailVerifiedPage, ContactByPhonePage, PhoneNumberPage, AddressPage)
               )
             )
           else Future.fromTry(Success(userAnswers))
