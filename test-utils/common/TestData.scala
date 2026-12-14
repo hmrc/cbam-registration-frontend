@@ -29,8 +29,9 @@ trait TestData {
   val testCredId: String = "cred0"
   val testEori: String   = "GB12345612345678"
 
-  val testName: String     = "John Doe"
-  val testJobTitle: String = "Accountant"
+  val testName: String         = "John Doe"
+  val testJobTitle: String     = "Accountant"
+  val testEmailAddress: String = "john.doe@example.com"
 
   val testEmail: String = "john.doe@example.com"
   val testPhone: String = "07123456789"
