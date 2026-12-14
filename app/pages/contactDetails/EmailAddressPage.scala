@@ -37,13 +37,10 @@ case object EmailAddressPage extends QuestionPage[String] {
   // TODO: Replace with the page to go to next in CheckMode
   override protected def checkModeNextPage(userAnswers: UserAnswers, hasAnswerChanged: Boolean): Call =
     (userAnswers.get(EmailAddressPage), userAnswers.get(EmailVerifiedPage)) match {
-      case (Some(_), _) if hasAnswerChanged                      =>
+      case (Some(_), Some(true)) if !hasAnswerChanged => Call("GET", "/cya")
+      case (Some(_), _)                               =>
         Call("GET", "/email-verification-handoff")
-      case (Some(_), Some(isEmailVerified)) if !hasAnswerChanged =>
-        if (isEmailVerified) Call("GET", "/cya") else Call("GET", "/email-verification-handoff")
-      case (Some(_), None)                                       =>
-        Call("GET", "/email-verification-handoff")
-      case _                                                     =>
+      case _                                          =>
         controllers.routes.JourneyRecoveryController.onPageLoad()
     }
 }
