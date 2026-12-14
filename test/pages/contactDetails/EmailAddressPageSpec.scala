@@ -27,9 +27,9 @@ class EmailAddressPageSpec extends SpecBase {
 
     "in Normal mode" must {
 
-      "go to the next page when an answer has been provided" in {
+      "go to the email verification handoff page when an answer has been provided" in {
         val answers = emptyUserAnswers.withPage(EmailAddressPage, testEmailAddress)
-        EmailAddressPage.nextPage(NormalMode, answers) mustBe Call("GET", "/todo-33")
+        EmailAddressPage.nextPage(NormalMode, answers) mustBe Call("GET", "/email-verification-handoff")
       }
 
       "go to journey recovery when there is no answer in the user answers" in {
@@ -48,9 +48,41 @@ class EmailAddressPageSpec extends SpecBase {
         )
       }
 
-      "go to the CYA page when the answer has not changed" in {
-        val answers = emptyUserAnswers.withPage(EmailAddressPage, testEmailAddress)
+      "go to the email verification handoff page when the answer has changed, regardless of verification status" in {
+        Seq(true, false).foreach { verified =>
+          val answers = emptyUserAnswers
+            .withPage(EmailAddressPage, testEmailAddress)
+            .withPage(EmailVerifiedPage, verified)
+          EmailAddressPage.nextPage(CheckMode, answers, hasAnswerChanged = true) mustBe Call(
+            "GET",
+            "/email-verification-handoff"
+          )
+        }
+      }
+
+      "go to the CYA page when the answer has not changed and the email address is verified" in {
+        val answers = emptyUserAnswers
+          .withPage(EmailAddressPage, testEmailAddress)
+          .withPage(EmailVerifiedPage, true)
         EmailAddressPage.nextPage(CheckMode, answers, hasAnswerChanged = false) mustBe Call("GET", "/cya")
+      }
+
+      "go to the email verification handoff page when the answer has not changed and the email address is not verified" in {
+        val answers = emptyUserAnswers
+          .withPage(EmailAddressPage, testEmailAddress)
+          .withPage(EmailVerifiedPage, false)
+        EmailAddressPage.nextPage(CheckMode, answers, hasAnswerChanged = false) mustBe Call(
+          "GET",
+          "/email-verification-handoff"
+        )
+      }
+
+      "go to the email verification handoff page when the answer has not changed and there is no verification status" in {
+        val answers = emptyUserAnswers.withPage(EmailAddressPage, testEmailAddress)
+        EmailAddressPage.nextPage(CheckMode, answers, hasAnswerChanged = false) mustBe Call(
+          "GET",
+          "/email-verification-handoff"
+        )
       }
 
       "go to journey recovery when there is no answer in the user answers" in {

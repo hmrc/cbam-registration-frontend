@@ -64,13 +64,14 @@ class EmailAddressController @Inject() (
         .fold(
           formWithErrors => Future.successful(BadRequest(view(formWithErrors, mode))),
           value => {
-            val hasChanged = request.userAnswers.get(EmailAddressPage).exists(_ != value)
+            val hasChanged: Boolean = request.userAnswers.get(EmailAddressPage).exists(!_.equalsIgnoreCase(value))
             for {
-              answersWithEmail <- Future.fromTry(request.userAnswers.set(EmailAddressPage, value))
-              updatedAnswers   <-
-                if (hasChanged) Future.fromTry(answersWithEmail.remove(EmailVerifiedPage))
-                else Future.successful(answersWithEmail)
-              _                <- userAnswersConnector.set(updatedAnswers)
+              answersWithEmail                    <- Future.fromTry(request.userAnswers.set(EmailAddressPage, value))
+              answersMaybeRemoveEmailVerification <- if (hasChanged)
+                                                       Future.fromTry(answersWithEmail.remove(EmailVerifiedPage))
+                                                     else Future.successful(answersWithEmail)
+              updatedAnswers                      <- Future.successful(answersMaybeRemoveEmailVerification)
+              _                                   <- userAnswersConnector.set(updatedAnswers)
             } yield Redirect(EmailAddressPage.nextPage(mode, updatedAnswers, hasChanged))
           }
         )

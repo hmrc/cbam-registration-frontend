@@ -152,6 +152,32 @@ class EmailAddressControllerSpec extends SpecBase {
       }
     }
 
+    "keep the email verified answer when the same email address is submitted in a different case" in {
+
+      when(mockUserAnswersConnector.set(any())(any())) thenReturn Future.successful(true)
+
+      val userAnswers = emptyUserAnswers
+        .withPage(EmailAddressPage, testEmailAddress)
+        .withPage(EmailVerifiedPage, true)
+
+      val application = applicationBuilder(userAnswers = Some(userAnswers)).build()
+
+      running(application) {
+        val request =
+          FakeRequest(POST, emailAddressRoute)
+            .withFormUrlEncodedBody(("value", testEmailAddress.toUpperCase))
+
+        val result = route(application, request).value
+
+        status(result) mustEqual SEE_OTHER
+
+        val captor: ArgumentCaptor[UserAnswers] = ArgumentCaptor.forClass(classOf[UserAnswers])
+        verify(mockUserAnswersConnector).set(captor.capture())(any())
+        captor.getValue.get(EmailAddressPage)  mustBe Some(testEmailAddress.toUpperCase)
+        captor.getValue.get(EmailVerifiedPage) mustBe Some(true)
+      }
+    }
+
     "in Check mode" must {
 
       lazy val changeEmailAddressRoute: String = routes.EmailAddressController.onSubmit(CheckMode).url
@@ -160,7 +186,9 @@ class EmailAddressControllerSpec extends SpecBase {
 
         when(mockUserAnswersConnector.set(any())(any())) thenReturn Future.successful(true)
 
-        val userAnswers = emptyUserAnswers.withPage(EmailAddressPage, testEmailAddress)
+        val userAnswers = emptyUserAnswers
+          .withPage(EmailAddressPage, testEmailAddress)
+          .withPage(EmailVerifiedPage, true)
 
         val application = applicationBuilder(userAnswers = Some(userAnswers)).build()
 
@@ -176,11 +204,13 @@ class EmailAddressControllerSpec extends SpecBase {
         }
       }
 
-      "redirect to the CYA page when the same email address is submitted" in {
+      "redirect to the CYA page when the same verified email address is submitted" in {
 
         when(mockUserAnswersConnector.set(any())(any())) thenReturn Future.successful(true)
 
-        val userAnswers = emptyUserAnswers.withPage(EmailAddressPage, testEmailAddress)
+        val userAnswers = emptyUserAnswers
+          .withPage(EmailAddressPage, testEmailAddress)
+          .withPage(EmailVerifiedPage, true)
 
         val application = applicationBuilder(userAnswers = Some(userAnswers)).build()
 
@@ -193,6 +223,50 @@ class EmailAddressControllerSpec extends SpecBase {
 
           status(result)                 mustEqual SEE_OTHER
           redirectLocation(result).value mustEqual Call("GET", "/cya").url
+        }
+      }
+
+      "redirect to the CYA page when the same verified email address is submitted in a different case" in {
+
+        when(mockUserAnswersConnector.set(any())(any())) thenReturn Future.successful(true)
+
+        val userAnswers = emptyUserAnswers
+          .withPage(EmailAddressPage, testEmailAddress)
+          .withPage(EmailVerifiedPage, true)
+
+        val application = applicationBuilder(userAnswers = Some(userAnswers)).build()
+
+        running(application) {
+          val request =
+            FakeRequest(POST, changeEmailAddressRoute)
+              .withFormUrlEncodedBody(("value", testEmailAddress.toUpperCase))
+
+          val result = route(application, request).value
+
+          status(result)                 mustEqual SEE_OTHER
+          redirectLocation(result).value mustEqual Call("GET", "/cya").url
+        }
+      }
+
+      "redirect to the email verification handoff page when the same unverified email address is submitted" in {
+
+        when(mockUserAnswersConnector.set(any())(any())) thenReturn Future.successful(true)
+
+        val userAnswers = emptyUserAnswers
+          .withPage(EmailAddressPage, testEmailAddress)
+          .withPage(EmailVerifiedPage, false)
+
+        val application = applicationBuilder(userAnswers = Some(userAnswers)).build()
+
+        running(application) {
+          val request =
+            FakeRequest(POST, changeEmailAddressRoute)
+              .withFormUrlEncodedBody(("value", testEmailAddress))
+
+          val result = route(application, request).value
+
+          status(result)                 mustEqual SEE_OTHER
+          redirectLocation(result).value mustEqual Call("GET", "/email-verification-handoff").url
         }
       }
     }
