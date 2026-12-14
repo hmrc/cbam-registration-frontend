@@ -37,19 +37,17 @@ case object BackwardLookingThresholdPage extends QuestionPage[Boolean] {
 
   override protected def normalModeNextPage(userAnswers: UserAnswers): Call =
     (userAnswers.get(BackwardLookingThresholdPage), userAnswers.get(ForwardLookingThresholdPage)) match {
-      case (Some(true), Some(_))      => controllers.liability.routes.BackwardLookingDateController.onPageLoad(NormalMode)
-      case (Some(false), Some(true))  => controllers.liability.routes.LiabilityCheckYourAnswersController.onPageLoad()
-      case (Some(false), Some(false)) => controllers.liability.routes.DoNotRegisterController.onPageLoad()
-      case _                          => controllers.routes.JourneyRecoveryController.onPageLoad()
+      case (Some(true), Some(_))  => controllers.liability.routes.BackwardLookingDateController.onPageLoad(NormalMode)
+      case (Some(false), Some(_)) => controllers.liability.routes.LiabilityCheckYourAnswersController.onPageLoad()
+      case _                      => controllers.routes.JourneyRecoveryController.onPageLoad()
     }
 
   override protected def checkModeNextPage(userAnswers: UserAnswers, hasAnswerChanged: Boolean): Call =
     if (hasAnswerChanged) {
       (userAnswers.get(BackwardLookingThresholdPage), userAnswers.get(ForwardLookingThresholdPage)) match {
-        case (Some(true), Some(_))      => controllers.liability.routes.BackwardLookingDateController.onPageLoad(CheckMode)
-        case (Some(false), Some(true))  => controllers.liability.routes.LiabilityCheckYourAnswersController.onPageLoad()
-        case (Some(false), Some(false)) => controllers.liability.routes.DoNotRegisterController.onPageLoad()
-        case _                          => controllers.routes.JourneyRecoveryController.onPageLoad()
+        case (Some(true), Some(_))  => controllers.liability.routes.BackwardLookingDateController.onPageLoad(CheckMode)
+        case (Some(false), Some(_)) => controllers.liability.routes.LiabilityCheckYourAnswersController.onPageLoad()
+        case _                      => controllers.routes.JourneyRecoveryController.onPageLoad()
       }
     } else {
       controllers.liability.routes.LiabilityCheckYourAnswersController.onPageLoad()

@@ -17,6 +17,7 @@
 package controllers.liability
 
 import controllers.actions.*
+import pages.{BackwardLookingThresholdPage, ForwardLookingThresholdPage}
 import play.api.Logging
 import play.api.i18n.{I18nSupport, MessagesApi}
 import play.api.mvc.{Action, AnyContent, MessagesControllerComponents}
@@ -46,6 +47,19 @@ class LiabilityCheckYourAnswersController @Inject() (
           "[LiabilityCheckYourAnswersController][onPageLoad] Unable to create summary list due to missing answers"
         )
         Redirect(controllers.routes.JourneyRecoveryController.onPageLoad().url)
+    }
+  }
+
+  def onSubmit(): Action[AnyContent] = (identify andThen getData andThen requireData) { implicit request =>
+    (
+      request.userAnswers.get(ForwardLookingThresholdPage),
+      request.userAnswers.get(BackwardLookingThresholdPage)
+    ) match {
+      case (Some(false), Some(false)) => Redirect(routes.DoNotRegisterController.onPageLoad())
+      case (Some(_), Some(_))         => Redirect(routes.LiabilityDateController.onPageLoad())
+      case _                          =>
+        logger.warn("[LiabilityCheckYourAnswersController][onSubmit] Missing threshold answers")
+        Redirect(controllers.routes.JourneyRecoveryController.onPageLoad())
     }
   }
 }

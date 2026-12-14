@@ -50,6 +50,7 @@ GET         /change-when-imported-past-12-months          controllers.liability.
 POST        /change-when-imported-past-12-months          controllers.liability.BackwardLookingDateController.onSubmit(mode: Mode = CheckMode)
 
 GET         /confirm-liability-date                       controllers.liability.LiabilityCheckYourAnswersController.onPageLoad()
+POST        /confirm-liability-date                       controllers.liability.LiabilityCheckYourAnswersController.onSubmit()
 
 GET         /liability-date                               controllers.liability.LiabilityDateController.onPageLoad()
 

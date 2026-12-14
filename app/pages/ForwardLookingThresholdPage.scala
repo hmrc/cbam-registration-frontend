@@ -45,11 +45,10 @@ case object ForwardLookingThresholdPage extends QuestionPage[Boolean] {
   override protected def checkModeNextPage(userAnswers: UserAnswers, hasAnswerChanged: Boolean): Call =
     if (hasAnswerChanged) {
       (userAnswers.get(ForwardLookingThresholdPage), userAnswers.get(BackwardLookingThresholdPage)) match {
-        case (Some(true), Some(_))      =>
+        case (Some(true), Some(_))  =>
           controllers.liability.routes.ExpectToExceedThresholdController.onPageLoad(CheckMode)
-        case (Some(false), Some(true))  => controllers.liability.routes.LiabilityCheckYourAnswersController.onPageLoad()
-        case (Some(false), Some(false)) => controllers.liability.routes.DoNotRegisterController.onPageLoad()
-        case _                          => controllers.routes.JourneyRecoveryController.onPageLoad()
+        case (Some(false), Some(_)) => controllers.liability.routes.LiabilityCheckYourAnswersController.onPageLoad()
+        case _                      => controllers.routes.JourneyRecoveryController.onPageLoad()
       }
     } else {
       controllers.liability.routes.LiabilityCheckYourAnswersController.onPageLoad()

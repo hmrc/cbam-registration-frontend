@@ -31,7 +31,6 @@ class LiabilityCheckYourAnswersHelper {
     for {
       forwardLookMet           <- userAnswers.get(ForwardLookingThresholdPage)
       backwardLookMet          <- userAnswers.get(BackwardLookingThresholdPage)
-      if forwardLookMet || backwardLookMet
       forwardLookThresholdRow  <- ForwardLookingThresholdSummary.row(userAnswers)
       backwardLookThresholdRow <- BackwardLookingThresholdSummary.row(userAnswers)
       maybeForwardLookDateRow  <-

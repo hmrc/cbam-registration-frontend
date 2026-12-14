@@ -36,7 +36,8 @@ class LiabilityCheckYourAnswersViewSpec extends ViewTestHelpers with TestData {
     checkContentOnPage("Answer", ".govuk-summary-list__value")
     checkContentOnPage("Change", ".govuk-summary-list__actions")
 
-    checkLinkOnPage("Confirm", controllers.liability.routes.LiabilityDateController.onPageLoad().url, ".govuk-button")
+    checkFormCall(controllers.liability.routes.LiabilityCheckYourAnswersController.onSubmit().url)
+    checkButton("Confirm", ".govuk-button")
     checkLinkOnPage("Save and come back later", "/todo-answers-saved", ".govuk-button-group > .govuk-link")
   }
 }

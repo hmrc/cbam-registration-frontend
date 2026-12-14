@@ -16,6 +16,7 @@
 
 @this(
     layout: templates.Layout,
+    formHelper: FormWithCSRF,
     govukSummaryList: GovukSummaryList,
     govukButton: GovukButton,
     link: components.Link
@@ -29,14 +30,15 @@
 
     @govukSummaryList(list)
 
-    <div class="govuk-button-group">
-      @govukButton(
-        ButtonViewModel(messages("site.confirm")).withAttribute("id" -> "continue")
-          .asLink(controllers.liability.routes.LiabilityDateController.onPageLoad().url)
-      )
-      @link(
-        href = "/todo-answers-saved", // TODO: URL for answers saved page
-        key = messages("site.saveAndComeBackLater")
-      )
-    </div>
+    @formHelper(action = controllers.liability.routes.LiabilityCheckYourAnswersController.onSubmit()) {
+      <div class="govuk-button-group">
+        @govukButton(
+          ButtonViewModel(messages("site.confirm")).withAttribute("id" -> "continue")
+        )
+        @link(
+          href = "/todo-answers-saved", // TODO: URL for answers saved page
+          key = messages("site.saveAndComeBackLater")
+        )
+      </div>
+    }
 }

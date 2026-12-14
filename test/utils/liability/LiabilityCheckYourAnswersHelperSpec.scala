@@ -46,21 +46,35 @@ class LiabilityCheckYourAnswersHelperSpec extends SpecBase {
         .withPage(ExpectToExceedThresholdPage, LocalDate.now(clock))
         .withPage(BackwardLookingThresholdPage, true)
 
-      val userAnswers4 = emptyUserAnswers
-        .withPage(ForwardLookingThresholdPage, false)
-        .withPage(BackwardLookingThresholdPage, false)
-
       val userAnswers5 = emptyUserAnswers
         .withPage(ForwardLookingThresholdPage, false)
         .withPage(BackwardLookingThresholdPage, true)
 
-      Seq(emptyUserAnswers, userAnswers1, userAnswers2, userAnswers3, userAnswers4, userAnswers5).foreach {
-        userAnswers =>
-          helper.getSummaryList(userAnswers) mustBe None
+      Seq(emptyUserAnswers, userAnswers1, userAnswers2, userAnswers3, userAnswers5).foreach { userAnswers =>
+        helper.getSummaryList(userAnswers) mustBe None
       }
     }
 
     "return a summary list" when {
+      "neither threshold is met" in {
+        val userAnswers = emptyUserAnswers
+          .withPage(ForwardLookingThresholdPage, false)
+          .withPage(BackwardLookingThresholdPage, false)
+
+        val expectedKeys = List(
+          "Do you expect to import CBAM goods that are valued at £50,000 or more within the next 30 days?",
+          "Have you imported CBAM goods that are valued at £50,000 or more in the past 12 months?"
+        )
+
+        val expectedValues = List("No", "No")
+
+        val summaryList: SummaryList =
+          helper.getSummaryList(userAnswers).getOrElse(fail("Expected a summary list to be returned"))
+
+        summaryList.rows.map(_.key.content.asHtml.toString)   mustBe expectedKeys
+        summaryList.rows.map(_.value.content.asHtml.toString) mustBe expectedValues
+      }
+
       "only the forward looking threshold is met" in {
         val userAnswers = emptyUserAnswers
           .withPage(ForwardLookingThresholdPage, true)
