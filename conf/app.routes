@@ -97,6 +97,12 @@ POST        /email-address                                controllers.contactDet
 GET         /change-email-address                         controllers.contactDetails.EmailAddressController.onPageLoad(mode: Mode = CheckMode)
 POST        /change-email-address                         controllers.contactDetails.EmailAddressController.onSubmit(mode: Mode = CheckMode)
 
+GET         /email-verification-handoff                   controllers.contactDetails.EmailVerificationHandoffController.onPageLoad(mode: Mode = NormalMode)
+GET         /change-email-verification-handoff            controllers.contactDetails.EmailVerificationHandoffController.onPageLoad(mode: Mode = CheckMode)
+
+GET         /email-verification-result                    controllers.contactDetails.EmailVerificationResultController.onPageLoad(mode: Mode = NormalMode)
+GET         /change-email-verification-result             controllers.contactDetails.EmailVerificationResultController.onPageLoad(mode: Mode = CheckMode)
+
 GET         /email-request-limit                          controllers.contactDetails.EmailRequestLimitController.onPageLoad()
 
 GET         /change-:sectorType-expected                  controllers.importDetails.ImportWeightController.onPageLoad(sectorType: String, mode: Mode = CheckMode)

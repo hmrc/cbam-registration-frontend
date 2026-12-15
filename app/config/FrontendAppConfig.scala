@@ -46,6 +46,9 @@ class FrontendAppConfig @Inject() (configuration: Configuration, servicesConfig:
   private val exitSurveyBaseUrl: String = configuration.get[String]("feedback-frontend.host")
   val exitSurveyUrl: String             = s"$exitSurveyBaseUrl/feedback/cbam-registration-frontend?useServiceNavigation"
 
+  val accessibilityStatementUrl: String =
+    s"${configuration.get[String]("accessibility-statement.host")}${configuration.get[String]("accessibility-statement.url")}"
+
   val languageTranslationEnabled: Boolean = configuration.get[Boolean]("features.welsh-translation")
   val returnsServiceAvailable: Boolean    = configuration.get[Boolean]("features.returns-available")
 
@@ -68,5 +71,19 @@ class FrontendAppConfig @Inject() (configuration: Configuration, servicesConfig:
   def userAnswersKeepAliveUrl(credId: String): String =
     s"$cbamRegistrationBackendBaseUrl/user-answers/keep-alive/$credId"
   def userAnswersClearAllUrl: String                  = s"$cbamRegistrationBackendBaseUrl/test-only/user-answers/clear-all"
+
+  private val emailVerificationStubEnabled: Boolean = configuration.get[Boolean]("features.email-verification-stub")
+
+  val emailVerificationFrontendHost: String = configuration.get[String]("email-verification-frontend.host")
+  private val emailVerificationHost: String = servicesConfig.baseUrl("email-verification")
+  private val cbamStubHost: String          = servicesConfig.baseUrl("cbam-stub")
+
+  def getEmailVerificationStatusUrl(credId: String): String = {
+    val host    = if (emailVerificationStubEnabled) cbamStubHost else emailVerificationHost
+    val baseUrl = configuration.get[String]("microservice.services.email-verification.urls.getVerificationStatus")
+    s"$host$baseUrl/$credId"
+  }
+  val startEmailVerificationJourneyUrl: String              =
+    s"$emailVerificationHost${configuration.get[String]("microservice.services.email-verification.urls.startJourney")}"
 
 }

@@ -16,6 +16,7 @@
 
 package common
 
+import models.emailVerification.*
 import models.{Address, ContactInformation, Country, UserAnswers}
 import uk.gov.hmrc.govukfrontend.views.Aliases.Text
 import uk.gov.hmrc.govukfrontend.views.viewmodels.summarylist.*
@@ -33,8 +34,9 @@ trait TestData {
   val testJobTitle: String     = "Accountant"
   val testEmailAddress: String = "john.doe@example.com"
 
-  val testEmail: String = "john.doe@example.com"
-  val testPhone: String = "07123456789"
+  val testEmail: String  = "john.doe@example.com"
+  val testEmail2: String = "jane.doe@example.com"
+  val testPhone: String  = "07123456789"
 
   val testContactInformation: ContactInformation =
     ContactInformation(
@@ -53,6 +55,43 @@ trait TestData {
   )
 
   def emptyUserAnswers: UserAnswers = UserAnswers(testCredId, lastUpdated = Instant.now(clock))
+
+  val emailVerificationStatusResponse: EmailVerificationStatusResponse =
+    EmailVerificationStatusResponse(
+      emails = List(
+        EmailVerificationDetails(testEmail, verified = true, locked = false),
+        EmailVerificationDetails(testEmail2, verified = false, locked = true)
+      )
+    )
+
+  val emailVerificationStatusResponseAllUnverified: EmailVerificationStatusResponse =
+    EmailVerificationStatusResponse(
+      emails = List(
+        EmailVerificationDetails(testEmail, verified = false, locked = false)
+      )
+    )
+
+  val testEmailVerificationRequest: EmailVerificationRequest =
+    EmailVerificationRequest(
+      credId = testCredId,
+      continueUrl = "/test-continue-url",
+      origin = "test-signature",
+      deskproServiceName = "cbam-registration-frontend",
+      accessibilityStatementUrl = "/test-accessibility-url",
+      backUrl = "/test-back-url",
+      email = EmailModel(address = testEmail, enterUrl = "/test-enter-url"),
+      labels = Labels(
+        LanguageInfo("test-service-name", "test-signature"),
+        LanguageInfo("test-service-name", "test-signature")
+      ),
+      lang = "en",
+      useNewGovUkServiceNavigation = true
+    )
+
+  val testEmailVerificationRedirectUri = RedirectUri(
+    redirectUri =
+      "/email-verification/journey/98fe3788-2d39-409c-b400-8f86ed1634ea?continueUrl=/cbam/registration/email-verification-result&origin=cbam&service=cbam-registration-frontend"
+  )
 
   val testSummaryList: SummaryList = SummaryList(
     Seq(

@@ -27,4 +27,6 @@ object ApiError {
   case object InternalServerError extends ApiError
 
   case object JsonValidationError extends ApiError
+
+  case object UnauthorisedError extends ApiError
 }

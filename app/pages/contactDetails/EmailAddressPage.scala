@@ -16,7 +16,7 @@
 
 package pages.contactDetails
 
-import models.UserAnswers
+import models.{CheckMode, NormalMode, UserAnswers}
 import pages.QuestionPage
 import play.api.libs.json.JsPath
 import play.api.mvc.Call
@@ -27,10 +27,9 @@ case object EmailAddressPage extends QuestionPage[String] {
 
   override def toString: String = "emailAddress"
 
-  // TODO: Replace with the page to go to next in NormalMode
   override protected def normalModeNextPage(userAnswers: UserAnswers): Call =
     userAnswers.get(EmailAddressPage) match {
-      case Some(_) => Call("GET", "/email-verification-handoff")
+      case Some(_) => controllers.contactDetails.routes.EmailVerificationHandoffController.onPageLoad(NormalMode)
       case _       => controllers.routes.JourneyRecoveryController.onPageLoad()
     }
 
@@ -39,7 +38,7 @@ case object EmailAddressPage extends QuestionPage[String] {
     (userAnswers.get(EmailAddressPage), userAnswers.get(EmailVerifiedPage)) match {
       case (Some(_), Some(true)) if !hasAnswerChanged => Call("GET", "/cya")
       case (Some(_), _)                               =>
-        Call("GET", "/email-verification-handoff")
+        controllers.contactDetails.routes.EmailVerificationHandoffController.onPageLoad(CheckMode)
       case _                                          =>
         controllers.routes.JourneyRecoveryController.onPageLoad()
     }
