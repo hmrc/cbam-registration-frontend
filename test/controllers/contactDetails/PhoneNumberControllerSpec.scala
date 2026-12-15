@@ -21,7 +21,7 @@ import forms.contactDetails.PhoneNumberFormProvider
 import models.{NormalMode, UserAnswers}
 import org.mockito.ArgumentMatchers.any
 import org.mockito.Mockito.when
-import pages.contactDetails.{HavePhonePage, PhoneNumberPage}
+import pages.contactDetails.{ContactByPhonePage, PhoneNumberPage}
 import play.api.data.Form
 import play.api.test.FakeRequest
 import play.api.test.Helpers.*
@@ -35,7 +35,7 @@ class PhoneNumberControllerSpec extends SpecBase {
   val form: Form[String] = formProvider()
 
   lazy val phoneNumberRoute: String = routes.PhoneNumberController.onPageLoad(NormalMode).url
-  val answers: UserAnswers          = emptyUserAnswers.withPage(HavePhonePage, true)
+  val answers: UserAnswers          = emptyUserAnswers.withPage(ContactByPhonePage, true)
 
   "PhoneNumber Controller" must {
 
@@ -133,7 +133,7 @@ class PhoneNumberControllerSpec extends SpecBase {
 
     "redirect to Journey Recovery for a GET if the user did not select 'Yes' to the previous page" in {
 
-      val answersWithNoContact = emptyUserAnswers.withPage(HavePhonePage, false)
+      val answersWithNoContact = emptyUserAnswers.withPage(ContactByPhonePage, false)
       val application          = applicationBuilder(userAnswers = Some(answersWithNoContact)).build()
 
       running(application) {
@@ -164,7 +164,7 @@ class PhoneNumberControllerSpec extends SpecBase {
 
     "redirect to Journey Recovery for a POST if the user did not select 'Yes' to the previous page" in {
 
-      val answersWithNoContact = emptyUserAnswers.withPage(HavePhonePage, false)
+      val answersWithNoContact = emptyUserAnswers.withPage(ContactByPhonePage, false)
       val application          = applicationBuilder(userAnswers = Some(answersWithNoContact)).build()
 
       running(application) {

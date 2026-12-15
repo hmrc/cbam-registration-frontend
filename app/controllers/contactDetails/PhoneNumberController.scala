@@ -20,7 +20,7 @@ import connectors.UserAnswersConnector
 import controllers.actions.*
 import forms.contactDetails.PhoneNumberFormProvider
 import models.Mode
-import pages.contactDetails.{HavePhonePage, PhoneNumberPage}
+import pages.contactDetails.{ContactByPhonePage, PhoneNumberPage}
 import play.api.data.Form
 import play.api.i18n.{I18nSupport, MessagesApi}
 import play.api.mvc.{Action, AnyContent, MessagesControllerComponents}
@@ -48,7 +48,7 @@ class PhoneNumberController @Inject() (
 
   def onPageLoad(mode: Mode): Action[AnyContent] = (identify andThen requireCbam andThen getData andThen requireData) {
     implicit request =>
-      if (request.userAnswers.get(HavePhonePage).contains(true)) {
+      if (request.userAnswers.get(ContactByPhonePage).contains(true)) {
         val preparedForm = request.userAnswers.get(PhoneNumberPage) match {
           case None        => form
           case Some(value) => form.fill(value)
@@ -62,7 +62,7 @@ class PhoneNumberController @Inject() (
 
   def onSubmit(mode: Mode): Action[AnyContent] =
     (identify andThen requireCbam andThen getData andThen requireData).async { implicit request =>
-      if (request.userAnswers.get(HavePhonePage).contains(true)) {
+      if (request.userAnswers.get(ContactByPhonePage).contains(true)) {
         form
           .bindFromRequest()
           .fold(

@@ -17,7 +17,7 @@
 package pages.contactDetails
 
 import base.SpecBase
-import controllers.routes
+import controllers.contactDetails.routes
 import models.*
 import play.api.mvc.Call
 
@@ -29,7 +29,7 @@ class ContactByPhonePageSpec extends SpecBase {
 
       "go to the phone number page when the answer is yes" in {
         val answers = emptyUserAnswers.withPage(ContactByPhonePage, true)
-        ContactByPhonePage.nextPage(NormalMode, answers) mustBe Call("GET", "/todo-37")
+        ContactByPhonePage.nextPage(NormalMode, answers) mustBe routes.PhoneNumberController.onPageLoad(NormalMode)
       }
 
       "go to the address lookup handoff controller when the answer is no" in {
@@ -39,7 +39,8 @@ class ContactByPhonePageSpec extends SpecBase {
 
       "go to journey recovery when there is no answer in the user answers" in {
         val answers = emptyUserAnswers
-        ContactByPhonePage.nextPage(NormalMode, answers) mustBe routes.JourneyRecoveryController.onPageLoad()
+        ContactByPhonePage.nextPage(NormalMode, answers) mustBe controllers.routes.JourneyRecoveryController
+          .onPageLoad()
       }
     }
 
@@ -55,7 +56,7 @@ class ContactByPhonePageSpec extends SpecBase {
       "the answer has changed" must {
         "go to the phone number page when the answer is yes" in {
           val answers = emptyUserAnswers.withPage(ContactByPhonePage, true)
-          ContactByPhonePage.nextPage(CheckMode, answers) mustBe Call("GET", "/todo-37")
+          ContactByPhonePage.nextPage(CheckMode, answers) mustBe routes.PhoneNumberController.onPageLoad(CheckMode)
         }
 
         "go to the CYA page when the answer is no" in {
@@ -65,7 +66,8 @@ class ContactByPhonePageSpec extends SpecBase {
 
         "go to journey recovery when there is no answer in the user answers" in {
           val answers = emptyUserAnswers
-          ContactByPhonePage.nextPage(CheckMode, answers) mustBe routes.JourneyRecoveryController.onPageLoad()
+          ContactByPhonePage.nextPage(CheckMode, answers) mustBe controllers.routes.JourneyRecoveryController
+            .onPageLoad()
         }
       }
     }
