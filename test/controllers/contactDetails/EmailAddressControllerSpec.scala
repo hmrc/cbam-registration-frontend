@@ -200,7 +200,7 @@ class EmailAddressControllerSpec extends SpecBase {
           val result = route(application, request).value
 
           status(result)                 mustEqual SEE_OTHER
-          redirectLocation(result).value mustEqual Call("GET", "/email-verification-handoff").url
+          redirectLocation(result).value mustEqual routes.EmailVerificationHandoffController.onPageLoad(CheckMode).url
         }
       }
 
@@ -266,7 +266,7 @@ class EmailAddressControllerSpec extends SpecBase {
           val result = route(application, request).value
 
           status(result)                 mustEqual SEE_OTHER
-          redirectLocation(result).value mustEqual Call("GET", "/email-verification-handoff").url
+          redirectLocation(result).value mustEqual routes.EmailVerificationHandoffController.onPageLoad(CheckMode).url
         }
       }
     }

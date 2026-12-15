@@ -46,8 +46,8 @@ class CdsSubscriptionConnector @Inject() (
           httpResponse.status match {
             case OK          =>
               Try(httpResponse.json.as[ContactInformation]) match {
-                case Success(data)      => Right(data)
-                case Failure(exception) =>
+                case Success(data) => Right(data)
+                case Failure(_)    =>
                   logger.error(
                     s"[CdsSubscriptionConnector][getOrganisationContactDetails] Error parsing response as ContactInformation for $eori"
                   )
