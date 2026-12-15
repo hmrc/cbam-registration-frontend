@@ -108,3 +108,8 @@ GET         /contact-by-phone                             controllers.contactDet
 POST        /contact-by-phone                             controllers.contactDetails.ContactByPhoneController.onSubmit(mode: Mode = NormalMode)
 GET         /change-contact-by-phone                      controllers.contactDetails.ContactByPhoneController.onPageLoad(mode: Mode = CheckMode)
 POST        /change-contact-by-phone                      controllers.contactDetails.ContactByPhoneController.onSubmit(mode: Mode = CheckMode)
+
+GET         /enter-phone-number                           controllers.contactDetails.PhoneNumberController.onPageLoad(mode: Mode = NormalMode)
+POST        /enter-phone-number                           controllers.contactDetails.PhoneNumberController.onSubmit(mode: Mode = NormalMode)
+GET         /change-enter-phone-number                    controllers.contactDetails.PhoneNumberController.onPageLoad(mode: Mode = CheckMode)
+POST        /change-enter-phone-number                    controllers.contactDetails.PhoneNumberController.onSubmit(mode: Mode = CheckMode)

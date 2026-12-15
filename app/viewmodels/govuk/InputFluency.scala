@@ -51,6 +51,11 @@ trait InputFluency {
         .withAutocomplete("email")
         .withSpellcheck(on = false)
 
+    def asPhoneNumber(): Input =
+      input
+        .withInputType("tel")
+        .withAutocomplete("tel")
+
     def asNumeric(): Input =
       input
         .withInputMode("numeric")
