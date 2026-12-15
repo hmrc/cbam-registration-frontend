@@ -259,4 +259,4 @@ contactByPhone.title = Can we contact you by phone?
 contactByPhone.heading = Can we contact you by phone?
 contactByPhone.checkYourAnswersLabel = Can we contact you by phone?
 contactByPhone.error.required = Select yes if we can contact you by phone
-contactByPhone.change.hidden = if we can contact you by phone
+contactByPhone.change.hidden = whether we can contact you by phone
