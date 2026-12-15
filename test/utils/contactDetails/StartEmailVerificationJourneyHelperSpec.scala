@@ -20,53 +20,50 @@ import base.SpecBase
 import config.FrontendAppConfig
 import models.{CheckMode, NormalMode}
 import models.emailVerification.EmailModel
+import org.mockito.ArgumentMatchers.{any, eq as eqTo}
 import org.mockito.Mockito.*
-import play.api.i18n.{Lang, Messages}
+import play.api.i18n.{Lang, Messages, MessagesApi}
 
 class StartEmailVerificationJourneyHelperSpec extends SpecBase {
+
+  implicit val mockMessages: Messages       = mock[Messages]
+  implicit val mockMessagesApi: MessagesApi = mock[MessagesApi]
 
   val mockConfig: FrontendAppConfig = mock[FrontendAppConfig]
 
   val helper: StartEmailVerificationJourneyHelper = new StartEmailVerificationJourneyHelper(mockConfig)
 
-  implicit val mockMessages: Messages = mock[Messages]
-
   ".createRequest" must {
-    "create the request when starting email verification in normal mode" in {
-      when(mockConfig.host).thenReturn("http://localhost:11010")
-      when(mockConfig.accessibilityStatementUrl).thenReturn("/test-accessibility-url")
-      when(mockMessages("emailVerification.signature")).thenReturn("test-signature")
-      when(mockMessages("service.name")).thenReturn("test-service-name")
-      when(mockMessages.lang).thenReturn(Lang("en"))
+    when(mockConfig.host).thenReturn("http://localhost:11010")
+    when(mockConfig.accessibilityStatementUrl).thenReturn("/test-accessibility-url")
+    when(mockMessagesApi(eqTo("emailVerification.signature"), any())(any())).thenReturn("test-signature")
+    when(mockMessagesApi(eqTo("service.name"), any())(any())).thenReturn("test-service-name")
+    when(mockMessages("emailVerification.signature")).thenReturn("test-signature")
+    when(mockMessages.lang).thenReturn(Lang("en"))
 
+    "create the request when starting email verification in normal mode" in {
       val expectedBackUrl =
-        s"http://localhost:11010${controllers.contactDetails.routes.EmailAddressController.onPageLoad(NormalMode)}"
+        s"http://localhost:11010${controllers.contactDetails.routes.EmailAddressController.onPageLoad(NormalMode).url}"
 
       val result = helper.createRequest(testCredId, testEmail, NormalMode)
 
       result mustBe testEmailVerificationRequest.copy(
         continueUrl =
-          s"http://localhost:11010${controllers.contactDetails.routes.EmailVerificationResultController.onPageLoad(NormalMode)}",
+          s"http://localhost:11010${controllers.contactDetails.routes.EmailVerificationResultController.onPageLoad(NormalMode).url}",
         backUrl = expectedBackUrl,
         email = EmailModel(address = testEmail, enterUrl = expectedBackUrl)
       )
     }
 
     "create the request when starting email verification in check mode" in {
-      when(mockConfig.host).thenReturn("http://localhost:11010")
-      when(mockConfig.accessibilityStatementUrl).thenReturn("/test-accessibility-url")
-      when(mockMessages("emailVerification.signature")).thenReturn("test-signature")
-      when(mockMessages("service.name")).thenReturn("test-service-name")
-      when(mockMessages.lang).thenReturn(Lang("en"))
-
       val expectedBackUrl =
-        s"http://localhost:11010${controllers.contactDetails.routes.EmailAddressController.onPageLoad(CheckMode)}"
+        s"http://localhost:11010${controllers.contactDetails.routes.EmailAddressController.onPageLoad(CheckMode).url}"
 
       val result = helper.createRequest(testCredId, testEmail, CheckMode)
 
       result mustBe testEmailVerificationRequest.copy(
         continueUrl =
-          s"http://localhost:11010${controllers.contactDetails.routes.EmailVerificationResultController.onPageLoad(CheckMode)}",
+          s"http://localhost:11010${controllers.contactDetails.routes.EmailVerificationResultController.onPageLoad(CheckMode).url}",
         backUrl = expectedBackUrl,
         email = EmailModel(address = testEmail, enterUrl = expectedBackUrl)
       )

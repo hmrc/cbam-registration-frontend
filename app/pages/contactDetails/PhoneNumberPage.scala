@@ -16,6 +16,7 @@
 
 package pages.contactDetails
 
+import controllers.contactDetails.routes
 import models.UserAnswers
 import pages.QuestionPage
 import play.api.libs.json.JsPath
@@ -27,10 +28,9 @@ case object PhoneNumberPage extends QuestionPage[String] {
 
   override def toString: String = "phoneNumber"
 
-  // TODO: Replace with the page to go to next in NormalMode
   override protected def normalModeNextPage(userAnswers: UserAnswers): Call =
     userAnswers.get(PhoneNumberPage) match {
-      case Some(_) => Call("GET", "/todo-38")
+      case Some(_) => routes.AddressLookupController.initialise()
       case _       => controllers.routes.JourneyRecoveryController.onPageLoad()
     }
 

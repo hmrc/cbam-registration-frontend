@@ -105,11 +105,6 @@ GET         /change-email-verification-result             controllers.contactDet
 
 GET         /email-request-limit                          controllers.contactDetails.EmailRequestLimitController.onPageLoad()
 
-GET         /change-:sectorType-expected                  controllers.importDetails.ImportWeightController.onPageLoad(sectorType: String, mode: Mode = CheckMode)
-POST        /change-:sectorType-expected                  controllers.importDetails.ImportWeightController.onSubmit(sectorType: String, mode: Mode = CheckMode)
-GET         /:sectorType-expected                         controllers.importDetails.ImportWeightController.onPageLoad(sectorType: String, mode: Mode = NormalMode)
-POST        /:sectorType-expected                         controllers.importDetails.ImportWeightController.onSubmit(sectorType: String, mode: Mode = NormalMode)
-
 GET         /contact-by-phone                             controllers.contactDetails.ContactByPhoneController.onPageLoad(mode: Mode = NormalMode)
 POST        /contact-by-phone                             controllers.contactDetails.ContactByPhoneController.onSubmit(mode: Mode = NormalMode)
 GET         /change-contact-by-phone                      controllers.contactDetails.ContactByPhoneController.onPageLoad(mode: Mode = CheckMode)
@@ -119,3 +114,11 @@ GET         /enter-phone-number                           controllers.contactDet
 POST        /enter-phone-number                           controllers.contactDetails.PhoneNumberController.onSubmit(mode: Mode = NormalMode)
 GET         /change-enter-phone-number                    controllers.contactDetails.PhoneNumberController.onPageLoad(mode: Mode = CheckMode)
 POST        /change-enter-phone-number                    controllers.contactDetails.PhoneNumberController.onSubmit(mode: Mode = CheckMode)
+
+GET         /address-lookup                               controllers.contactDetails.AddressLookupController.initialise()
+GET         /confirmed-address                            controllers.contactDetails.AddressLookupController.getAddress(id: String)
+
+GET         /change-:sectorType-expected                  controllers.importDetails.ImportWeightController.onPageLoad(sectorType: String, mode: Mode = CheckMode)
+POST        /change-:sectorType-expected                  controllers.importDetails.ImportWeightController.onSubmit(sectorType: String, mode: Mode = CheckMode)
+GET         /:sectorType-expected                         controllers.importDetails.ImportWeightController.onPageLoad(sectorType: String, mode: Mode = NormalMode)
+POST        /:sectorType-expected                         controllers.importDetails.ImportWeightController.onSubmit(sectorType: String, mode: Mode = NormalMode)

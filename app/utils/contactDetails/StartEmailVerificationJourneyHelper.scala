@@ -19,14 +19,14 @@ package utils.contactDetails
 import config.FrontendAppConfig
 import models.Mode
 import models.emailVerification.*
-import play.api.i18n.Messages
+import play.api.i18n.{Lang, Messages, MessagesApi, MessagesImpl}
 
 import java.net.URLEncoder
 import javax.inject.Inject
 
 class StartEmailVerificationJourneyHelper @Inject() (
     config: FrontendAppConfig
-) {
+)(implicit messagesApi: MessagesApi) {
 
   def createRequest(
       credId: String,
@@ -36,24 +36,28 @@ class StartEmailVerificationJourneyHelper @Inject() (
     val language: String = messages.lang.code
 
     val enterEmailAddressPageUrl: String =
-      s"${config.host}${controllers.contactDetails.routes.EmailAddressController.onPageLoad(mode)}"
+      s"${config.host}${controllers.contactDetails.routes.EmailAddressController.onPageLoad(mode).url}"
 
     val continueUrl: String =
-      s"${config.host}${controllers.contactDetails.routes.EmailVerificationResultController.onPageLoad(mode)}"
+      s"${config.host}${controllers.contactDetails.routes.EmailVerificationResultController.onPageLoad(mode).url}"
 
     val emailModel: EmailModel = EmailModel(
       address = emailAddress,
       enterUrl = enterEmailAddressPageUrl
     )
 
-    val languageInfo: LanguageInfo = LanguageInfo(
-      pageTitle = messages("service.name"),
-      userFacingServiceName = messages("emailVerification.signature")
-    )
+    val eng: Messages = MessagesImpl(Lang("en"), messagesApi)
+    val wel: Messages = MessagesImpl(Lang("cy"), messagesApi)
 
     val labels: Labels = Labels(
-      cy = languageInfo,
-      en = languageInfo
+      cy = LanguageInfo(
+        pageTitle = wel.messages("service.name"),
+        userFacingServiceName = wel.messages("emailVerification.signature")
+      ),
+      en = LanguageInfo(
+        pageTitle = eng.messages("service.name"),
+        userFacingServiceName = eng.messages("emailVerification.signature")
+      )
     )
 
     EmailVerificationRequest(

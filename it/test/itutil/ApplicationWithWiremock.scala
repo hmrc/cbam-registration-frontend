@@ -49,6 +49,8 @@ trait ApplicationWithWiremock
       "microservice.services.cbam-registration-backend.port" -> WireMockConstants.stubPort,
       "microservice.services.email-verification.host"        -> WireMockConstants.stubHost,
       "microservice.services.email-verification.port"        -> WireMockConstants.stubPort,
+      "microservice.services.address-lookup-frontend.host"   -> WireMockConstants.stubHost,
+      "microservice.services.address-lookup-frontend.port"   -> WireMockConstants.stubPort,
       "features.email-verification-stub"                     -> "false"
     )
 
