@@ -261,3 +261,9 @@ emailRequestLimit.title = You have entered the wrong confirmation code too many 
 emailRequestLimit.heading = You have entered the wrong confirmation code too many times
 emailRequestLimit.p1 = To keep your account secure, we limit how many times you can enter an email confirmation code.
 emailRequestLimit.p2 = Try again in 24 hours.
+
+contactByPhone.title = Can we contact you by phone?
+contactByPhone.heading = Can we contact you by phone?
+contactByPhone.checkYourAnswersLabel = Can we contact you by phone?
+contactByPhone.error.required = Select yes if we can contact you by phone
+contactByPhone.change.hidden = whether we can contact you by phone
