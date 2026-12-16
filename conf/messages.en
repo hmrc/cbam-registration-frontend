@@ -269,3 +269,11 @@ contactByPhone.heading = Can we contact you by phone?
 contactByPhone.checkYourAnswersLabel = Can we contact you by phone?
 contactByPhone.error.required = Select yes if we can contact you by phone
 contactByPhone.change.hidden = whether we can contact you by phone
+
+phoneNumber.title = What is your phone number?
+phoneNumber.heading = What is your phone number?
+phoneNumber.hint = For international numbers include the country code
+phoneNumber.checkYourAnswersLabel = Phone number
+phoneNumber.error.required = Enter a phone number
+phoneNumber.error.invalid = Enter a phone number, like 01632 960 001, 07700 900 982 or +44 808 157 0192
+phoneNumber.change.hidden = phone number
