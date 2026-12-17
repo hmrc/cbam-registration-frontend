@@ -64,10 +64,11 @@ class ContactByPhoneController @Inject() (
         .fold(
           formWithErrors => Future.successful(BadRequest(view(formWithErrors, mode))),
           value =>
+            val hasChanged = !request.userAnswers.get(ContactByPhonePage).contains(value)
             for {
               updatedAnswers <- Future.fromTry(request.userAnswers.set(ContactByPhonePage, value))
               _              <- userAnswersConnector.set(updatedAnswers)
-            } yield Redirect(ContactByPhonePage.nextPage(mode, updatedAnswers))
+            } yield Redirect(ContactByPhonePage.nextPage(mode, updatedAnswers, hasChanged))
         )
     }
 }

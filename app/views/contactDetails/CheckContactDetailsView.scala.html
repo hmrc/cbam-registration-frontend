@@ -16,14 +16,27 @@
 
 @this(
     layout: templates.Layout,
-    govukSummaryList: GovukSummaryList
+    govukSummaryList: GovukSummaryList,
+    govukButton: GovukButton,
+    link: components.Link
 )
 
 @(list: SummaryList)(implicit request: Request[_], messages: Messages)
 
-@layout(pageTitle = titleNoForm(messages("checkYourAnswers.title"))) {
+@layout(pageTitle = titleNoForm(messages("checkContactDetails.title"))) {
 
-    <h1 class="govuk-heading-xl">@messages("checkYourAnswers.heading")</h1>
+    <h1 class="govuk-heading-l">@messages("checkContactDetails.heading")</h1>
 
     @govukSummaryList(list)
+
+    <div class="govuk-button-group">
+      @govukButton(
+        ButtonViewModel(messages("site.saveAndContinue")).withAttribute("id" -> "continue")
+          .asLink("/todo-21") // TODO: Redirect to task list
+      )
+      @link(
+        href = "/todo-answers-saved", // TODO: URL for answers saved page
+        key = messages("site.saveAndComeBackLater")
+      )
+    </div>
 }

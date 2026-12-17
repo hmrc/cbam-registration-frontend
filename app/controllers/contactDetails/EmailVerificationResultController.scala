@@ -64,7 +64,7 @@ class EmailVerificationResultController @Inject() (
                 } yield mode match {
                   case NormalMode =>
                     Redirect(controllers.contactDetails.routes.ContactByPhoneController.onPageLoad(NormalMode))
-                  case CheckMode  => Redirect(Call("GET", "/todo-43"))
+                  case CheckMode  => Redirect(routes.CheckContactDetailsController.onPageLoad())
                 }
               } else if (successResponse.isLocked(emailAddress)) {
                 Future.successful(Redirect(controllers.contactDetails.routes.EmailRequestLimitController.onPageLoad()))

@@ -20,10 +20,9 @@ import controllers.contactDetails.routes
 import models.{CheckMode, UserAnswers}
 import pages.contactDetails.PhoneNumberPage
 import play.api.i18n.Messages
-import play.twirl.api.HtmlFormat
 import uk.gov.hmrc.govukfrontend.views.viewmodels.summarylist.SummaryListRow
-import viewmodels.govuk.summarylist._
-import viewmodels.implicits._
+import viewmodels.govuk.summarylist.*
+import viewmodels.implicits.*
 
 object PhoneNumberSummary {
 
@@ -31,7 +30,7 @@ object PhoneNumberSummary {
     answers.get(PhoneNumberPage).map { answer =>
       SummaryListRowViewModel(
         key = "phoneNumber.checkYourAnswersLabel",
-        value = ValueViewModel(HtmlFormat.escape(answer).toString),
+        value = ValueViewModel(answer),
         actions = Seq(
           ActionItemViewModel("site.change", routes.PhoneNumberController.onPageLoad(CheckMode).url)
             .withVisuallyHiddenText(messages("phoneNumber.change.hidden"))

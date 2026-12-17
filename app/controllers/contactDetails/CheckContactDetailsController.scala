@@ -14,32 +14,40 @@
  * limitations under the License.
  */
 
-package controllers
+package controllers.contactDetails
 
-import com.google.inject.Inject
-import controllers.actions.{DataRequiredAction, DataRetrievalAction, IdentifierAction}
+import controllers.actions.*
+import play.api.Logging
 import play.api.i18n.{I18nSupport, MessagesApi}
 import play.api.mvc.{Action, AnyContent, MessagesControllerComponents}
 import uk.gov.hmrc.play.bootstrap.frontend.controller.FrontendBaseController
-import viewmodels.govuk.summarylist._
-import views.html.CheckYourAnswersView
+import utils.contactDetails.CheckContactDetailsHelper
+import views.html.contactDetails.CheckContactDetailsView
 
-class CheckYourAnswersController @Inject() (
+import javax.inject.Inject
+
+class CheckContactDetailsController @Inject() (
     override val messagesApi: MessagesApi,
     identify: IdentifierAction,
+    requireCbam: CbamEoriRequiredAction,
     getData: DataRetrievalAction,
     requireData: DataRequiredAction,
+    helper: CheckContactDetailsHelper,
     val controllerComponents: MessagesControllerComponents,
-    view: CheckYourAnswersView
+    view: CheckContactDetailsView
 ) extends FrontendBaseController
-    with I18nSupport {
+    with I18nSupport
+    with Logging {
 
-  def onPageLoad(): Action[AnyContent] = (identify andThen getData andThen requireData) { implicit request =>
-
-    val list = SummaryListViewModel(
-      rows = Seq.empty
-    )
-
-    Ok(view(list))
-  }
+  def onPageLoad(): Action[AnyContent] =
+    (identify andThen requireCbam andThen getData andThen requireData) { implicit request =>
+      helper.getSummaryList(request.userAnswers) match {
+        case Some(summaryList) => Ok(view(summaryList))
+        case None              =>
+          logger.warn(
+            "[CheckContactDetailsController][onPageLoad] Unable to create summary list due to missing answers"
+          )
+          Redirect(controllers.routes.JourneyRecoveryController.onPageLoad().url)
+      }
+    }
 }

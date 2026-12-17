@@ -23,7 +23,6 @@ import org.mockito.ArgumentMatchers.{any, eq as eqTo}
 import org.mockito.Mockito.{reset, times, verify, when}
 import pages.contactDetails.*
 import play.api.inject.bind
-import play.api.mvc.Call
 import play.api.test.FakeRequest
 import play.api.test.Helpers.*
 import types.ResultT
@@ -131,7 +130,7 @@ class AddressLookupControllerSpec extends SpecBase {
           val result = route(application, request).value
 
           status(result)                 mustEqual SEE_OTHER
-          redirectLocation(result).value mustEqual Call("GET", "/todo-43").url
+          redirectLocation(result).value mustEqual routes.CheckContactDetailsController.onPageLoad().url
 
           verify(mockAddressLookupConnector, times(1)).getAddress(eqTo(testJourneyId))(any())
           verify(mockUserAnswersConnector, times(1)).set(

@@ -42,12 +42,13 @@ class PhoneNumberPageSpec extends SpecBase {
 
       "go to the CYA page when the answer has changed" in {
         val answers = emptyUserAnswers.withPage(PhoneNumberPage, testPhone)
-        PhoneNumberPage.nextPage(CheckMode, answers) mustBe Call("GET", "/todo-43")
+        PhoneNumberPage.nextPage(CheckMode, answers) mustBe routes.CheckContactDetailsController.onPageLoad()
       }
 
       "go to the CYA page when the answer has not changed" in {
         val answers = emptyUserAnswers.withPage(PhoneNumberPage, testPhone)
-        PhoneNumberPage.nextPage(CheckMode, answers, hasAnswerChanged = false) mustBe Call("GET", "/todo-43")
+        PhoneNumberPage.nextPage(CheckMode, answers, hasAnswerChanged = false) mustBe
+          routes.CheckContactDetailsController.onPageLoad()
       }
 
       "go to journey recovery when there is no answer in the user answers" in {

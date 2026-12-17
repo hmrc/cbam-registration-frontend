@@ -65,7 +65,7 @@ class AddressLookupController @Inject() (
           for {
             updatedAnswers <- Future.fromTry(request.userAnswers.set(AddressPage, addressLookupResponse.address))
             _              <- userAnswersConnector.set(updatedAnswers)
-          } yield Redirect(Call("GET", "/todo-43"))
+          } yield Redirect(routes.CheckContactDetailsController.onPageLoad())
       }
     }
 }
