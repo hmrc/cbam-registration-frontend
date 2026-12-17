@@ -16,6 +16,7 @@
 
 package common
 
+import models.addressLookup.*
 import models.emailVerification.*
 import models.{Address, ContactInformation, Country, UserAnswers}
 import uk.gov.hmrc.govukfrontend.views.Aliases.Text
@@ -92,6 +93,96 @@ trait TestData {
     redirectUri =
       "/email-verification/journey/98fe3788-2d39-409c-b400-8f86ed1634ea?continueUrl=/cbam/registration/email-verification-result&origin=cbam&service=cbam-registration-frontend"
   )
+
+  val testJourneyId: String = "bed4bd24-72da-42a7-9338-f43431b7ed72"
+
+  val testAddressLookupRedirectUrl: String = s"http://localhost:9028/lookup-address/$testJourneyId/begin"
+
+  val testAddressLookupResponse: AddressLookupResponse =
+    AddressLookupResponse(auditRef = testJourneyId, address = testAddress)
+
+  val testLanguageLabels: LanguageLabels =
+    LanguageLabels(
+      appLevelLabels = AppLevelLabels(
+        navTitle = Some("service.name"),
+        phaseBannerHtml = Some(
+          """address.phaseBanner.text <a class="govuk-link" href="/test-feedback-url" target="_blank">address.phaseBanner.linkText</a>."""
+        )
+      ),
+      selectPageLabels = SelectPageLabels(
+        title = Some("address.choose.title"),
+        heading = Some("address.choose.heading")
+      ),
+      lookupPageLabels = LookupPageLabels(
+        title = Some("address.find.title"),
+        heading = Some("address.find.heading")
+      ),
+      editPageLabels = EditPageLabels(
+        title = Some("address.edit.title"),
+        heading = Some("address.edit.heading")
+      ),
+      confirmPageLabels = ConfirmPageLabels(
+        title = Some("address.review.title"),
+        heading = Some("address.review.heading"),
+        submitLabel = Some("site.continue")
+      ),
+      countryPickerLabels = CountryPickerPageLabels(
+        title = Some("address.countryPicker.title"),
+        heading = Some("address.countryPicker.heading")
+      ),
+      international = InternationalLanguageLabels(
+        editPageLabels = InternationalEditPageLabels(
+          title = Some("address.edit.title"),
+          heading = Some("address.edit.heading"),
+          postcodeLabel = Some("address.edit.postcode.international")
+        ),
+        confirmPageLabels = InternationalConfirmPageLabels(
+          title = Some("address.review.title"),
+          heading = Some("address.review.heading"),
+          submitLabel = Some("site.continue")
+        )
+      )
+    )
+
+  val testJourneyOptions: JourneyOptions =
+    JourneyOptions(
+      continueUrl = "/test-continue-url",
+      serviceHref = "/test-service-href",
+      signOutHref = "/test-sign-out-href",
+      accessibilityFooterUrl = "/test-accessibility-url",
+      deskProServiceName = "cbam-registration-frontend",
+      showPhaseBanner = true,
+      alphaPhase = true,
+      disableTranslations = false,
+      includeHMRCBranding = false,
+      ukMode = false,
+      selectPageConfig = SelectPageConfig(showNoneOfTheseOption = true),
+      manualAddressEntryConfig = ManualAddressEntryConfig(
+        mandatoryFields = MandatoryFieldsConfigModel(
+          addressLine1 = true,
+          addressLine2 = false,
+          addressLine3 = false,
+          postcode = false,
+          town = true
+        ),
+        showOrganisationName = false
+      ),
+      timeoutConfig = TimeoutConfig(
+        timeoutAmount = 900,
+        timeoutUrl = "/test-timeout-url"
+      ),
+      pageHeadingStyle = "govuk-heading-l"
+    )
+
+  val testAddressLookupRequest: AddressLookupRequest =
+    AddressLookupRequest(
+      version = 2,
+      options = testJourneyOptions,
+      labels = JourneyLabels(
+        en = testLanguageLabels,
+        cy = testLanguageLabels
+      )
+    )
 
   val testSummaryList: SummaryList = SummaryList(
     Seq(

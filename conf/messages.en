@@ -277,3 +277,25 @@ phoneNumber.checkYourAnswersLabel = Phone number
 phoneNumber.error.required = Enter a phone number
 phoneNumber.error.invalid = Enter a phone number, like 01632 960 001, 07700 900 982 or +44 808 157 0192
 phoneNumber.change.hidden = phone number
+
+address.countryPicker.title = What country or territory is your organisation’s address in?
+address.countryPicker.heading = What country or territory is your organisation’s address in?
+
+address.find.title = Find your organisation’s address
+address.find.heading = Find your organisation’s address
+
+address.choose.title = Choose your organisation’s address
+address.choose.heading = Choose your organisation’s address
+
+address.edit.title = Enter your organisation’s address
+address.edit.heading = Enter your organisation’s address
+address.edit.postcode.international = Postal code
+
+address.review.title = Review organisation address
+address.review.heading = Review organisation address
+
+address.phaseBanner.text = This is a new service. Help us improve it and
+address.phaseBanner.linkText = give your feedback (opens in new tab)
+
+address.checkYourAnswersLabel = Address
+address.change.hidden = address

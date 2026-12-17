@@ -34,7 +34,7 @@ class ContactByPhonePageSpec extends SpecBase {
 
       "go to the address lookup handoff controller when the answer is no" in {
         val answers = emptyUserAnswers.withPage(ContactByPhonePage, false)
-        ContactByPhonePage.nextPage(NormalMode, answers) mustBe Call("GET", "/todo-38")
+        ContactByPhonePage.nextPage(NormalMode, answers) mustBe routes.AddressLookupController.initialise()
       }
 
       "go to journey recovery when there is no answer in the user answers" in {

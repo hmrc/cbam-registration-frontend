@@ -41,7 +41,7 @@ case object ContactByPhonePage extends QuestionPage[Boolean] {
   override protected def normalModeNextPage(userAnswers: UserAnswers): Call =
     userAnswers.get(ContactByPhonePage) match {
       case Some(true)  => routes.PhoneNumberController.onPageLoad(NormalMode)
-      case Some(false) => Call("GET", "/todo-38")
+      case Some(false) => routes.AddressLookupController.initialise()
       case None        => controllers.routes.JourneyRecoveryController.onPageLoad()
     }
 

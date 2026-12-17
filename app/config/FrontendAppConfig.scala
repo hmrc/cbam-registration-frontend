@@ -73,6 +73,7 @@ class FrontendAppConfig @Inject() (configuration: Configuration, servicesConfig:
   def userAnswersClearAllUrl: String                  = s"$cbamRegistrationBackendBaseUrl/test-only/user-answers/clear-all"
 
   private val emailVerificationStubEnabled: Boolean = configuration.get[Boolean]("features.email-verification-stub")
+  private val addressLookupStubEnabled: Boolean     = configuration.get[Boolean]("features.address-lookup-stub")
 
   val emailVerificationFrontendHost: String = configuration.get[String]("email-verification-frontend.host")
   private val emailVerificationHost: String = servicesConfig.baseUrl("email-verification")
@@ -86,4 +87,17 @@ class FrontendAppConfig @Inject() (configuration: Configuration, servicesConfig:
   val startEmailVerificationJourneyUrl: String              =
     s"$emailVerificationHost${configuration.get[String]("microservice.services.email-verification.urls.startJourney")}"
 
+  private val addressLookupFrontendHost: String = servicesConfig.baseUrl("address-lookup-frontend")
+
+  val addressLookupContinueUrl: String                      =
+    configuration.get[String]("microservice.services.address-lookup-frontend.urls.continue")
+  def addressLookupInitialiseUrl: String                    = {
+    val host = if (addressLookupStubEnabled) cbamStubHost else addressLookupFrontendHost
+    s"$host${configuration.get[String]("microservice.services.address-lookup-frontend.urls.initialise")}"
+  }
+  def addressLookupGetAddressUrl(journeyId: String): String = {
+    val host    = if (addressLookupStubEnabled) cbamStubHost else addressLookupFrontendHost
+    val baseUrl = configuration.get[String]("microservice.services.address-lookup-frontend.urls.getAddress")
+    s"$host$baseUrl?id=$journeyId"
+  }
 }

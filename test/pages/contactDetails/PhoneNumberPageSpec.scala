@@ -17,7 +17,7 @@
 package pages.contactDetails
 
 import base.SpecBase
-import controllers.routes
+import controllers.contactDetails.routes
 import models.*
 import play.api.mvc.Call
 
@@ -29,12 +29,12 @@ class PhoneNumberPageSpec extends SpecBase {
 
       "go to the address lookup handoff controller when an answer has been provided" in {
         val answers = emptyUserAnswers.withPage(PhoneNumberPage, testPhone)
-        PhoneNumberPage.nextPage(NormalMode, answers) mustBe Call("GET", "/todo-38")
+        PhoneNumberPage.nextPage(NormalMode, answers) mustBe routes.AddressLookupController.initialise()
       }
 
       "go to journey recovery when there is no answer in the user answers" in {
         val answers = emptyUserAnswers
-        PhoneNumberPage.nextPage(NormalMode, answers) mustBe routes.JourneyRecoveryController.onPageLoad()
+        PhoneNumberPage.nextPage(NormalMode, answers) mustBe controllers.routes.JourneyRecoveryController.onPageLoad()
       }
     }
 
@@ -52,7 +52,7 @@ class PhoneNumberPageSpec extends SpecBase {
 
       "go to journey recovery when there is no answer in the user answers" in {
         val answers = emptyUserAnswers
-        PhoneNumberPage.nextPage(CheckMode, answers) mustBe routes.JourneyRecoveryController.onPageLoad()
+        PhoneNumberPage.nextPage(CheckMode, answers) mustBe controllers.routes.JourneyRecoveryController.onPageLoad()
       }
     }
   }
