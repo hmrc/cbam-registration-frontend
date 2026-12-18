@@ -16,7 +16,13 @@
 
 package models
 
-import play.api.libs.json.{Json, OFormat}
+import play.api.libs.json.{Json, Reads}
+
+case class CDSResponseDetail(contactInformation: ContactInformation, CDSFullName: String)
+
+object CDSResponseDetail {
+  implicit val reads: Reads[CDSResponseDetail] = Json.reads[CDSResponseDetail]
+}
 
 case class ContactInformation(
     streetAndNumber: String,
@@ -35,5 +41,5 @@ case class ContactInformation(
 }
 
 object ContactInformation {
-  implicit val format: OFormat[ContactInformation] = Json.format[ContactInformation]
+  implicit val reads: Reads[ContactInformation] = Json.reads[ContactInformation]
 }

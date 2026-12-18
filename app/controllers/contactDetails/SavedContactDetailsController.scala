@@ -58,11 +58,11 @@ class SavedContactDetailsController @Inject() (
     (identify andThen requireCbam andThen getData andThen requireData).async { implicit request =>
       val eori = request.cbamEori.get
       cdsSubscriptionConnector.getOrganisationContactDetails(eori).value.map {
-        case Left(error)               =>
+        case Left(error)    =>
           logger.warn(s"[SavedContactDetailsController][onPageLoad] Unable to retrieve contact details: $error")
           Redirect(controllers.routes.JourneyRecoveryController.onPageLoad())
-        case Right(contactInformation) =>
-          countryService.getCountryName(contactInformation.countryCode) match {
+        case Right(details) =>
+          countryService.getCountryName(details.contactInformation.countryCode) match {
             case None              =>
               logger.warn(
                 "[SavedContactDetailsController][onPageLoad] Unable to display contact details - country name not found for country code"
@@ -74,9 +74,9 @@ class SavedContactDetailsController @Inject() (
                 case Some(value) => form.fill(value)
               }
               val summaryList  = helper.getSummaryList(
-                contactInformation.emailAddress,
-                contactInformation.telephoneNumber,
-                contactInformation.toAddress(countryName)
+                details.contactInformation.emailAddress,
+                details.contactInformation.telephoneNumber,
+                details.contactInformation.toAddress(countryName)
               )
               Ok(view(preparedForm, summaryList))
           }
@@ -87,11 +87,11 @@ class SavedContactDetailsController @Inject() (
     (identify andThen requireCbam andThen getData andThen requireData).async { implicit request =>
       val eori = request.cbamEori.get
       cdsSubscriptionConnector.getOrganisationContactDetails(eori).value.flatMap {
-        case Left(error)               =>
+        case Left(error)    =>
           logger.warn(s"[SavedContactDetailsController][onPageLoad] Unable to retrieve contact details: $error")
           Future.successful(Redirect(controllers.routes.JourneyRecoveryController.onPageLoad()))
-        case Right(contactInformation) =>
-          countryService.getCountryName(contactInformation.countryCode) match {
+        case Right(details) =>
+          countryService.getCountryName(details.contactInformation.countryCode) match {
             case None              =>
               logger.warn(
                 "[SavedContactDetailsController][onPageLoad] Unable to display contact details - country name not found for country code"
@@ -103,9 +103,9 @@ class SavedContactDetailsController @Inject() (
                 .fold(
                   formWithErrors => {
                     val summaryList = helper.getSummaryList(
-                      contactInformation.emailAddress,
-                      contactInformation.telephoneNumber,
-                      contactInformation.toAddress(countryName)
+                      details.contactInformation.emailAddress,
+                      details.contactInformation.telephoneNumber,
+                      details.contactInformation.toAddress(countryName)
                     )
                     Future.successful(BadRequest(view(formWithErrors, summaryList)))
                   },
@@ -113,9 +113,9 @@ class SavedContactDetailsController @Inject() (
                     saveAnswersAndRedirect(
                       value,
                       request.userAnswers,
-                      contactInformation.emailAddress,
-                      contactInformation.telephoneNumber,
-                      contactInformation.toAddress(countryName)
+                      details.contactInformation.emailAddress,
+                      details.contactInformation.telephoneNumber,
+                      details.contactInformation.toAddress(countryName)
                     )
                 )
           }

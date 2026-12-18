@@ -17,7 +17,7 @@
 package connectors
 
 import config.FrontendAppConfig
-import models.ContactInformation
+import models.CDSResponseDetail
 import models.errors.ApiError.{InternalServerError, JsonValidationError, NotFoundError}
 import play.api.Logging
 import play.api.http.Status.{NOT_FOUND, OK}
@@ -36,7 +36,7 @@ class CdsSubscriptionConnector @Inject() (
 )(implicit ec: ExecutionContext)
     extends Logging {
 
-  def getOrganisationContactDetails(eori: String)(implicit hc: HeaderCarrier): ResultT[ContactInformation] = {
+  def getOrganisationContactDetails(eori: String)(implicit hc: HeaderCarrier): ResultT[CDSResponseDetail] = {
     val url = url"${config.cbamRegistrationBackendBaseUrl}/contact-details/$eori"
     ResultT.fromFuture {
       http
@@ -45,11 +45,11 @@ class CdsSubscriptionConnector @Inject() (
         .map { httpResponse =>
           httpResponse.status match {
             case OK          =>
-              Try(httpResponse.json.as[ContactInformation]) match {
+              Try(httpResponse.json.as[CDSResponseDetail]) match {
                 case Success(data) => Right(data)
                 case Failure(_)    =>
                   logger.error(
-                    s"[CdsSubscriptionConnector][getOrganisationContactDetails] Error parsing response as ContactInformation for $eori"
+                    s"[CdsSubscriptionConnector][getOrganisationContactDetails] Error parsing response as CDSResponseDetail for $eori"
                   )
                   Left(JsonValidationError)
               }
