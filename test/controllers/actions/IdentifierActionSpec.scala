@@ -46,7 +46,7 @@ class IdentifierActionSpec extends SpecBase {
   val someCredentials  = Some(Credentials(testCredId, "GovernmentGateway"))
   val cbamEnrolmentKey = "HMRC-CBAM-ORG"
   val cdsEnrolmentKey  = "HMRC-CUS-ORG"
-  val identifierKey    = "EORI"
+  val identifierKey    = "EORINumber"
   val state            = "Activated"
   val testContent      = "Test"
 

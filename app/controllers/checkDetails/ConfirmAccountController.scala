@@ -16,7 +16,7 @@
 
 package controllers.checkDetails
 
-import connectors.UserAnswersConnector
+import connectors.{CdsSubscriptionConnector, UserAnswersConnector}
 import controllers.actions.*
 import forms.ConfirmAccountFormProvider
 import pages.ConfirmAccountPage
@@ -38,30 +38,35 @@ class ConfirmAccountController @Inject() (
     checkEori: EoriCheckAction,
     formProvider: ConfirmAccountFormProvider,
     val controllerComponents: MessagesControllerComponents,
-    view: ConfirmAccountView
+    view: ConfirmAccountView,
+    cdsConnector: CdsSubscriptionConnector
 )(implicit ec: ExecutionContext)
     extends FrontendBaseController
     with I18nSupport
     with Logging {
 
-  // TODO: Retrieve the organisation name from an API
-  private val organisationName = "ABC Limited"
-
   private val form = formProvider()
 
-  def onPageLoad(): Action[AnyContent] = (identify andThen getData andThen requireData andThen checkEori) {
+  def onPageLoad(): Action[AnyContent] = (identify andThen getData andThen requireData andThen checkEori).async {
     implicit request =>
       request.cdsEori match {
         case Some(cdsEori) =>
-          val preparedForm = request.userAnswers.get(ConfirmAccountPage) match {
-            case None        => form
-            case Some(value) => form.fill(value)
+          cdsConnector.getOrganisationContactDetails(cdsEori).value.map {
+            case Right(details) =>
+              val preparedForm = request.userAnswers.get(ConfirmAccountPage) match {
+                case None        => form
+                case Some(value) => form.fill(value)
+              }
+
+              Ok(view(preparedForm, details.CDSFullName, cdsEori))
+            case Left(error)    =>
+              logger.warn(s"[ConfirmAccountController][onPageLoad] - Unable to get organisation name: $error")
+              Redirect(controllers.routes.JourneyRecoveryController.onPageLoad())
           }
 
-          Ok(view(preparedForm, organisationName, cdsEori))
-        case None          =>
+        case None =>
           logger.warn("[ConfirmAccountController][onPageLoad] - No CDS EORI found. Redirecting to journey recovery")
-          Redirect(controllers.routes.JourneyRecoveryController.onPageLoad())
+          Future.successful(Redirect(controllers.routes.JourneyRecoveryController.onPageLoad()))
       }
   }
 
@@ -72,7 +77,14 @@ class ConfirmAccountController @Inject() (
           form
             .bindFromRequest()
             .fold(
-              formWithErrors => Future.successful(BadRequest(view(formWithErrors, organisationName, cdsEori))),
+              formWithErrors =>
+                cdsConnector.getOrganisationContactDetails(cdsEori).value.map {
+                  case Right(details) =>
+                    BadRequest(view(formWithErrors, details.CDSFullName, cdsEori))
+                  case Left(error)    =>
+                    logger.warn(s"[ConfirmAccountController][onSubmit] - Unable to get organisation name: $error")
+                    Redirect(controllers.routes.JourneyRecoveryController.onPageLoad())
+                },
               value =>
                 for {
                   updatedAnswers <- Future.fromTry(request.userAnswers.set(ConfirmAccountPage, value))

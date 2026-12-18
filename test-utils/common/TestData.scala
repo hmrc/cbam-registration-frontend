@@ -18,7 +18,7 @@ package common
 
 import models.addressLookup.*
 import models.emailVerification.*
-import models.{Address, ContactInformation, Country, UserAnswers}
+import models.{Address, CDSResponseDetail, ContactInformation, Country, UserAnswers}
 import uk.gov.hmrc.govukfrontend.views.Aliases.Text
 import uk.gov.hmrc.govukfrontend.views.viewmodels.summarylist.*
 
@@ -53,6 +53,11 @@ trait TestData {
     lines = List("18 Arundel Mews", "Worthing"),
     postcode = Some("BN11 5RG"),
     country = Country("GB", "United Kingdom")
+  )
+
+  val testCdsResponse: CDSResponseDetail = CDSResponseDetail(
+    CDSFullName = "Michaelsoft Binbows",
+    contactInformation = testContactInformation
   )
 
   def emptyUserAnswers: UserAnswers = UserAnswers(testCredId, lastUpdated = Instant.now(clock))
