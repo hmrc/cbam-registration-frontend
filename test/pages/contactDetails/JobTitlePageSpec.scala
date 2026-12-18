@@ -17,7 +17,7 @@
 package pages.contactDetails
 
 import base.SpecBase
-import controllers.routes
+import controllers.contactDetails.routes
 import models.*
 import pages.contactDetails.JobTitlePage
 import play.api.mvc.Call
@@ -30,13 +30,12 @@ class JobTitlePageSpec extends SpecBase {
 
       "go to the saved contact details page when an answer has been provided" in {
         val answers = emptyUserAnswers.withPage(JobTitlePage, testJobTitle)
-        JobTitlePage.nextPage(NormalMode, answers) mustBe
-          controllers.contactDetails.routes.SavedContactDetailsController.onPageLoad()
+        JobTitlePage.nextPage(NormalMode, answers) mustBe routes.SavedContactDetailsController.onPageLoad()
       }
 
       "go to journey recovery when there is no answer in the user answers" in {
         val answers = emptyUserAnswers
-        JobTitlePage.nextPage(NormalMode, answers) mustBe routes.JourneyRecoveryController.onPageLoad()
+        JobTitlePage.nextPage(NormalMode, answers) mustBe controllers.routes.JourneyRecoveryController.onPageLoad()
       }
     }
 
@@ -44,17 +43,18 @@ class JobTitlePageSpec extends SpecBase {
 
       "go to the CYA page when the answer has changed" in {
         val answers = emptyUserAnswers.withPage(JobTitlePage, testJobTitle)
-        JobTitlePage.nextPage(CheckMode, answers) mustBe Call("GET", "/todo-43")
+        JobTitlePage.nextPage(CheckMode, answers) mustBe routes.CheckContactDetailsController.onPageLoad()
       }
 
       "go to the CYA page when the answer has not changed" in {
         val answers = emptyUserAnswers.withPage(JobTitlePage, testJobTitle)
-        JobTitlePage.nextPage(CheckMode, answers, hasAnswerChanged = false) mustBe Call("GET", "/todo-43")
+        JobTitlePage.nextPage(CheckMode, answers, hasAnswerChanged = false) mustBe
+          routes.CheckContactDetailsController.onPageLoad()
       }
 
       "go to journey recovery when there is no answer in the user answers" in {
         val answers = emptyUserAnswers
-        JobTitlePage.nextPage(CheckMode, answers) mustBe routes.JourneyRecoveryController.onPageLoad()
+        JobTitlePage.nextPage(CheckMode, answers) mustBe controllers.routes.JourneyRecoveryController.onPageLoad()
       }
     }
   }

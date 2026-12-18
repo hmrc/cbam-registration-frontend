@@ -17,7 +17,7 @@
 package pages.contactDetails
 
 import base.SpecBase
-import controllers.routes
+import controllers.contactDetails.routes
 import models.*
 import play.api.mvc.Call
 
@@ -30,12 +30,12 @@ class EmailAddressPageSpec extends SpecBase {
       "go to the email verification handoff page when an answer has been provided" in {
         val answers = emptyUserAnswers.withPage(EmailAddressPage, testEmailAddress)
         EmailAddressPage.nextPage(NormalMode, answers) mustBe
-          controllers.contactDetails.routes.EmailVerificationHandoffController.onPageLoad(NormalMode)
+          routes.EmailVerificationHandoffController.onPageLoad(NormalMode)
       }
 
       "go to journey recovery when there is no answer in the user answers" in {
         val answers = emptyUserAnswers
-        EmailAddressPage.nextPage(NormalMode, answers) mustBe routes.JourneyRecoveryController.onPageLoad()
+        EmailAddressPage.nextPage(NormalMode, answers) mustBe controllers.routes.JourneyRecoveryController.onPageLoad()
       }
     }
 
@@ -44,7 +44,7 @@ class EmailAddressPageSpec extends SpecBase {
       "go to the email verification handoff page when the answer has changed" in {
         val answers = emptyUserAnswers.withPage(EmailAddressPage, testEmailAddress)
         EmailAddressPage.nextPage(CheckMode, answers, hasAnswerChanged = true) mustBe
-          controllers.contactDetails.routes.EmailVerificationHandoffController.onPageLoad(CheckMode)
+          routes.EmailVerificationHandoffController.onPageLoad(CheckMode)
       }
 
       "go to the email verification handoff page when the answer has changed, regardless of verification status" in {
@@ -53,7 +53,7 @@ class EmailAddressPageSpec extends SpecBase {
             .withPage(EmailAddressPage, testEmailAddress)
             .withPage(EmailVerifiedPage, verified)
           EmailAddressPage.nextPage(CheckMode, answers, hasAnswerChanged = true) mustBe
-            controllers.contactDetails.routes.EmailVerificationHandoffController.onPageLoad(CheckMode)
+            routes.EmailVerificationHandoffController.onPageLoad(CheckMode)
         }
       }
 
@@ -61,7 +61,8 @@ class EmailAddressPageSpec extends SpecBase {
         val answers = emptyUserAnswers
           .withPage(EmailAddressPage, testEmailAddress)
           .withPage(EmailVerifiedPage, true)
-        EmailAddressPage.nextPage(CheckMode, answers, hasAnswerChanged = false) mustBe Call("GET", "/cya")
+        EmailAddressPage.nextPage(CheckMode, answers, hasAnswerChanged = false) mustBe
+          routes.CheckContactDetailsController.onPageLoad()
       }
 
       "go to the email verification handoff page when the answer has not changed and the email address is not verified" in {
@@ -69,18 +70,18 @@ class EmailAddressPageSpec extends SpecBase {
           .withPage(EmailAddressPage, testEmailAddress)
           .withPage(EmailVerifiedPage, false)
         EmailAddressPage.nextPage(CheckMode, answers, hasAnswerChanged = false) mustBe
-          controllers.contactDetails.routes.EmailVerificationHandoffController.onPageLoad(CheckMode)
+          routes.EmailVerificationHandoffController.onPageLoad(CheckMode)
       }
 
       "go to the email verification handoff page when the answer has not changed and there is no verification status" in {
         val answers = emptyUserAnswers.withPage(EmailAddressPage, testEmailAddress)
         EmailAddressPage.nextPage(CheckMode, answers, hasAnswerChanged = false) mustBe
-          controllers.contactDetails.routes.EmailVerificationHandoffController.onPageLoad(CheckMode)
+          routes.EmailVerificationHandoffController.onPageLoad(CheckMode)
       }
 
       "go to journey recovery when there is no answer in the user answers" in {
         val answers = emptyUserAnswers
-        EmailAddressPage.nextPage(CheckMode, answers) mustBe routes.JourneyRecoveryController.onPageLoad()
+        EmailAddressPage.nextPage(CheckMode, answers) mustBe controllers.routes.JourneyRecoveryController.onPageLoad()
       }
     }
   }

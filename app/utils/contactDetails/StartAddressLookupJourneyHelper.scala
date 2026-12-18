@@ -101,7 +101,7 @@ class StartAddressLookupJourneyHelper @Inject() (
           confirmPageLabels = InternationalConfirmPageLabels(
             title = Some(language.messages("address.review.title")),
             heading = Some(language.messages("address.review.heading")),
-            submitLabel = Some("site.continue")
+            submitLabel = Some(language.messages("site.continue"))
           )
         )
       )
