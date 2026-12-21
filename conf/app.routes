@@ -12,8 +12,6 @@ GET         /refresh-session                              controllers.KeepAliveC
 
 GET         /there-is-a-problem                           controllers.JourneyRecoveryController.onPageLoad(continueUrl: Option[RedirectUrl] ?= None)
 
-GET         /check-your-answers                           controllers.CheckYourAnswersController.onPageLoad()
-
 GET         /account/sign-out-survey                      controllers.auth.AuthController.signOut()
 GET         /account/sign-out                             controllers.auth.AuthController.signOutNoSurvey()
 GET         /account/signed-out                           controllers.auth.SignedOutController.onPageLoad()
@@ -117,6 +115,8 @@ POST        /change-enter-phone-number                    controllers.contactDet
 
 GET         /address-lookup                               controllers.contactDetails.AddressLookupController.initialise()
 GET         /confirmed-address                            controllers.contactDetails.AddressLookupController.getAddress(id: String)
+
+GET         /check-contact-details                        controllers.contactDetails.CheckContactDetailsController.onPageLoad()
 
 GET         /change-:sectorType-expected                  controllers.importDetails.ImportWeightController.onPageLoad(sectorType: String, mode: Mode = CheckMode)
 POST        /change-:sectorType-expected                  controllers.importDetails.ImportWeightController.onSubmit(sectorType: String, mode: Mode = CheckMode)

@@ -37,7 +37,6 @@ case object ContactByPhonePage extends QuestionPage[Boolean] {
       super.cleanup(value, userAnswers)
     }
 
-  // TODO: navigation - decide NormalMode next page for Yes (phone number page?) and No (address lookup?)
   override protected def normalModeNextPage(userAnswers: UserAnswers): Call =
     userAnswers.get(ContactByPhonePage) match {
       case Some(true)  => routes.PhoneNumberController.onPageLoad(NormalMode)
@@ -45,16 +44,15 @@ case object ContactByPhonePage extends QuestionPage[Boolean] {
       case None        => controllers.routes.JourneyRecoveryController.onPageLoad()
     }
 
-  // TODO: navigation - decide CheckMode next page for Yes (phone number page?) and No/unchanged (CYA?)
   override protected def checkModeNextPage(userAnswers: UserAnswers, hasAnswerChanged: Boolean): Call =
     if (hasAnswerChanged) {
       userAnswers.get(ContactByPhonePage) match {
         case Some(true)  => routes.PhoneNumberController.onPageLoad(CheckMode)
-        case Some(false) => Call("GET", "/todo-43")
+        case Some(false) => routes.CheckContactDetailsController.onPageLoad()
         case None        => controllers.routes.JourneyRecoveryController.onPageLoad()
       }
     } else {
-      Call("GET", "/todo-43")
+      routes.CheckContactDetailsController.onPageLoad()
     }
 
 }

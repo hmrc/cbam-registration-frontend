@@ -14,38 +14,29 @@
  * limitations under the License.
  */
 
-package views
+package views.contactDetails
 
+import common.TestData
 import play.twirl.api.Html
-import uk.gov.hmrc.govukfrontend.views.Aliases.{Text, Value}
-import uk.gov.hmrc.govukfrontend.views.viewmodels.summarylist.*
 import utils.ViewTestHelpers
-import views.html.CheckYourAnswersView
+import views.html.contactDetails.CheckContactDetailsView
 
-class CheckYourAnswersViewSpec extends ViewTestHelpers {
-
-  val answers = SummaryList(
-    Seq(
-      SummaryListRow(
-        Key(Text("Question?")),
-        Value(Text("Answer")),
-        actions = Some(Actions(items = Seq(ActionItem(content = Text("Change")))))
-      )
-    )
-  )
+class CheckContactDetailsViewSpec extends ViewTestHelpers with TestData {
 
   implicit val viewTest: ViewTest = new ViewTest {
-    override val page: Html          = inject[CheckYourAnswersView].apply(answers)
-    override val pageTitle: String   = "Check your answers"
-    override val pageHeading: String = "Check your answers"
+    override val page: Html          = inject[CheckContactDetailsView].apply(testSummaryList)
+    override val pageTitle: String   = "Check your contact details"
+    override val pageHeading: String = "Check your contact details"
   }
 
-  "CheckYourAnswers view" should {
+  "CheckContactDetailsView" should {
+    basicChecks()
 
-    checkTitle()
-    checkHeading()
-    checkContentOnPage("Question?", ".govuk-summary-list__key")
+    checkContentOnPage("Question", ".govuk-summary-list__key")
     checkContentOnPage("Answer", ".govuk-summary-list__value")
     checkContentOnPage("Change", ".govuk-summary-list__actions")
+
+    checkLinkOnPage("Save and continue", "/todo-21", ".govuk-button")
+    checkLinkOnPage("Save and come back later", "/todo-answers-saved", ".govuk-button-group > .govuk-link")
   }
 }

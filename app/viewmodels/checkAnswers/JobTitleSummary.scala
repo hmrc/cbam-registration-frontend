@@ -20,7 +20,6 @@ import controllers.contactDetails.routes
 import models.{CheckMode, UserAnswers}
 import pages.contactDetails.JobTitlePage
 import play.api.i18n.Messages
-import play.twirl.api.HtmlFormat
 import uk.gov.hmrc.govukfrontend.views.viewmodels.summarylist.SummaryListRow
 import viewmodels.govuk.summarylist.*
 import viewmodels.implicits.*
@@ -31,7 +30,7 @@ object JobTitleSummary {
     answers.get(JobTitlePage).map { answer =>
       SummaryListRowViewModel(
         key = "jobTitle.checkYourAnswersLabel",
-        value = ValueViewModel(HtmlFormat.escape(answer).toString),
+        value = ValueViewModel(answer),
         actions = Seq(
           ActionItemViewModel("site.change", routes.JobTitleController.onPageLoad(CheckMode).url)
             .withVisuallyHiddenText(messages("jobTitle.change.hidden"))

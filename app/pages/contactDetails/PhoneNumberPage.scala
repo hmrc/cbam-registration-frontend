@@ -34,10 +34,9 @@ case object PhoneNumberPage extends QuestionPage[String] {
       case _       => controllers.routes.JourneyRecoveryController.onPageLoad()
     }
 
-  // TODO: Replace with the page to go to next in CheckMode
   override protected def checkModeNextPage(userAnswers: UserAnswers, hasAnswerChanged: Boolean): Call =
     userAnswers.get(PhoneNumberPage) match {
-      case Some(_) => Call("GET", "/todo-43")
+      case Some(_) => routes.CheckContactDetailsController.onPageLoad()
       case _       => controllers.routes.JourneyRecoveryController.onPageLoad()
     }
 }

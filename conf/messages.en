@@ -31,9 +31,6 @@ error.title.prefix = Error:
 error.prefix = Error
 error.summary.title = There is a problem
 
-checkYourAnswers.title = Check your answers
-checkYourAnswers.heading = Check your answers
-
 journeyRecovery.continue.title = Sorry, there is a problem with the service
 journeyRecovery.continue.heading = Sorry, there is a problem with the service
 journeyRecovery.continue.guidance = [Add content to explain how to proceed.]
@@ -299,3 +296,6 @@ address.phaseBanner.linkText = give your feedback (opens in new tab)
 
 address.checkYourAnswersLabel = Address
 address.change.hidden = address
+
+checkContactDetails.title = Check your contact details
+checkContactDetails.heading = Check your contact details

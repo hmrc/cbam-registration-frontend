@@ -141,7 +141,7 @@ class SavedContactDetailsController @Inject() (
           )
         answersWithAddress       <- Future.fromTry(answersWithPhoneNumber.set(AddressPage, address))
         _                        <- userAnswersConnector.set(answersWithAddress)
-      } yield Redirect(Call("GET", "/todo-43"))
+      } yield Redirect(routes.CheckContactDetailsController.onPageLoad())
     } else {
       val changedFromYes = userAnswers.get(SavedContactDetailsPage).contains(true)
       for {

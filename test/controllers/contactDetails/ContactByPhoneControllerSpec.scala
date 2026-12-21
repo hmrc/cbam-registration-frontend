@@ -19,10 +19,10 @@ package controllers.contactDetails
 import base.SpecBase
 import controllers.routes as baseRoutes
 import forms.contactDetails.ContactByPhoneFormProvider
-import models.NormalMode
-import org.mockito.ArgumentMatchers.any
-import org.mockito.Mockito.when
-import pages.contactDetails.ContactByPhonePage
+import models.{CheckMode, NormalMode}
+import org.mockito.ArgumentMatchers.{any, eq as eqTo}
+import org.mockito.Mockito.{times, verify, when}
+import pages.contactDetails.{ContactByPhonePage, PhoneNumberPage}
 import play.api.data.Form
 import play.api.test.FakeRequest
 import play.api.test.Helpers.*
@@ -89,9 +89,7 @@ class ContactByPhoneControllerSpec extends SpecBase {
         val result = route(application, request).value
 
         status(result)                 mustEqual SEE_OTHER
-        // TODO: navigation - asserts against the stubbed nextPage; update once the flow is decided
-        redirectLocation(result).value mustEqual
-          ContactByPhonePage.nextPage(NormalMode, emptyUserAnswers.withPage(ContactByPhonePage, true)).url
+        redirectLocation(result).value mustEqual routes.PhoneNumberController.onPageLoad(NormalMode).url
       }
     }
 
@@ -112,6 +110,58 @@ class ContactByPhoneControllerSpec extends SpecBase {
 
         status(result)          mustEqual BAD_REQUEST
         contentAsString(result) mustEqual view(boundForm, NormalMode)(request, messages(application)).toString
+      }
+    }
+
+    "redirect to check your answers in CheckMode when the answer has not changed" in {
+      val userAnswers = emptyUserAnswers
+        .withPage(ContactByPhonePage, true)
+        .withPage(PhoneNumberPage, testPhone)
+
+      when(mockUserAnswersConnector.set(any())(any())) thenReturn Future.successful(true)
+
+      val application =
+        applicationBuilder(userAnswers = Some(userAnswers))
+          .build()
+
+      running(application) {
+        val request =
+          FakeRequest(POST, routes.ContactByPhoneController.onPageLoad(CheckMode).url)
+            .withFormUrlEncodedBody(("value", "true"))
+
+        val result = route(application, request).value
+
+        status(result)                 mustEqual SEE_OTHER
+        redirectLocation(result).value mustEqual routes.CheckContactDetailsController.onPageLoad().url
+
+        verify(mockUserAnswersConnector, times(1)).set(eqTo(userAnswers))(any())
+      }
+    }
+
+    "redirect to the next page and clear the phone number when the answer changes from Yes to No" in {
+      val userAnswers = emptyUserAnswers
+        .withPage(ContactByPhonePage, true)
+        .withPage(PhoneNumberPage, testPhone)
+
+      when(mockUserAnswersConnector.set(any())(any())) thenReturn Future.successful(true)
+
+      val application =
+        applicationBuilder(userAnswers = Some(userAnswers))
+          .build()
+
+      running(application) {
+        val request =
+          FakeRequest(POST, contactByPhoneRoute)
+            .withFormUrlEncodedBody(("value", "false"))
+
+        val result = route(application, request).value
+
+        status(result)                 mustEqual SEE_OTHER
+        redirectLocation(result).value mustEqual routes.AddressLookupController.initialise().url
+
+        verify(mockUserAnswersConnector, times(1)).set(
+          eqTo(emptyUserAnswers.withPage(ContactByPhonePage, false))
+        )(any())
       }
     }
 

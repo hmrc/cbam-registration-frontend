@@ -19,14 +19,12 @@ package controllers.contactDetails
 import base.SpecBase
 import controllers.contactDetails.routes
 import forms.contactDetails.EmailAddressFormProvider
-import models.{CheckMode, NormalMode}
-import models.UserAnswers
+import models.{CheckMode, NormalMode, UserAnswers}
 import org.mockito.ArgumentCaptor
 import org.mockito.ArgumentMatchers.any
 import org.mockito.Mockito.{verify, when}
 import pages.contactDetails.{EmailAddressPage, EmailVerifiedPage}
 import play.api.data.Form
-import play.api.mvc.Call
 import play.api.test.FakeRequest
 import play.api.test.Helpers.*
 import views.html.contactDetails.EmailAddressView
@@ -222,7 +220,7 @@ class EmailAddressControllerSpec extends SpecBase {
           val result = route(application, request).value
 
           status(result)                 mustEqual SEE_OTHER
-          redirectLocation(result).value mustEqual Call("GET", "/cya").url
+          redirectLocation(result).value mustEqual routes.CheckContactDetailsController.onPageLoad().url
         }
       }
 
@@ -244,7 +242,7 @@ class EmailAddressControllerSpec extends SpecBase {
           val result = route(application, request).value
 
           status(result)                 mustEqual SEE_OTHER
-          redirectLocation(result).value mustEqual Call("GET", "/cya").url
+          redirectLocation(result).value mustEqual routes.CheckContactDetailsController.onPageLoad().url
         }
       }
 

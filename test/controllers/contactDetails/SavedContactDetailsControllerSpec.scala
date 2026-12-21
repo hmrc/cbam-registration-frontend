@@ -25,7 +25,6 @@ import org.mockito.ArgumentMatchers.{any, eq as eqTo}
 import org.mockito.Mockito.{reset, times, verify, when}
 import pages.contactDetails.*
 import play.api.inject.bind
-import play.api.mvc.Call
 import play.api.test.FakeRequest
 import play.api.test.Helpers.*
 import services.CountryService
@@ -259,7 +258,7 @@ class SavedContactDetailsControllerSpec extends SpecBase {
           val result = route(application, request).value
 
           status(result)                 mustEqual SEE_OTHER
-          redirectLocation(result).value mustEqual Call("GET", "/todo-43").url
+          redirectLocation(result).value mustEqual routes.CheckContactDetailsController.onPageLoad().url
 
           verify(mockCdsSubscriptionConnector, times(1)).getOrganisationContactDetails(eqTo(testEori))(any())
           verify(mockCountryService, times(1)).getCountryName(eqTo("GB"))
@@ -299,7 +298,7 @@ class SavedContactDetailsControllerSpec extends SpecBase {
           val result = route(application, request).value
 
           status(result)                 mustEqual SEE_OTHER
-          redirectLocation(result).value mustEqual Call("GET", "/todo-43").url
+          redirectLocation(result).value mustEqual routes.CheckContactDetailsController.onPageLoad().url
 
           verify(mockCdsSubscriptionConnector, times(1)).getOrganisationContactDetails(eqTo(testEori))(any())
           verify(mockCountryService, times(1)).getCountryName(eqTo("GB"))
