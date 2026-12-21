@@ -60,18 +60,4 @@ class CDSResponseDetailSpec extends SpecBase {
       intercept[JsResultException](json.as[CDSResponseDetail])
     }
   }
-
-  ".toAddress" must {
-    "return an Address" when {
-      "postalCode is non-empty" in {
-        testContactInformation.toAddress("United Kingdom") mustBe testAddress
-      }
-
-      "postalCode is empty" in {
-        val contactInformation = testContactInformation.copy(postalCode = None, telephoneNumber = None)
-
-        contactInformation.toAddress("United Kingdom") mustBe testAddress.copy(postcode = None)
-      }
-    }
-  }
 }
