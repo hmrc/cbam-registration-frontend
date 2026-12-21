@@ -17,8 +17,43 @@
 package models
 
 import base.SpecBase
+import play.api.libs.json.{JsResultException, Json}
 
 class ContactInformationSpec extends SpecBase {
+
+  "ContactInformation" must {
+
+    "parse JSON successfully when all fields are present" in {
+      val json = Json.obj(
+        "streetAndNumber" -> "18 Arundel Mews",
+        "city"            -> "Worthing",
+        "postalCode"      -> "BN11 5RG",
+        "countryCode"     -> "GB",
+        "telephoneNumber" -> testPhone,
+        "emailAddress"    -> testEmail
+      )
+
+      json.as[ContactInformation] mustBe testContactInformation
+    }
+
+    "parse JSON successfully when minimal fields are present" in {
+      val minimalModel = testContactInformation.copy(telephoneNumber = None, postalCode = None)
+
+      val json = Json.obj(
+        "streetAndNumber" -> "18 Arundel Mews",
+        "city"            -> "Worthing",
+        "countryCode"     -> "GB",
+        "emailAddress"    -> testEmail
+      )
+
+      json.as[ContactInformation] mustBe minimalModel
+    }
+
+    "fail to parse invalid JSON" in {
+      val json = Json.obj("what" -> "is this")
+      intercept[JsResultException](json.as[ContactInformation])
+    }
+  }
 
   ".toAddress" must {
     "return an Address" when {

@@ -56,7 +56,7 @@ class SavedContactDetailsControllerSpec extends SpecBase {
 
       "return OK and the correct view for a GET" in {
         when(mockCdsSubscriptionConnector.getOrganisationContactDetails(any())(any()))
-          .thenReturn(ResultT.fromValue(testContactInformation))
+          .thenReturn(ResultT.fromValue(testCdsResponse))
         when(mockCountryService.getCountryName(any())).thenReturn(Some("United Kingdom"))
         when(mockHelper.getSummaryList(any(), any(), any())(any())).thenReturn(testSummaryListNoActions)
 
@@ -91,7 +91,7 @@ class SavedContactDetailsControllerSpec extends SpecBase {
         val userAnswers = emptyUserAnswers.withPage(SavedContactDetailsPage, true)
 
         when(mockCdsSubscriptionConnector.getOrganisationContactDetails(any())(any()))
-          .thenReturn(ResultT.fromValue(testContactInformation))
+          .thenReturn(ResultT.fromValue(testCdsResponse))
         when(mockCountryService.getCountryName(any())).thenReturn(Some("United Kingdom"))
         when(mockHelper.getSummaryList(any(), any(), any())(any())).thenReturn(testSummaryListNoActions)
 
@@ -150,7 +150,11 @@ class SavedContactDetailsControllerSpec extends SpecBase {
 
       "redirect to Journey Recovery if the country name cannot be found" in {
         when(mockCdsSubscriptionConnector.getOrganisationContactDetails(any())(any()))
-          .thenReturn(ResultT.fromValue(testContactInformation.copy(countryCode = "XX")))
+          .thenReturn(
+            ResultT.fromValue(
+              testCdsResponse.copy(contactInformation = testContactInformation.copy(countryCode = "XX"))
+            )
+          )
         when(mockCountryService.getCountryName(any())).thenReturn(None)
 
         val application = applicationBuilder(userAnswers = Some(emptyUserAnswers))
@@ -193,7 +197,7 @@ class SavedContactDetailsControllerSpec extends SpecBase {
 
       "return a Bad Request and errors when invalid data is submitted" in {
         when(mockCdsSubscriptionConnector.getOrganisationContactDetails(any())(any()))
-          .thenReturn(ResultT.fromValue(testContactInformation))
+          .thenReturn(ResultT.fromValue(testCdsResponse))
         when(mockCountryService.getCountryName(any())).thenReturn(Some("United Kingdom"))
         when(mockHelper.getSummaryList(any(), any(), any())(any())).thenReturn(testSummaryListNoActions)
 
@@ -229,7 +233,7 @@ class SavedContactDetailsControllerSpec extends SpecBase {
 
       "save the contact details and redirect to CYA when the answer is Yes and phone number is present" in {
         when(mockCdsSubscriptionConnector.getOrganisationContactDetails(any())(any()))
-          .thenReturn(ResultT.fromValue(testContactInformation))
+          .thenReturn(ResultT.fromValue(testCdsResponse))
         when(mockCountryService.getCountryName(any())).thenReturn(Some("United Kingdom"))
         when(mockUserAnswersConnector.set(any())(any())).thenReturn(Future.successful(true))
 
@@ -266,7 +270,11 @@ class SavedContactDetailsControllerSpec extends SpecBase {
 
       "save the contact details and redirect to CYA when the answer is Yes and phone number is absent" in {
         when(mockCdsSubscriptionConnector.getOrganisationContactDetails(any())(any()))
-          .thenReturn(ResultT.fromValue(testContactInformation.copy(telephoneNumber = None)))
+          .thenReturn(
+            ResultT.fromValue(
+              testCdsResponse.copy(contactInformation = testContactInformation.copy(telephoneNumber = None))
+            )
+          )
         when(mockCountryService.getCountryName(any())).thenReturn(Some("United Kingdom"))
         when(mockUserAnswersConnector.set(any())(any())).thenReturn(Future.successful(true))
 
@@ -302,7 +310,7 @@ class SavedContactDetailsControllerSpec extends SpecBase {
 
       "clear contact details and redirect to the next page when the answer changes from Yes to No" in {
         when(mockCdsSubscriptionConnector.getOrganisationContactDetails(any())(any()))
-          .thenReturn(ResultT.fromValue(testContactInformation))
+          .thenReturn(ResultT.fromValue(testCdsResponse))
         when(mockCountryService.getCountryName(any())).thenReturn(Some("United Kingdom"))
         when(mockUserAnswersConnector.set(any())(any())).thenReturn(Future.successful(true))
 
@@ -341,7 +349,7 @@ class SavedContactDetailsControllerSpec extends SpecBase {
 
       "redirect to the next page without clearing answers when the answer is No but hasn't changed from Yes" in {
         when(mockCdsSubscriptionConnector.getOrganisationContactDetails(any())(any()))
-          .thenReturn(ResultT.fromValue(testContactInformation))
+          .thenReturn(ResultT.fromValue(testCdsResponse))
         when(mockCountryService.getCountryName(any())).thenReturn(Some("United Kingdom"))
         when(mockUserAnswersConnector.set(any())(any())).thenReturn(Future.successful(true))
 
@@ -401,7 +409,11 @@ class SavedContactDetailsControllerSpec extends SpecBase {
 
       "redirect to Journey Recovery if the country name cannot be found" in {
         when(mockCdsSubscriptionConnector.getOrganisationContactDetails(any())(any()))
-          .thenReturn(ResultT.fromValue(testContactInformation.copy(countryCode = "XX")))
+          .thenReturn(
+            ResultT.fromValue(
+              testCdsResponse.copy(contactInformation = testContactInformation.copy(countryCode = "XX"))
+            )
+          )
         when(mockCountryService.getCountryName(any())).thenReturn(None)
 
         val application = applicationBuilder(userAnswers = Some(emptyUserAnswers))

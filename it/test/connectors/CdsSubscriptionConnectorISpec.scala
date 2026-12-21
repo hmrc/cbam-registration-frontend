@@ -32,12 +32,15 @@ class CdsSubscriptionConnectorISpec extends ApplicationWithWiremock {
 
     val jsonResponse: String =
       s"""{
-         |  "streetAndNumber": "${testContactInformation.streetAndNumber}",
-         |  "city": "${testContactInformation.city}",
-         |  "postalCode": "${testContactInformation.postalCode.get}",
-         |  "countryCode": "${testContactInformation.countryCode}",
-         |  "telephoneNumber": "$testPhone",
-         |  "emailAddress": "$testEmail"
+         |  "CDSFullName": "${testCdsResponse.CDSFullName}",
+         |  "contactInformation": {
+         |    "streetAndNumber": "${testContactInformation.streetAndNumber}",
+         |    "city": "${testContactInformation.city}",
+         |    "postalCode": "${testContactInformation.postalCode.get}",
+         |    "countryCode": "${testContactInformation.countryCode}",
+         |    "telephoneNumber": "$testPhone",
+         |    "emailAddress": "$testEmail"
+         |  }
          |}""".stripMargin
 
     "successfully retrieve contact information" in {
@@ -51,7 +54,7 @@ class CdsSubscriptionConnectorISpec extends ApplicationWithWiremock {
       )
 
       val result = connector.getOrganisationContactDetails(testEori).value.futureValue
-      result mustBe Right(testContactInformation)
+      result mustBe Right(testCdsResponse)
     }
 
     "return JsonValidationError when response JSON is invalid" in {
