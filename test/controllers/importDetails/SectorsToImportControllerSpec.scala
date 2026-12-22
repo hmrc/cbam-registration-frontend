@@ -17,34 +17,46 @@
 package controllers.importDetails
 
 import base.SpecBase
+import connectors.SectorRetrievalConnector
 import forms.importDetails.SectorsToImportFormProvider
+import models.errors.ApiError.InternalServerError
 import models.{NormalMode, SectorsToImport}
 import org.mockito.ArgumentMatchers.any
-import org.mockito.Mockito.when
-import org.scalatestplus.mockito.MockitoSugar
+import org.mockito.Mockito.{reset, times, verify, when}
 import pages.SectorsToImportPage
 import play.api.data.Form
+import play.api.inject.bind
 import play.api.test.FakeRequest
 import play.api.test.Helpers.*
+import types.ResultT
 import uk.gov.hmrc.govukfrontend.views.viewmodels.checkboxes.CheckboxItem
 import views.html.importDetails.SectorsToImportView
 
 import scala.concurrent.Future
 
-class SectorsToImportControllerSpec extends SpecBase with MockitoSugar {
+class SectorsToImportControllerSpec extends SpecBase {
+
+  val mockSectorRetrievalConnector: SectorRetrievalConnector = mock[SectorRetrievalConnector]
 
   lazy val sectorsToImportRoute: String = routes.SectorsToImportController.onPageLoad(NormalMode).url
 
   val formProvider                      = new SectorsToImportFormProvider()
   val form: Form[List[String]]          = formProvider()
-  val sectorList: List[String]          = List("Aluminium", "Cement", "Fertiliser", "Hydrogen", "Iron and steel")
-  val checkboxItems: List[CheckboxItem] = SectorsToImport.checkboxItems(sectorList)
+  val checkboxItems: List[CheckboxItem] = SectorsToImport.checkboxItems(testSectorList)
+
+  override def beforeEach(): Unit = {
+    super.beforeEach()
+    reset(mockSectorRetrievalConnector)
+  }
 
   "SectorsToImport Controller" must {
 
     "return OK and the correct view for a GET" in {
+      when(mockSectorRetrievalConnector.getSectors()(any())).thenReturn(ResultT.fromValue(testSectorList))
 
-      val application = applicationBuilder(userAnswers = Some(emptyUserAnswers)).build()
+      val application = applicationBuilder(userAnswers = Some(emptyUserAnswers))
+        .overrides(bind[SectorRetrievalConnector].toInstance(mockSectorRetrievalConnector))
+        .build()
 
       running(application) {
         val request = FakeRequest(GET, sectorsToImportRoute)
@@ -53,17 +65,21 @@ class SectorsToImportControllerSpec extends SpecBase with MockitoSugar {
 
         val view = application.injector.instanceOf[SectorsToImportView]
 
-        status(result) mustEqual OK
-
+        status(result)          mustEqual OK
         contentAsString(result) mustEqual view(form, checkboxItems, NormalMode)(request, messages(application)).toString
+
+        verify(mockSectorRetrievalConnector, times(1)).getSectors()(any())
       }
     }
 
     "populate the view correctly on a GET when the question has previously been answered" in {
+      when(mockSectorRetrievalConnector.getSectors()(any())).thenReturn(ResultT.fromValue(testSectorList))
 
-      val userAnswers = emptyUserAnswers.withPage(SectorsToImportPage, List("Item1", "Item2"))
+      val userAnswers = emptyUserAnswers.withPage(SectorsToImportPage, List("Aluminium", "Cement"))
 
-      val application = applicationBuilder(userAnswers = Some(userAnswers)).build()
+      val application = applicationBuilder(userAnswers = Some(userAnswers))
+        .overrides(bind[SectorRetrievalConnector].toInstance(mockSectorRetrievalConnector))
+        .build()
 
       running(application) {
         val request = FakeRequest(GET, sectorsToImportRoute)
@@ -73,20 +89,40 @@ class SectorsToImportControllerSpec extends SpecBase with MockitoSugar {
         val result = route(application, request).value
 
         status(result)          mustEqual OK
-        contentAsString(result) mustEqual view(form.fill(List("Item1", "Item2")), checkboxItems, NormalMode)(
+        contentAsString(result) mustEqual view(form.fill(List("Aluminium", "Cement")), checkboxItems, NormalMode)(
           request,
           messages(application)
         ).toString
+
+        verify(mockSectorRetrievalConnector, times(1)).getSectors()(any())
+      }
+    }
+
+    "redirect to Journey Recovery for a GET when the sector list cannot be retrieved" in {
+      when(mockSectorRetrievalConnector.getSectors()(any())).thenReturn(ResultT.fromError(InternalServerError))
+
+      val application = applicationBuilder(userAnswers = Some(emptyUserAnswers))
+        .overrides(bind[SectorRetrievalConnector].toInstance(mockSectorRetrievalConnector))
+        .build()
+
+      running(application) {
+        val request = FakeRequest(GET, sectorsToImportRoute)
+
+        val result = route(application, request).value
+
+        status(result)                 mustEqual SEE_OTHER
+        redirectLocation(result).value mustEqual controllers.routes.JourneyRecoveryController.onPageLoad().url
+
+        verify(mockSectorRetrievalConnector, times(1)).getSectors()(any())
       }
     }
 
     "redirect to the next page when valid data is submitted" in {
-
       when(mockUserAnswersConnector.set(any())(any())) thenReturn Future.successful(true)
 
-      val application =
-        applicationBuilder(userAnswers = Some(emptyUserAnswers))
-          .build()
+      val application = applicationBuilder(userAnswers = Some(emptyUserAnswers))
+        .overrides(bind[SectorRetrievalConnector].toInstance(mockSectorRetrievalConnector))
+        .build()
 
       running(application) {
         val request =
@@ -97,12 +133,17 @@ class SectorsToImportControllerSpec extends SpecBase with MockitoSugar {
 
         status(result)                 mustEqual SEE_OTHER
         redirectLocation(result).value mustEqual routes.ImportWeightController.onPageLoad("item1", NormalMode).url
+
+        verify(mockSectorRetrievalConnector, times(0)).getSectors()(any())
       }
     }
 
     "return a Bad Request and errors when invalid data is submitted" in {
+      when(mockSectorRetrievalConnector.getSectors()(any())).thenReturn(ResultT.fromValue(testSectorList))
 
-      val application = applicationBuilder(userAnswers = Some(emptyUserAnswers)).build()
+      val application = applicationBuilder(userAnswers = Some(emptyUserAnswers))
+        .overrides(bind[SectorRetrievalConnector].toInstance(mockSectorRetrievalConnector))
+        .build()
 
       running(application) {
         val request =
@@ -120,6 +161,29 @@ class SectorsToImportControllerSpec extends SpecBase with MockitoSugar {
           request,
           messages(application)
         ).toString
+
+        verify(mockSectorRetrievalConnector, times(1)).getSectors()(any())
+      }
+    }
+
+    "redirect to Journey Recovery for a POST when invalid data is submitted and the sector list cannot be retrieved" in {
+      when(mockSectorRetrievalConnector.getSectors()(any())).thenReturn(ResultT.fromError(InternalServerError))
+
+      val application = applicationBuilder(userAnswers = Some(emptyUserAnswers))
+        .overrides(bind[SectorRetrievalConnector].toInstance(mockSectorRetrievalConnector))
+        .build()
+
+      running(application) {
+        val request =
+          FakeRequest(POST, sectorsToImportRoute)
+            .withFormUrlEncodedBody(("value", "invalid value"))
+
+        val result = route(application, request).value
+
+        status(result)                 mustEqual SEE_OTHER
+        redirectLocation(result).value mustEqual controllers.routes.JourneyRecoveryController.onPageLoad().url
+
+        verify(mockSectorRetrievalConnector, times(1)).getSectors()(any())
       }
     }
 

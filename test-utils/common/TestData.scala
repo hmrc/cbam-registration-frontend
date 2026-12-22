@@ -60,6 +60,8 @@ trait TestData {
     contactInformation = testContactInformation
   )
 
+  val testSectorList: List[String] = List("Aluminium", "Cement", "Fertiliser", "Hydrogen", "Iron and steel")
+
   def emptyUserAnswers: UserAnswers = UserAnswers(testCredId, lastUpdated = Instant.now(clock))
 
   val emailVerificationStatusResponse: EmailVerificationStatusResponse =

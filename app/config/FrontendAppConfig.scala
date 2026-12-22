@@ -72,6 +72,8 @@ class FrontendAppConfig @Inject() (configuration: Configuration, servicesConfig:
     s"$cbamRegistrationBackendBaseUrl/user-answers/keep-alive/$credId"
   def userAnswersClearAllUrl: String                  = s"$cbamRegistrationBackendBaseUrl/test-only/user-answers/clear-all"
 
+  val sectorRetrievalUrl: String = s"$cbamRegistrationBackendBaseUrl/sector-information/sectors"
+
   private val emailVerificationStubEnabled: Boolean = configuration.get[Boolean]("features.email-verification-stub")
   private val addressLookupStubEnabled: Boolean     = configuration.get[Boolean]("features.address-lookup-stub")
 
