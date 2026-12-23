@@ -21,6 +21,8 @@ import models.emailVerification.*
 import models.{Address, CDSResponseDetail, ContactInformation, Country, UserAnswers}
 import uk.gov.hmrc.govukfrontend.views.Aliases.Text
 import uk.gov.hmrc.govukfrontend.views.viewmodels.summarylist.*
+import uk.gov.hmrc.govukfrontend.views.viewmodels.tasklist.{TaskList, TaskListItem, TaskListItemStatus, TaskListItemTitle}
+import viewmodels.govuk.all.{HintViewModel, TagViewModel}
 
 import java.time.{Clock, Instant, ZoneId}
 
@@ -206,6 +208,29 @@ trait TestData {
       SummaryListRow(
         Key(Text("Key")),
         Value(Text("Value"))
+      )
+    )
+  )
+
+  val testTaskList: TaskList = TaskList(
+    Seq(
+      TaskListItem(
+        title = TaskListItemTitle(content = Text("Task 1")),
+        hint = None,
+        status = TaskListItemStatus(content = Text("Completed")),
+        href = Some("/task-list-item-1")
+      ),
+      TaskListItem(
+        title = TaskListItemTitle(content = Text("Task 2")),
+        hint = Some(HintViewModel(Text("Task 2 hint"))),
+        status = TaskListItemStatus(tag = Some(TagViewModel(Text("Incomplete")))),
+        href = Some("/task-list-item-2")
+      ),
+      TaskListItem(
+        title = TaskListItemTitle(content = Text("Task 3")),
+        hint = Some(HintViewModel(Text("Task 3 hint"))),
+        status = TaskListItemStatus(content = Text("Cannot start yet")),
+        href = None
       )
     )
   )

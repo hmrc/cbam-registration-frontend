@@ -63,6 +63,8 @@ GET         /no-eori-number                               controllers.checkDetai
 
 GET         /subscribe-customs-declaration-service        controllers.checkDetails.NeedToSubscribeCDSController.onPageLoad()
 
+GET         /progress                                     controllers.TaskListController.onPageLoad()
+
 GET         /total-value-imported                         controllers.importDetails.TotalValueImportedController.onPageLoad(mode: Mode = NormalMode)
 POST        /total-value-imported                         controllers.importDetails.TotalValueImportedController.onSubmit(mode: Mode = NormalMode)
 GET         /change-total-value-imported                  controllers.importDetails.TotalValueImportedController.onPageLoad(mode: Mode = CheckMode)
