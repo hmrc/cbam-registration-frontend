@@ -16,11 +16,12 @@
 
 package controllers.importDetails
 
-import connectors.UserAnswersConnector
+import connectors.{SectorRetrievalConnector, UserAnswersConnector}
 import controllers.actions.*
 import forms.importDetails.SectorsToImportFormProvider
 import models.{Mode, SectorsToImport}
 import pages.SectorsToImportPage
+import play.api.Logging
 import play.api.data.Form
 import play.api.i18n.{I18nSupport, MessagesApi}
 import play.api.mvc.{Action, AnyContent, MessagesControllerComponents}
@@ -37,29 +38,32 @@ class SectorsToImportController @Inject() (
     getData: DataRetrievalAction,
     requireData: DataRequiredAction,
     requireCbam: CbamEoriRequiredAction,
+    sectorRetrievalConnector: SectorRetrievalConnector,
     formProvider: SectorsToImportFormProvider,
     val controllerComponents: MessagesControllerComponents,
     view: SectorsToImportView
 )(implicit ec: ExecutionContext)
     extends FrontendBaseController
-    with I18nSupport {
+    with I18nSupport
+    with Logging {
 
   val form: Form[List[String]] = formProvider()
 
-  def onPageLoad(mode: Mode): Action[AnyContent] = (identify andThen requireCbam andThen getData andThen requireData) {
-    implicit request =>
-
-      val preparedForm = request.userAnswers.get(SectorsToImportPage) match {
-        case None        => form
-        case Some(value) => form.fill(value)
+  def onPageLoad(mode: Mode): Action[AnyContent] =
+    (identify andThen requireCbam andThen getData andThen requireData).async { implicit request =>
+      sectorRetrievalConnector.getSectors().value.map {
+        case Right(sectorList) =>
+          val preparedForm  = request.userAnswers.get(SectorsToImportPage) match {
+            case None        => form
+            case Some(value) => form.fill(value)
+          }
+          val checkboxItems = SectorsToImport.checkboxItems(sectorList)
+          Ok(view(preparedForm, checkboxItems, mode))
+        case Left(error)       =>
+          logger.warn(s"[SectorsToImportController][onPageLoad] Unable to get sector names: $error")
+          Redirect(controllers.routes.JourneyRecoveryController.onPageLoad())
       }
-
-      // TODO: call external API to retrieve list of sectors
-      val sectorList    = List("Aluminium", "Cement", "Fertiliser", "Hydrogen", "Iron and steel")
-      val checkboxItems = SectorsToImport.checkboxItems(sectorList)
-
-      Ok(view(preparedForm, checkboxItems, mode))
-  }
+    }
 
   def onSubmit(mode: Mode): Action[AnyContent] =
     (identify andThen requireCbam andThen getData andThen requireData).async { implicit request =>
@@ -67,12 +71,14 @@ class SectorsToImportController @Inject() (
         .bindFromRequest()
         .fold(
           formWithErrors =>
-            // TODO: call external API to retrieve list of sectors
-            val sectorList    = List("Aluminium", "Cement", "Fertiliser", "Hydrogen", "Iron and steel")
-            val checkboxItems = SectorsToImport.checkboxItems(sectorList)
-
-            Future.successful(BadRequest(view(formWithErrors, checkboxItems, mode)))
-          ,
+            sectorRetrievalConnector.getSectors().value.map {
+              case Right(sectorList) =>
+                val checkboxItems = SectorsToImport.checkboxItems(sectorList)
+                BadRequest(view(formWithErrors, checkboxItems, mode))
+              case Left(error)       =>
+                logger.warn(s"[SectorsToImportController][onSubmit] Unable to get sector names: $error")
+                Redirect(controllers.routes.JourneyRecoveryController.onPageLoad())
+            },
           value =>
             for {
               updatedAnswers <- Future.fromTry(request.userAnswers.set(SectorsToImportPage, value))
