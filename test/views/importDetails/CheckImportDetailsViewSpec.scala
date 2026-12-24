@@ -127,7 +127,7 @@ class CheckImportDetailsViewSpec extends ViewTestHelpers {
       "#estimated-weights .govuk-summary-list__row:nth-of-type(2) .govuk-summary-list__actions a"
     )
 
-    checkLinkOnPage("Save and continue", "/todo-check-import-details-continue", ".govuk-button")
+    checkLinkOnPage("Save and continue", controllers.routes.TaskListController.onPageLoad().url, ".govuk-button")
     checkLinkOnPage("Save and come back later", "/todo-answers-saved", ".govuk-button-group > .govuk-link")
   }
 }

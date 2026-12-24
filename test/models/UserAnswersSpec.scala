@@ -18,6 +18,7 @@ package models
 
 import base.SpecBase
 import pages.*
+import pages.contactDetails.*
 import play.api.libs.json.Json
 
 import java.time.LocalDate
@@ -180,6 +181,111 @@ class UserAnswersSpec extends SpecBase {
             LiabilityDetails(LocalDate.of(2027, 3, 20), isForwardLookEarliest = true)
           )
         }
+      }
+    }
+  }
+
+  ".importDetailsComplete" must {
+    val completeAnswers = emptyUserAnswers
+      .withPage(TotalValueImportedPage, BigDecimal(63000))
+      .withPage(SectorsToImportPage, List("Aluminium", "Hydrogen", "Iron and steel"))
+      .withPage(ImportWeightPage("aluminium"), BigDecimal(1000))
+      .withPage(ImportWeightPage("hydrogen"), BigDecimal(1.234567))
+      .withPage(ImportWeightPage("iron-and-steel"), BigDecimal(233332))
+
+    "return false when user answers are missing import details" in {
+      val userAnswers1 = emptyUserAnswers.withPage(TotalValueImportedPage, BigDecimal(63000))
+
+      val userAnswers2 = emptyUserAnswers
+        .withPage(TotalValueImportedPage, BigDecimal(63000))
+        .withPage(SectorsToImportPage, List("Aluminium", "Hydrogen", "Iron and steel"))
+
+      val userAnswers3 = completeAnswers
+        .withoutPage(ImportWeightPage("hydrogen"))
+        .withoutPage(ImportWeightPage("iron-and-steel"))
+
+      val userAnswers4 = completeAnswers.withoutPage(ImportWeightPage("aluminium"))
+
+      Seq(emptyUserAnswers, userAnswers1, userAnswers2, userAnswers3, userAnswers4)
+        .foreach(_.contactDetailsComplete mustBe false)
+    }
+
+    "return true when user answers contain all required import details" in {
+      completeAnswers.importDetailsComplete mustBe true
+    }
+  }
+
+  ".contactDetailsComplete" must {
+    val completeAnswers = emptyUserAnswers
+      .withPage(ContactNamePage, testName)
+      .withPage(JobTitlePage, testJobTitle)
+      .withPage(EmailAddressPage, testEmail)
+      .withPage(EmailVerifiedPage, true)
+      .withPage(ContactByPhonePage, true)
+      .withPage(PhoneNumberPage, testPhone)
+      .withPage(AddressPage, testAddress)
+
+    "return false" when {
+      "user answers are missing contact details" in {
+        val userAnswers1 = emptyUserAnswers
+          .withPage(ContactNamePage, testName)
+
+        val userAnswers2 = emptyUserAnswers
+          .withPage(ContactNamePage, testName)
+          .withPage(JobTitlePage, testJobTitle)
+
+        val userAnswers3 = emptyUserAnswers
+          .withPage(ContactNamePage, testName)
+          .withPage(JobTitlePage, testJobTitle)
+          .withPage(EmailAddressPage, testEmail)
+          .withPage(EmailVerifiedPage, true)
+
+        val userAnswers4 = emptyUserAnswers
+          .withPage(ContactNamePage, testName)
+          .withPage(JobTitlePage, testJobTitle)
+          .withPage(EmailAddressPage, testEmail)
+          .withPage(EmailVerifiedPage, true)
+          .withPage(ContactByPhonePage, true)
+
+        val userAnswers5 = emptyUserAnswers
+          .withPage(ContactNamePage, testName)
+          .withPage(JobTitlePage, testJobTitle)
+          .withPage(EmailAddressPage, testEmail)
+          .withPage(EmailVerifiedPage, true)
+          .withPage(ContactByPhonePage, true)
+          .withPage(PhoneNumberPage, testPhone)
+
+        val userAnswers6 = emptyUserAnswers
+          .withPage(ContactNamePage, testName)
+          .withPage(JobTitlePage, testJobTitle)
+          .withPage(EmailAddressPage, testEmail)
+          .withPage(EmailVerifiedPage, true)
+          .withPage(ContactByPhonePage, true)
+          .withPage(AddressPage, testAddress)
+
+        Seq(emptyUserAnswers, userAnswers1, userAnswers2, userAnswers3, userAnswers4, userAnswers5, userAnswers6)
+          .foreach(_.contactDetailsComplete mustBe false)
+      }
+
+      "the email address is not verified" in {
+        Seq(
+          completeAnswers.withoutPage(EmailVerifiedPage),
+          completeAnswers.withPage(EmailVerifiedPage, false)
+        ).foreach(_.contactDetailsComplete mustBe false)
+      }
+    }
+
+    "return true when user answers contain all required contact details" when {
+      "phone number is present" in {
+        completeAnswers.contactDetailsComplete mustBe true
+      }
+
+      "phone number is absent" in {
+        val userAnswers = completeAnswers
+          .withPage(ContactByPhonePage, false)
+          .withoutPage(PhoneNumberPage)
+
+        userAnswers.contactDetailsComplete mustBe true
       }
     }
   }

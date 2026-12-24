@@ -36,7 +36,7 @@ class CheckContactDetailsViewSpec extends ViewTestHelpers with TestData {
     checkContentOnPage("Answer", ".govuk-summary-list__value")
     checkContentOnPage("Change", ".govuk-summary-list__actions")
 
-    checkLinkOnPage("Save and continue", "/todo-21", ".govuk-button")
+    checkLinkOnPage("Save and continue", controllers.routes.TaskListController.onPageLoad().url, ".govuk-button")
     checkLinkOnPage("Save and come back later", "/todo-answers-saved", ".govuk-button-group > .govuk-link")
   }
 }

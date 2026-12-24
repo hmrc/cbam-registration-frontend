@@ -17,11 +17,13 @@
 package models
 
 import pages.*
+import pages.contactDetails.*
 import play.api.i18n.{Lang, Messages}
 import play.api.libs.json.*
 import queries.{Gettable, Settable}
 import uk.gov.hmrc.mongo.play.json.formats.MongoJavatimeFormats
 import utils.DateTimeFormats
+import utils.importDetails.SectorConvert.sectorToUrl
 
 import java.time.{Instant, LocalDate}
 import java.time.temporal.ChronoUnit.DAYS
@@ -67,13 +69,29 @@ final case class UserAnswers(
     }
   }
 
+  def importDetailsComplete: Boolean = {
+    def sectorsComplete: Boolean = this.get(SectorsToImportPage).fold(false) {
+      _.forall(sectorName => this.get(ImportWeightPage(sectorToUrl(sectorName))).isDefined)
+    }
+    this.get(TotalValueImportedPage).isDefined && sectorsComplete
+  }
+
+  def contactDetailsComplete: Boolean = {
+    def emailComplete: Boolean = this.get(EmailAddressPage).isDefined && this.get(EmailVerifiedPage).contains(true)
+    def phoneComplete: Boolean = this.get(ContactByPhonePage).contains(false) ||
+      this.get(ContactByPhonePage).contains(true) && this.get(PhoneNumberPage).isDefined
+
+    this.get(ContactNamePage).isDefined && this.get(JobTitlePage).isDefined &&
+    emailComplete && phoneComplete && this.get(AddressPage).isDefined
+  }
+
   def getExistingImportWeightAnswers(implicit rds: Reads[BigDecimal]): Map[String, BigDecimal] =
     data
       .asOpt[JsObject]
       .map(
         _.fields
           .collect {
-            case (key, value) if key.startsWith(s"importWeight-") => key -> value.as[BigDecimal]
+            case (key, value) if key.startsWith("importWeight-") => key -> value.as[BigDecimal]
           }
           .toMap
       )

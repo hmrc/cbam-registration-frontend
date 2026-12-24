@@ -180,6 +180,18 @@ needToSubscribeCDS.p4 = If your organisation has already subscribed to the Custo
 needToSubscribeCDS.signOutLink = Sign out and sign in with the account linked to the importer you need to register for CBAM
 needToSubscribeCDS.button = Subscribe to Customs Declaration Service
 
+taskList.title = Register for CBAM
+taskList.heading = Register for CBAM
+taskList.p = Your answers will be saved until {0}.
+taskList.importDetails.title = Add CBAM import details
+taskList.contactDetails.title = Add contact details
+taskList.contactDetails.hint = We need the contact details of the person who will manage your organisation’s CBAM compliance
+taskList.reviewAndSubmit.title = Review and submit
+taskList.reviewAndSubmit.hint = Check your answers before submitting your registration
+taskList.status.incomplete = Incomplete
+taskList.status.completed = Completed
+taskList.status.cannotStartYet = Cannot start yet
+
 totalValueImported.title = What was the total value of CBAM goods you imported between {0} and {1}?
 totalValueImported.heading = What was the total value of CBAM goods you imported between {0} and {1}?
 totalValueImported.hint = For example, £60,000 or £190,340.54
