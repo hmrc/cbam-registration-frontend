@@ -27,13 +27,17 @@ import viewmodels.implicits.*
 
 object AddressSummary {
 
-  def row(answers: UserAnswers)(implicit messages: Messages): Option[SummaryListRow] =
+  def row(answers: UserAnswers, isFinalCheck: Boolean)(implicit messages: Messages): Option[SummaryListRow] =
     answers.get(AddressPage).map { answer =>
       SummaryListRowViewModel(
         key = "address.checkYourAnswersLabel",
         value = ValueViewModel(HtmlContent(answer.htmlString)),
         actions = Seq(
-          ActionItemViewModel("site.change", routes.AddressLookupController.initialise().url)
+          ActionItemViewModel(
+            "site.change",
+            if (isFinalCheck) "/todo-final-check-mode" // TODO: Add mode to AddressLookupController for final check
+            else routes.AddressLookupController.initialise().url
+          )
             .withVisuallyHiddenText(messages("address.change.hidden"))
         )
       )

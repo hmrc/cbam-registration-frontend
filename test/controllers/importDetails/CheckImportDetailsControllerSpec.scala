@@ -18,26 +18,29 @@ package controllers.importDetails
 
 import base.SpecBase
 import models.UserAnswers
+import org.mockito.ArgumentMatchers.{any, eq as eqTo}
+import org.mockito.Mockito.{reset, times, verify, when}
 import pages.*
-import play.api.i18n.{Lang, Messages}
+import play.api.inject.bind
 import play.api.test.FakeRequest
 import play.api.test.Helpers.*
-import utils.DateTimeFormats
-import viewmodels.checkAnswers.{ImportWeightSummary, SectorsToImportSummary, TotalValueImportedSummary}
-import viewmodels.govuk.summarylist.*
+import utils.importDetails.CheckImportDetailsHelper
 import views.html.importDetails.CheckImportDetailsView
 
 import java.time.LocalDate
 
 class CheckImportDetailsControllerSpec extends SpecBase {
 
+  val mockHelper: CheckImportDetailsHelper = mock[CheckImportDetailsHelper]
+
   lazy val checkImportDetailsRoute: String = routes.CheckImportDetailsController.onPageLoad().url
 
-  private val expectToExceedDate: LocalDate = LocalDate.now().minusDays(1)
+  override def beforeEach(): Unit = {
+    super.beforeEach()
+    reset(mockHelper)
+  }
 
-  private val formatter          = DateTimeFormats.dateTimeFormat()(Lang("en"))
-  private val liabilityStartDate = formatter.format(expectToExceedDate)
-  private val liabilityEndDate   = formatter.format(expectToExceedDate.plusMonths(12))
+  private val expectToExceedDate: LocalDate = LocalDate.now().minusDays(1)
 
   private val completeAnswers: UserAnswers = emptyUserAnswers
     .withPage(ForwardLookingThresholdPage, true)
@@ -66,11 +69,14 @@ class CheckImportDetailsControllerSpec extends SpecBase {
     "onPageLoad" must {
 
       "return OK and the correct view with the summary rows from the user answers" in {
-        val application = applicationBuilder(userAnswers = Some(completeAnswers)).build()
+        when(mockHelper.getCheckImportDetailsViewModel(any(), any())(any()))
+          .thenReturn(Some(testCheckImportDetailsViewModel))
+
+        val application = applicationBuilder(userAnswers = Some(completeAnswers))
+          .overrides(bind[CheckImportDetailsHelper].toInstance(mockHelper))
+          .build()
 
         running(application) {
-          implicit val msgs: Messages = messages(application)
-
           val request = FakeRequest(GET, checkImportDetailsRoute)
 
           val result = route(application, request).value
@@ -78,35 +84,32 @@ class CheckImportDetailsControllerSpec extends SpecBase {
           val view = application.injector.instanceOf[CheckImportDetailsView]
 
           status(result)          mustEqual OK
-          contentAsString(result) mustEqual view(
-            estimatedAmounts = SummaryListViewModel(Seq(TotalValueImportedSummary.row(completeAnswers).value)),
-            sectors = SummaryListViewModel(Seq(SectorsToImportSummary.row(completeAnswers).value)),
-            estimatedWeights = SummaryListViewModel(
-              Seq(
-                ImportWeightSummary.row(completeAnswers, "aluminium").value,
-                ImportWeightSummary.row(completeAnswers, "iron-and-steel").value
-              )
-            ),
-            liabilityStartDate = liabilityStartDate,
-            liabilityEndDate = liabilityEndDate
-          )(request, msgs).toString
+          contentAsString(result) mustEqual view(testCheckImportDetailsViewModel)(
+            request,
+            messages(application)
+          ).toString
+
+          verify(mockHelper, times(1)).getCheckImportDetailsViewModel(eqTo(completeAnswers), eqTo(false))(any())
         }
       }
 
-      "redirect to Journey Recovery when the total value imported has not been answered" in {
-        checkRedirectsToJourneyRecovery(Some(completeAnswers.withoutPage(TotalValueImportedPage)))
-      }
+      "redirect to Journey Recovery if the view model cannot be created due to missing answers" in {
+        when(mockHelper.getCheckImportDetailsViewModel(any(), any())(any())).thenReturn(None)
 
-      "redirect to Journey Recovery when the sectors have not been answered" in {
-        checkRedirectsToJourneyRecovery(Some(completeAnswers.withoutPage(SectorsToImportPage)))
-      }
+        val application = applicationBuilder(userAnswers = Some(emptyUserAnswers))
+          .overrides(bind[CheckImportDetailsHelper].toInstance(mockHelper))
+          .build()
 
-      "redirect to Journey Recovery when a selected sector's weight has not been answered" in {
-        checkRedirectsToJourneyRecovery(Some(completeAnswers.withoutPage(ImportWeightPage("iron-and-steel"))))
-      }
+        running(application) {
+          val request = FakeRequest(GET, checkImportDetailsRoute)
 
-      "redirect to Journey Recovery when the liability start date cannot be determined" in {
-        checkRedirectsToJourneyRecovery(Some(completeAnswers.withoutPage(ForwardLookingThresholdPage)))
+          val result = route(application, request).value
+
+          status(result)                 mustEqual SEE_OTHER
+          redirectLocation(result).value mustEqual controllers.routes.JourneyRecoveryController.onPageLoad().url
+
+          verify(mockHelper, times(1)).getCheckImportDetailsViewModel(eqTo(emptyUserAnswers), any())(any())
+        }
       }
 
       "redirect to Journey Recovery when no existing data is found" in {

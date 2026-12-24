@@ -23,6 +23,7 @@ import uk.gov.hmrc.govukfrontend.views.Aliases.Text
 import uk.gov.hmrc.govukfrontend.views.viewmodels.summarylist.*
 import uk.gov.hmrc.govukfrontend.views.viewmodels.tasklist.{TaskList, TaskListItem, TaskListItemStatus, TaskListItemTitle}
 import viewmodels.govuk.all.{HintViewModel, TagViewModel}
+import viewmodels.importDetails.CheckImportDetailsViewModel
 
 import java.time.{Clock, Instant, ZoneId}
 
@@ -193,15 +194,18 @@ trait TestData {
       )
     )
 
-  val testSummaryList: SummaryList = SummaryList(
-    Seq(
+  def summaryList(content: Seq[(String, String)]): SummaryList = {
+    val rows: Seq[SummaryListRow] = content.map { (keyText, valueText) =>
       SummaryListRow(
-        Key(Text("Question")),
-        Value(Text("Answer")),
+        Key(Text(keyText)),
+        Value(Text(valueText)),
         actions = Some(Actions(items = Seq(ActionItem(content = Text("Change")))))
       )
-    )
-  )
+    }
+    SummaryList(rows)
+  }
+
+  val testSummaryList: SummaryList = summaryList(Seq(("Question", "Answer")))
 
   val testSummaryListNoActions: SummaryList = SummaryList(
     Seq(
@@ -211,6 +215,15 @@ trait TestData {
       )
     )
   )
+
+  val testCheckImportDetailsViewModel: CheckImportDetailsViewModel =
+    CheckImportDetailsViewModel(
+      totalValueSummaryList = summaryList(Seq(("Total value", "£10,000"))),
+      sectorsSummaryList = summaryList(Seq(("Sectors", "Aluminium<br>Hydrogen"))),
+      estimatedWeightsSummaryList = summaryList(Seq(("Aluminium", "1,234.56kg"), ("Hydrogen", "88kg"))),
+      liabilityStartDate = "11 June 2024",
+      liabilityEndDate = "11 June 2025"
+    )
 
   val testTaskList: TaskList = TaskList(
     Seq(

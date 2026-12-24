@@ -26,7 +26,7 @@ import viewmodels.implicits.*
 
 object ContactByPhoneSummary {
 
-  def row(answers: UserAnswers)(implicit messages: Messages): Option[SummaryListRow] =
+  def row(answers: UserAnswers, isFinalCheck: Boolean)(implicit messages: Messages): Option[SummaryListRow] =
     answers.get(ContactByPhonePage).map { answer =>
       val value = if (answer) "site.yes" else "site.no"
 
@@ -34,7 +34,11 @@ object ContactByPhoneSummary {
         key = "contactByPhone.checkYourAnswersLabel",
         value = ValueViewModel(value),
         actions = Seq(
-          ActionItemViewModel("site.change", routes.ContactByPhoneController.onPageLoad(CheckMode).url)
+          ActionItemViewModel(
+            "site.change",
+            if (isFinalCheck) "/todo-final-check-mode"
+            else routes.ContactByPhoneController.onPageLoad(CheckMode).url
+          )
             .withVisuallyHiddenText(messages("contactByPhone.change.hidden"))
         )
       )

@@ -26,13 +26,17 @@ import viewmodels.implicits.*
 
 object JobTitleSummary {
 
-  def row(answers: UserAnswers)(implicit messages: Messages): Option[SummaryListRow] =
+  def row(answers: UserAnswers, isFinalCheck: Boolean)(implicit messages: Messages): Option[SummaryListRow] =
     answers.get(JobTitlePage).map { answer =>
       SummaryListRowViewModel(
         key = "jobTitle.checkYourAnswersLabel",
         value = ValueViewModel(answer),
         actions = Seq(
-          ActionItemViewModel("site.change", routes.JobTitleController.onPageLoad(CheckMode).url)
+          ActionItemViewModel(
+            "site.change",
+            if (isFinalCheck) "/todo-final-check-mode"
+            else routes.JobTitleController.onPageLoad(CheckMode).url
+          )
             .withVisuallyHiddenText(messages("jobTitle.change.hidden"))
         )
       )
