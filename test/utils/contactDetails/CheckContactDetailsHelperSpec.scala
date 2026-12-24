@@ -78,19 +78,25 @@ class CheckContactDetailsHelperSpec extends SpecBase {
           .withPage(ContactByPhonePage, true)
           .withPage(AddressPage, testAddress)
 
-        Seq(emptyUserAnswers, userAnswers1, userAnswers2, userAnswers3, userAnswers4, userAnswers5, userAnswers6)
-          .foreach { userAnswers =>
-            helper.getSummaryList(userAnswers) mustBe None
+        (for {
+          userAnswers  <-
+            Seq(emptyUserAnswers, userAnswers1, userAnswers2, userAnswers3, userAnswers4, userAnswers5, userAnswers6)
+          isFinalCheck <- Seq(true, false)
+        } yield (userAnswers, isFinalCheck))
+          .foreach { (userAnswers, isFinalCheck) =>
+            helper.getSummaryList(userAnswers, isFinalCheck) mustBe None
           }
       }
 
       "the email address is not verified" in {
-        Seq(
-          completeAnswers.withoutPage(EmailVerifiedPage),
-          completeAnswers.withPage(EmailVerifiedPage, false)
-        ).foreach { userAnswers =>
-          helper.getSummaryList(userAnswers) mustBe None
-        }
+        (for {
+          userAnswers  <-
+            Seq(completeAnswers.withoutPage(EmailVerifiedPage), completeAnswers.withPage(EmailVerifiedPage, false))
+          isFinalCheck <- Seq(true, false)
+        } yield (userAnswers, isFinalCheck))
+          .foreach { (userAnswers, isFinalCheck) =>
+            helper.getSummaryList(userAnswers, isFinalCheck) mustBe None
+          }
       }
     }
 
@@ -101,45 +107,60 @@ class CheckContactDetailsHelperSpec extends SpecBase {
 
         val expectedValues = List(testName, testJobTitle, testEmail, "Yes", testPhone, testAddress.htmlString)
 
-        val expectedActions = Seq(
+        def expectedActions(isFinalCheck: Boolean): Seq[ActionItem] = Seq(
           ActionItem(
             content = Text("Change"),
-            href = controllers.contactDetails.routes.ContactNameController.onPageLoad(CheckMode).url,
+            href =
+              if (isFinalCheck) "/todo-final-check-mode"
+              else controllers.contactDetails.routes.ContactNameController.onPageLoad(CheckMode).url,
             visuallyHiddenText = Some("name")
           ),
           ActionItem(
             content = Text("Change"),
-            href = controllers.contactDetails.routes.JobTitleController.onPageLoad(CheckMode).url,
+            href =
+              if (isFinalCheck) "/todo-final-check-mode"
+              else controllers.contactDetails.routes.JobTitleController.onPageLoad(CheckMode).url,
             visuallyHiddenText = Some("job title")
           ),
           ActionItem(
             content = Text("Change"),
-            href = controllers.contactDetails.routes.EmailAddressController.onPageLoad(CheckMode).url,
+            href =
+              if (isFinalCheck) "/todo-final-check-mode"
+              else controllers.contactDetails.routes.EmailAddressController.onPageLoad(CheckMode).url,
             visuallyHiddenText = Some("email address")
           ),
           ActionItem(
             content = Text("Change"),
-            href = controllers.contactDetails.routes.ContactByPhoneController.onPageLoad(CheckMode).url,
+            href =
+              if (isFinalCheck) "/todo-final-check-mode"
+              else controllers.contactDetails.routes.ContactByPhoneController.onPageLoad(CheckMode).url,
             visuallyHiddenText = Some("whether we can contact you by phone")
           ),
           ActionItem(
             content = Text("Change"),
-            href = controllers.contactDetails.routes.PhoneNumberController.onPageLoad(CheckMode).url,
+            href =
+              if (isFinalCheck) "/todo-final-check-mode"
+              else controllers.contactDetails.routes.PhoneNumberController.onPageLoad(CheckMode).url,
             visuallyHiddenText = Some("phone number")
           ),
           ActionItem(
             content = Text("Change"),
-            href = controllers.contactDetails.routes.AddressLookupController.initialise().url,
+            href =
+              if (isFinalCheck) "/todo-final-check-mode"
+              else controllers.contactDetails.routes.AddressLookupController.initialise().url,
             visuallyHiddenText = Some("address")
           )
         )
 
-        val summaryList: SummaryList =
-          helper.getSummaryList(completeAnswers).getOrElse(fail("Expected a summary list to be returned"))
+        Seq(true, false).foreach { isFinalCheck =>
+          val summaryList: SummaryList = helper
+            .getSummaryList(completeAnswers, isFinalCheck)
+            .getOrElse(fail("Expected a summary list to be returned"))
 
-        summaryList.rows.map(_.key.content.asHtml.toString)   mustBe expectedKeys
-        summaryList.rows.map(_.value.content.asHtml.toString) mustBe expectedValues
-        summaryList.rows.map(_.actions.get.items.head)        mustBe expectedActions
+          summaryList.rows.map(_.key.content.asHtml.toString)   mustBe expectedKeys
+          summaryList.rows.map(_.value.content.asHtml.toString) mustBe expectedValues
+          summaryList.rows.map(_.actions.get.items.head)        mustBe expectedActions(isFinalCheck)
+        }
       }
 
       "phone number is absent" in {
@@ -152,40 +173,53 @@ class CheckContactDetailsHelperSpec extends SpecBase {
 
         val expectedValues = List(testName, testJobTitle, testEmail, "No", testAddress.htmlString)
 
-        val expectedActions = Seq(
+        def expectedActions(isFinalCheck: Boolean): Seq[ActionItem] = Seq(
           ActionItem(
             content = Text("Change"),
-            href = controllers.contactDetails.routes.ContactNameController.onPageLoad(CheckMode).url,
+            href =
+              if (isFinalCheck) "/todo-final-check-mode"
+              else controllers.contactDetails.routes.ContactNameController.onPageLoad(CheckMode).url,
             visuallyHiddenText = Some("name")
           ),
           ActionItem(
             content = Text("Change"),
-            href = controllers.contactDetails.routes.JobTitleController.onPageLoad(CheckMode).url,
+            href =
+              if (isFinalCheck) "/todo-final-check-mode"
+              else controllers.contactDetails.routes.JobTitleController.onPageLoad(CheckMode).url,
             visuallyHiddenText = Some("job title")
           ),
           ActionItem(
             content = Text("Change"),
-            href = controllers.contactDetails.routes.EmailAddressController.onPageLoad(CheckMode).url,
+            href =
+              if (isFinalCheck) "/todo-final-check-mode"
+              else controllers.contactDetails.routes.EmailAddressController.onPageLoad(CheckMode).url,
             visuallyHiddenText = Some("email address")
           ),
           ActionItem(
             content = Text("Change"),
-            href = controllers.contactDetails.routes.ContactByPhoneController.onPageLoad(CheckMode).url,
+            href =
+              if (isFinalCheck) "/todo-final-check-mode"
+              else controllers.contactDetails.routes.ContactByPhoneController.onPageLoad(CheckMode).url,
             visuallyHiddenText = Some("whether we can contact you by phone")
           ),
           ActionItem(
             content = Text("Change"),
-            href = controllers.contactDetails.routes.AddressLookupController.initialise().url,
+            href =
+              if (isFinalCheck) "/todo-final-check-mode"
+              else controllers.contactDetails.routes.AddressLookupController.initialise().url,
             visuallyHiddenText = Some("address")
           )
         )
 
-        val summaryList: SummaryList =
-          helper.getSummaryList(userAnswers).getOrElse(fail("Expected a summary list to be returned"))
+        Seq(true, false).foreach { isFinalCheck =>
+          val summaryList: SummaryList = helper
+            .getSummaryList(userAnswers, isFinalCheck)
+            .getOrElse(fail("Expected a summary list to be returned"))
 
-        summaryList.rows.map(_.key.content.asHtml.toString)   mustBe expectedKeys
-        summaryList.rows.map(_.value.content.asHtml.toString) mustBe expectedValues
-        summaryList.rows.map(_.actions.get.items.head)        mustBe expectedActions
+          summaryList.rows.map(_.key.content.asHtml.toString)   mustBe expectedKeys
+          summaryList.rows.map(_.value.content.asHtml.toString) mustBe expectedValues
+          summaryList.rows.map(_.actions.get.items.head)        mustBe expectedActions(isFinalCheck)
+        }
       }
     }
   }

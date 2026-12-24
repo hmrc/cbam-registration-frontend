@@ -189,7 +189,7 @@ class TaskListHelperSpec extends SpecBase {
               title = TaskListItemTitle(content = Text("Review and submit")),
               hint = Some(HintViewModel(Text("Check your answers before submitting your registration"))),
               status = TaskListItemStatus(tag = Some(TagViewModel(Text("Incomplete")).blue())),
-              href = Some("/todo-44")
+              href = Some(controllers.routes.CheckAndSubmitController.onPageLoad().url)
             )
           )
         )

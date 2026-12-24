@@ -9,6 +9,7 @@ site.continue = Continue
 site.saveAndContinue = Save and continue
 site.saveAndComeBackLater = Save and come back later
 site.confirm = Confirm
+site.acceptAndSubmit = Accept and submit
 site.start = Start now
 site.startAgain = Start again
 site.signIn = Sign in
@@ -311,3 +312,13 @@ address.change.hidden = address
 
 checkContactDetails.title = Check your contact details
 checkContactDetails.heading = Check your contact details
+
+checkAndSubmit.title = Check and submit your answers
+checkAndSubmit.heading = Check and submit your answers
+checkAndSubmit.h2.importDetails = Check import details
+checkAndSubmit.h2.cbamImports = Check CBAM imports
+checkAndSubmit.h2.estimatedWeights = Estimated weights of CBAM imports
+checkAndSubmit.estimatedWeights.p = These are the estimated weights of the goods you expect to import into the UK from {0} to {1}.
+checkAndSubmit.h2.contactDetails = Check contact details
+checkAndSubmit.h2.submit = Now submit your registration
+checkAndSubmit.declaration.p = By submitting this registration you are confirming that, to the best of your knowledge, the details you are providing are correct.

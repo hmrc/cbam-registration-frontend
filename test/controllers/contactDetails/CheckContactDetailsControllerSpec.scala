@@ -49,7 +49,7 @@ class CheckContactDetailsControllerSpec extends SpecBase {
         .withPage(PhoneNumberPage, testPhone)
         .withPage(AddressPage, testAddress)
 
-      when(mockHelper.getSummaryList(any())(any())).thenReturn(Some(testSummaryList))
+      when(mockHelper.getSummaryList(any(), any())(any())).thenReturn(Some(testSummaryList))
 
       val application = applicationBuilder(userAnswers = Some(userAnswers))
         .overrides(
@@ -67,12 +67,12 @@ class CheckContactDetailsControllerSpec extends SpecBase {
         status(result)          mustEqual OK
         contentAsString(result) mustEqual view(testSummaryList)(request, messages(application)).toString
 
-        verify(mockHelper, times(1)).getSummaryList(eqTo(userAnswers))(any())
+        verify(mockHelper, times(1)).getSummaryList(eqTo(userAnswers), eqTo(false))(any())
       }
     }
 
     "redirect to Journey Recovery for a GET if the summary list cannot be created due to missing answers" in {
-      when(mockHelper.getSummaryList(any())(any())).thenReturn(None)
+      when(mockHelper.getSummaryList(any(), any())(any())).thenReturn(None)
 
       val application = applicationBuilder(userAnswers = Some(emptyUserAnswers))
         .overrides(
@@ -88,7 +88,7 @@ class CheckContactDetailsControllerSpec extends SpecBase {
         status(result)                 mustEqual SEE_OTHER
         redirectLocation(result).value mustEqual controllers.routes.JourneyRecoveryController.onPageLoad().url
 
-        verify(mockHelper, times(1)).getSummaryList(eqTo(emptyUserAnswers))(any())
+        verify(mockHelper, times(1)).getSummaryList(eqTo(emptyUserAnswers), any())(any())
       }
     }
 

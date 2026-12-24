@@ -28,7 +28,7 @@ import viewmodels.implicits.*
 
 object TotalValueImportedSummary {
 
-  def row(answers: UserAnswers)(implicit messages: Messages): Option[SummaryListRow] =
+  def row(answers: UserAnswers, isFinalCheck: Boolean)(implicit messages: Messages): Option[SummaryListRow] =
     (answers.get(TotalValueImportedPage), answers.liabilityDetails).mapN { (amount, liabilityDetails) =>
       SummaryListRowViewModel(
         key = KeyViewModel(
@@ -40,7 +40,11 @@ object TotalValueImportedSummary {
         ),
         value = ValueViewModel(currencyFormat(amount)),
         actions = Seq(
-          ActionItemViewModel("site.change", routes.TotalValueImportedController.onPageLoad(CheckMode).url)
+          ActionItemViewModel(
+            "site.change",
+            if (isFinalCheck) "/todo-final-check-mode"
+            else routes.TotalValueImportedController.onPageLoad(CheckMode).url
+          )
             .withVisuallyHiddenText(
               messages(
                 "totalValueImported.change.hidden",

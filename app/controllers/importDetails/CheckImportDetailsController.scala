@@ -16,16 +16,12 @@
 
 package controllers.importDetails
 
-import cats.syntax.all.*
 import controllers.actions.*
-import pages.SectorsToImportPage
 import play.api.Logging
 import play.api.i18n.{I18nSupport, MessagesApi}
 import play.api.mvc.{Action, AnyContent, MessagesControllerComponents}
 import uk.gov.hmrc.play.bootstrap.frontend.controller.FrontendBaseController
-import utils.importDetails.SectorConvert.sectorToUrl
-import viewmodels.checkAnswers.{ImportWeightSummary, SectorsToImportSummary, TotalValueImportedSummary}
-import viewmodels.govuk.summarylist.*
+import utils.importDetails.CheckImportDetailsHelper
 import views.html.importDetails.CheckImportDetailsView
 
 import javax.inject.Inject
@@ -35,36 +31,23 @@ class CheckImportDetailsController @Inject() (
     identify: IdentifierAction,
     getData: DataRetrievalAction,
     requireData: DataRequiredAction,
-    requireCbamEori: CbamEoriRequiredAction,
+    requireCbam: CbamEoriRequiredAction,
+    helper: CheckImportDetailsHelper,
     val controllerComponents: MessagesControllerComponents,
     view: CheckImportDetailsView
 ) extends FrontendBaseController
     with I18nSupport
     with Logging {
 
-  def onPageLoad(): Action[AnyContent] = (identify andThen requireCbamEori andThen getData andThen requireData) {
-    implicit request =>
-      val userAnswers = request.userAnswers
-
-      (for {
-        liabilityDetails <- userAnswers.liabilityDetails
-        totalValueRow    <- TotalValueImportedSummary.row(userAnswers)
-        sectorsRow       <- SectorsToImportSummary.row(userAnswers)
-        sectors          <- userAnswers.get(SectorsToImportPage)
-        weightRows       <- sectors.traverse(sector => ImportWeightSummary.row(userAnswers, sectorToUrl(sector)))
-      } yield (liabilityDetails, totalValueRow, sectorsRow, weightRows)).fold {
-        logger.warn("[CheckImportDetailsController][onPageLoad] Unable to create summary lists due to missing answers")
-        Redirect(controllers.routes.JourneyRecoveryController.onPageLoad())
-      } { case (liabilityDetails, totalValueRow, sectorsRow, weightRows) =>
-        Ok(
-          view(
-            estimatedAmounts = SummaryListViewModel(rows = Seq(totalValueRow)),
-            sectors = SummaryListViewModel(rows = Seq(sectorsRow)),
-            estimatedWeights = SummaryListViewModel(rows = weightRows),
-            liabilityStartDate = liabilityDetails.liabilityStartDateString,
-            liabilityEndDate = liabilityDetails.liabilityPeriodEndDateString
+  def onPageLoad(): Action[AnyContent] =
+    (identify andThen requireCbam andThen getData andThen requireData) { implicit request =>
+      helper.getCheckImportDetailsViewModel(request.userAnswers, isFinalCheck = false) match {
+        case Some(viewModel) => Ok(view(viewModel))
+        case None            =>
+          logger.warn(
+            "[CheckImportDetailsController][onPageLoad] Unable to create summary lists due to missing answers"
           )
-        )
+          Redirect(controllers.routes.JourneyRecoveryController.onPageLoad().url)
       }
-  }
+    }
 }

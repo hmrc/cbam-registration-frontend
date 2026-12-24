@@ -14,6 +14,10 @@
  * limitations under the License.
  *@
 
+@import uk.gov.hmrc.govukfrontend.views.html.components.*
+@import viewmodels.govuk.all.FluentSummaryList
+@import viewmodels.importDetails.CheckImportDetailsViewModel
+
 @this(
     layout: templates.Layout,
     govukSummaryList: GovukSummaryList,
@@ -21,27 +25,23 @@
     link: components.Link
 )
 
-@(
-    estimatedAmounts: SummaryList,
-    sectors: SummaryList,
-    estimatedWeights: SummaryList,
-    liabilityStartDate: String,
-    liabilityEndDate: String
-)(implicit request: Request[_], messages: Messages)
+@(viewModel: CheckImportDetailsViewModel)(implicit request: Request[_], messages: Messages)
 
 @layout(pageTitle = titleNoForm(messages("checkImportDetails.title"))) {
 
     <h1 class="govuk-heading-l">@messages("checkImportDetails.heading")</h1>
 
     <h2 class="govuk-heading-m" id="estimated-amounts-heading">@messages("checkImportDetails.estimatedAmounts.heading")</h2>
-    @govukSummaryList(estimatedAmounts.withAttribute("id" -> "estimated-amounts"))
+    @govukSummaryList(viewModel.totalValueSummaryList.withAttribute("id" -> "estimated-amounts"))
 
     <h2 class="govuk-heading-m" id="sectors-heading">@messages("checkImportDetails.sectors.heading")</h2>
-    @govukSummaryList(sectors.withAttribute("id" -> "sectors"))
+    @govukSummaryList(viewModel.sectorsSummaryList.withAttribute("id" -> "sectors"))
 
     <h2 class="govuk-heading-m" id="estimated-weights-heading">@messages("checkImportDetails.estimatedWeights.heading")</h2>
-    <p class="govuk-body" id="estimated-weights-p1">@messages("checkImportDetails.estimatedWeights.p1", liabilityStartDate, liabilityEndDate)</p>
-    @govukSummaryList(estimatedWeights.withAttribute("id" -> "estimated-weights"))
+    <p class="govuk-body" id="estimated-weights-p1">
+      @messages("checkImportDetails.estimatedWeights.p1", viewModel.liabilityStartDate, viewModel.liabilityEndDate)
+    </p>
+    @govukSummaryList(viewModel.estimatedWeightsSummaryList.withAttribute("id" -> "estimated-weights"))
 
     <div class="govuk-button-group">
         @govukButton(

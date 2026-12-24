@@ -28,7 +28,7 @@ import viewmodels.implicits._
 
 object SectorsToImportSummary {
 
-  def row(answers: UserAnswers)(implicit messages: Messages): Option[SummaryListRow] =
+  def row(answers: UserAnswers, isFinalCheck: Boolean)(implicit messages: Messages): Option[SummaryListRow] =
     answers.get(SectorsToImportPage).map { answers =>
 
       val value = ValueViewModel(
@@ -43,7 +43,11 @@ object SectorsToImportSummary {
         key = "sectorsToImport.checkYourAnswersLabel",
         value = value,
         actions = Seq(
-          ActionItemViewModel("site.change", routes.SectorsToImportController.onPageLoad(CheckMode).url)
+          ActionItemViewModel(
+            "site.change",
+            if (isFinalCheck) "/todo-final-check-mode"
+            else routes.SectorsToImportController.onPageLoad(CheckMode).url
+          )
             .withVisuallyHiddenText(messages("sectorsToImport.change.hidden"))
         )
       )

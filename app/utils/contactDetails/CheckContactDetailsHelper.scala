@@ -26,18 +26,20 @@ import viewmodels.govuk.summarylist.*
 class CheckContactDetailsHelper {
 
   def getSummaryList(
-      userAnswers: UserAnswers
+      userAnswers: UserAnswers,
+      isFinalCheck: Boolean
   )(implicit messages: Messages): Option[SummaryList] =
     for {
       emailVerified       <- userAnswers.get(EmailVerifiedPage)
       if emailVerified
-      nameRow             <- ContactNameSummary.row(userAnswers)
-      jobTitleRow         <- JobTitleSummary.row(userAnswers)
-      emailAddressRow     <- EmailAddressSummary.row(userAnswers)
+      nameRow             <- ContactNameSummary.row(userAnswers, isFinalCheck)
+      jobTitleRow         <- JobTitleSummary.row(userAnswers, isFinalCheck)
+      emailAddressRow     <- EmailAddressSummary.row(userAnswers, isFinalCheck)
       contactByPhone      <- userAnswers.get(ContactByPhonePage)
-      contactByPhoneRow   <- ContactByPhoneSummary.row(userAnswers)
-      maybePhoneNumberRow <- if (contactByPhone) PhoneNumberSummary.row(userAnswers).map(Some(_)) else Some(None)
-      addressRow          <- AddressSummary.row(userAnswers)
+      contactByPhoneRow   <- ContactByPhoneSummary.row(userAnswers, isFinalCheck)
+      maybePhoneNumberRow <-
+        if (contactByPhone) PhoneNumberSummary.row(userAnswers, isFinalCheck).map(Some(_)) else Some(None)
+      addressRow          <- AddressSummary.row(userAnswers, isFinalCheck)
     } yield {
       val rows: Seq[SummaryListRow] = Seq(
         Some(nameRow),
