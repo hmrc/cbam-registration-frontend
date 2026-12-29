@@ -39,4 +39,10 @@ case object ContactNamePage extends QuestionPage[String] {
       case Some(_) => routes.CheckContactDetailsController.onPageLoad()
       case _       => controllers.routes.JourneyRecoveryController.onPageLoad()
     }
+
+  override protected def finalCheckModeNextPage(userAnswers: UserAnswers, hasAnswerChanged: Boolean): Call =
+    userAnswers.get(ContactNamePage) match {
+      case Some(_) => controllers.routes.CheckAndSubmitController.onPageLoad()
+      case _       => controllers.routes.JourneyRecoveryController.onPageLoad()
+    }
 }

@@ -39,4 +39,7 @@ case object ExpectToExceedThresholdPage extends QuestionPage[LocalDate] {
       case Some(_) => controllers.liability.routes.LiabilityCheckYourAnswersController.onPageLoad()
       case _       => controllers.routes.JourneyRecoveryController.onPageLoad()
     }
+
+  override protected def finalCheckModeNextPage(userAnswers: UserAnswers, hasAnswerChanged: Boolean): Call =
+    controllers.routes.JourneyRecoveryController.onPageLoad()
 }

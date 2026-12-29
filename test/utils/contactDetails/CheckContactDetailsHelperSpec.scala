@@ -17,7 +17,7 @@
 package utils.contactDetails
 
 import base.SpecBase
-import models.{CheckMode, UserAnswers}
+import models.{CheckMode, FinalCheckMode, UserAnswers}
 import pages.contactDetails.*
 import play.api.i18n.Messages
 import uk.gov.hmrc.govukfrontend.views.Aliases.Text
@@ -111,43 +111,44 @@ class CheckContactDetailsHelperSpec extends SpecBase {
           ActionItem(
             content = Text("Change"),
             href =
-              if (isFinalCheck) "/todo-final-check-mode"
+              if (isFinalCheck) controllers.contactDetails.routes.ContactNameController.onPageLoad(FinalCheckMode).url
               else controllers.contactDetails.routes.ContactNameController.onPageLoad(CheckMode).url,
             visuallyHiddenText = Some("name")
           ),
           ActionItem(
             content = Text("Change"),
             href =
-              if (isFinalCheck) "/todo-final-check-mode"
+              if (isFinalCheck) controllers.contactDetails.routes.JobTitleController.onPageLoad(FinalCheckMode).url
               else controllers.contactDetails.routes.JobTitleController.onPageLoad(CheckMode).url,
             visuallyHiddenText = Some("job title")
           ),
           ActionItem(
             content = Text("Change"),
             href =
-              if (isFinalCheck) "/todo-final-check-mode"
+              if (isFinalCheck) controllers.contactDetails.routes.EmailAddressController.onPageLoad(FinalCheckMode).url
               else controllers.contactDetails.routes.EmailAddressController.onPageLoad(CheckMode).url,
             visuallyHiddenText = Some("email address")
           ),
           ActionItem(
             content = Text("Change"),
             href =
-              if (isFinalCheck) "/todo-final-check-mode"
+              if (isFinalCheck)
+                controllers.contactDetails.routes.ContactByPhoneController.onPageLoad(FinalCheckMode).url
               else controllers.contactDetails.routes.ContactByPhoneController.onPageLoad(CheckMode).url,
             visuallyHiddenText = Some("whether we can contact you by phone")
           ),
           ActionItem(
             content = Text("Change"),
             href =
-              if (isFinalCheck) "/todo-final-check-mode"
+              if (isFinalCheck) controllers.contactDetails.routes.PhoneNumberController.onPageLoad(FinalCheckMode).url
               else controllers.contactDetails.routes.PhoneNumberController.onPageLoad(CheckMode).url,
             visuallyHiddenText = Some("phone number")
           ),
           ActionItem(
             content = Text("Change"),
             href =
-              if (isFinalCheck) "/todo-final-check-mode"
-              else controllers.contactDetails.routes.AddressLookupController.initialise().url,
+              if (isFinalCheck) controllers.contactDetails.routes.AddressLookupController.initialise(FinalCheckMode).url
+              else controllers.contactDetails.routes.AddressLookupController.initialise(CheckMode).url,
             visuallyHiddenText = Some("address")
           )
         )
@@ -177,36 +178,37 @@ class CheckContactDetailsHelperSpec extends SpecBase {
           ActionItem(
             content = Text("Change"),
             href =
-              if (isFinalCheck) "/todo-final-check-mode"
+              if (isFinalCheck) controllers.contactDetails.routes.ContactNameController.onPageLoad(FinalCheckMode).url
               else controllers.contactDetails.routes.ContactNameController.onPageLoad(CheckMode).url,
             visuallyHiddenText = Some("name")
           ),
           ActionItem(
             content = Text("Change"),
             href =
-              if (isFinalCheck) "/todo-final-check-mode"
+              if (isFinalCheck) controllers.contactDetails.routes.JobTitleController.onPageLoad(FinalCheckMode).url
               else controllers.contactDetails.routes.JobTitleController.onPageLoad(CheckMode).url,
             visuallyHiddenText = Some("job title")
           ),
           ActionItem(
             content = Text("Change"),
             href =
-              if (isFinalCheck) "/todo-final-check-mode"
+              if (isFinalCheck) controllers.contactDetails.routes.EmailAddressController.onPageLoad(FinalCheckMode).url
               else controllers.contactDetails.routes.EmailAddressController.onPageLoad(CheckMode).url,
             visuallyHiddenText = Some("email address")
           ),
           ActionItem(
             content = Text("Change"),
             href =
-              if (isFinalCheck) "/todo-final-check-mode"
+              if (isFinalCheck)
+                controllers.contactDetails.routes.ContactByPhoneController.onPageLoad(FinalCheckMode).url
               else controllers.contactDetails.routes.ContactByPhoneController.onPageLoad(CheckMode).url,
             visuallyHiddenText = Some("whether we can contact you by phone")
           ),
           ActionItem(
             content = Text("Change"),
             href =
-              if (isFinalCheck) "/todo-final-check-mode"
-              else controllers.contactDetails.routes.AddressLookupController.initialise().url,
+              if (isFinalCheck) controllers.contactDetails.routes.AddressLookupController.initialise(FinalCheckMode).url
+              else controllers.contactDetails.routes.AddressLookupController.initialise(CheckMode).url,
             visuallyHiddenText = Some("address")
           )
         )

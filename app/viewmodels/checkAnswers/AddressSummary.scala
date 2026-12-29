@@ -17,7 +17,7 @@
 package viewmodels.checkAnswers
 
 import controllers.contactDetails.routes
-import models.UserAnswers
+import models.{CheckMode, FinalCheckMode, UserAnswers}
 import pages.contactDetails.AddressPage
 import play.api.i18n.Messages
 import uk.gov.hmrc.govukfrontend.views.viewmodels.content.HtmlContent
@@ -35,8 +35,8 @@ object AddressSummary {
         actions = Seq(
           ActionItemViewModel(
             "site.change",
-            if (isFinalCheck) "/todo-final-check-mode" // TODO: Add mode to AddressLookupController for final check
-            else routes.AddressLookupController.initialise().url
+            if (isFinalCheck) routes.AddressLookupController.initialise(FinalCheckMode).url
+            else routes.AddressLookupController.initialise(CheckMode).url
           )
             .withVisuallyHiddenText(messages("address.change.hidden"))
         )

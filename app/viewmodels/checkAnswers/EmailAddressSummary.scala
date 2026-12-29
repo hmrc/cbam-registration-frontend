@@ -17,7 +17,7 @@
 package viewmodels.checkAnswers
 
 import controllers.contactDetails.routes
-import models.{CheckMode, UserAnswers}
+import models.{CheckMode, FinalCheckMode, UserAnswers}
 import pages.contactDetails.EmailAddressPage
 import play.api.i18n.Messages
 import uk.gov.hmrc.govukfrontend.views.viewmodels.summarylist.SummaryListRow
@@ -34,7 +34,7 @@ object EmailAddressSummary {
         actions = Seq(
           ActionItemViewModel(
             "site.change",
-            if (isFinalCheck) "/todo-final-check-mode"
+            if (isFinalCheck) routes.EmailAddressController.onPageLoad(FinalCheckMode).url
             else routes.EmailAddressController.onPageLoad(CheckMode).url
           )
             .withVisuallyHiddenText(messages("emailAddress.change.hidden"))

@@ -36,4 +36,7 @@ case object BackwardLookingDatePage extends QuestionPage[LocalDate] {
 
   override protected def checkModeNextPage(userAnswers: UserAnswers, hasAnswerChanged: Boolean): Call =
     normalModeNextPage(userAnswers)
+
+  override protected def finalCheckModeNextPage(userAnswers: UserAnswers, hasAnswerChanged: Boolean): Call =
+    controllers.routes.JourneyRecoveryController.onPageLoad()
 }

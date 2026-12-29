@@ -52,4 +52,7 @@ case object BackwardLookingThresholdPage extends QuestionPage[Boolean] {
     } else {
       controllers.liability.routes.LiabilityCheckYourAnswersController.onPageLoad()
     }
+
+  override protected def finalCheckModeNextPage(userAnswers: UserAnswers, hasAnswerChanged: Boolean): Call =
+    controllers.routes.JourneyRecoveryController.onPageLoad()
 }

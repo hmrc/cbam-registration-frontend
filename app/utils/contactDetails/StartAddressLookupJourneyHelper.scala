@@ -17,6 +17,7 @@
 package utils.contactDetails
 
 import config.FrontendAppConfig
+import models.Mode
 import models.addressLookup.*
 import play.api.i18n.{Lang, Messages, MessagesApi, MessagesImpl}
 import play.api.mvc.RequestHeader
@@ -27,13 +28,13 @@ class StartAddressLookupJourneyHelper @Inject() (
     config: FrontendAppConfig
 )(implicit messagesApi: MessagesApi) {
 
-  def createRequest()(implicit request: RequestHeader): AddressLookupRequest = {
+  def createRequest(mode: Mode)(implicit request: RequestHeader): AddressLookupRequest = {
 
     val eng: Messages = MessagesImpl(Lang("en"), messagesApi)
     val wel: Messages = MessagesImpl(Lang("cy"), messagesApi)
 
     val journeyOptions = JourneyOptions(
-      continueUrl = config.addressLookupContinueUrl,
+      continueUrl = config.addressLookupContinueUrl(mode),
       serviceHref = config.loginContinueUrl,
       signOutHref = s"${config.host}${controllers.auth.routes.AuthController.signOut().url}",
       accessibilityFooterUrl = config.accessibilityStatementUrl,

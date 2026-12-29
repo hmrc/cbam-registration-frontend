@@ -18,6 +18,7 @@ package controllers.contactDetails
 
 import base.SpecBase
 import connectors.AddressLookupConnector
+import models.{CheckMode, FinalCheckMode, NormalMode}
 import models.errors.ApiError.InternalServerError
 import org.mockito.ArgumentMatchers.{any, eq as eqTo}
 import org.mockito.Mockito.{reset, times, verify, when}
@@ -35,8 +36,9 @@ class AddressLookupControllerSpec extends SpecBase {
   val mockAddressLookupConnector: AddressLookupConnector = mock[AddressLookupConnector]
   val mockHelper: StartAddressLookupJourneyHelper        = mock[StartAddressLookupJourneyHelper]
 
-  lazy val addressLookupInitialiseRoute: String = routes.AddressLookupController.initialise().url
-  lazy val addressLookupReturnRoute: String     = routes.AddressLookupController.getAddress(id = testJourneyId).url
+  lazy val addressLookupInitialiseRoute: String = routes.AddressLookupController.initialise(NormalMode).url
+  lazy val addressLookupReturnRoute: String     =
+    routes.AddressLookupController.getAddress(id = testJourneyId, NormalMode).url
 
   override def beforeEach(): Unit = {
     super.beforeEach()
@@ -48,7 +50,7 @@ class AddressLookupControllerSpec extends SpecBase {
     ".initialise" must {
 
       "redirect to the address lookup redirect url when the journey is started successfully" in {
-        when(mockHelper.createRequest()(any())).thenReturn(testAddressLookupRequest)
+        when(mockHelper.createRequest(any())(any())).thenReturn(testAddressLookupRequest)
         when(mockAddressLookupConnector.initialiseJourney(any())(any()))
           .thenReturn(ResultT.fromValue(testAddressLookupRedirectUrl))
 
@@ -67,13 +69,13 @@ class AddressLookupControllerSpec extends SpecBase {
           status(result)                 mustEqual SEE_OTHER
           redirectLocation(result).value mustEqual testAddressLookupRedirectUrl
 
-          verify(mockHelper, times(1)).createRequest()(any())
+          verify(mockHelper, times(1)).createRequest(eqTo(NormalMode))(any())
           verify(mockAddressLookupConnector, times(1)).initialiseJourney(eqTo(testAddressLookupRequest))(any())
         }
       }
 
       "redirect to Journey Recovery if there is an error starting the address lookup journey" in {
-        when(mockHelper.createRequest()(any())).thenReturn(testAddressLookupRequest)
+        when(mockHelper.createRequest(any())(any())).thenReturn(testAddressLookupRequest)
         when(mockAddressLookupConnector.initialiseJourney(any())(any()))
           .thenReturn(ResultT.fromError(InternalServerError))
 
@@ -92,7 +94,7 @@ class AddressLookupControllerSpec extends SpecBase {
           status(result)                 mustEqual SEE_OTHER
           redirectLocation(result).value mustEqual controllers.routes.JourneyRecoveryController.onPageLoad().url
 
-          verify(mockHelper, times(1)).createRequest()(any())
+          verify(mockHelper, times(1)).createRequest(eqTo(NormalMode))(any())
           verify(mockAddressLookupConnector, times(1)).initialiseJourney(eqTo(testAddressLookupRequest))(any())
         }
       }
@@ -113,7 +115,7 @@ class AddressLookupControllerSpec extends SpecBase {
 
     ".getAddress" must {
 
-      "redirect to Check Your Answers and save the confirmed address when the address is retrieved successfully" in {
+      "redirect to Check Your Answers and save the confirmed address when the address is retrieved successfully in normal mode" in {
         when(mockAddressLookupConnector.getAddress(any())(any()))
           .thenReturn(ResultT.fromValue(testAddressLookupResponse))
         when(mockUserAnswersConnector.set(any())(any())).thenReturn(Future.successful(true))
@@ -131,6 +133,59 @@ class AddressLookupControllerSpec extends SpecBase {
 
           status(result)                 mustEqual SEE_OTHER
           redirectLocation(result).value mustEqual routes.CheckContactDetailsController.onPageLoad().url
+
+          verify(mockAddressLookupConnector, times(1)).getAddress(eqTo(testJourneyId))(any())
+          verify(mockUserAnswersConnector, times(1)).set(
+            eqTo(emptyUserAnswers.withPage(AddressPage, testAddress))
+          )(any())
+        }
+      }
+
+      "redirect to Check Your Answers and save the confirmed address when the address is retrieved successfully in check mode" in {
+        when(mockAddressLookupConnector.getAddress(any())(any()))
+          .thenReturn(ResultT.fromValue(testAddressLookupResponse))
+        when(mockUserAnswersConnector.set(any())(any())).thenReturn(Future.successful(true))
+
+        val application = applicationBuilder(userAnswers = Some(emptyUserAnswers))
+          .overrides(
+            bind[AddressLookupConnector].toInstance(mockAddressLookupConnector)
+          )
+          .build()
+
+        running(application) {
+          val request = FakeRequest(GET, routes.AddressLookupController.getAddress(id = testJourneyId, CheckMode).url)
+
+          val result = route(application, request).value
+
+          status(result)                 mustEqual SEE_OTHER
+          redirectLocation(result).value mustEqual routes.CheckContactDetailsController.onPageLoad().url
+
+          verify(mockAddressLookupConnector, times(1)).getAddress(eqTo(testJourneyId))(any())
+          verify(mockUserAnswersConnector, times(1)).set(
+            eqTo(emptyUserAnswers.withPage(AddressPage, testAddress))
+          )(any())
+        }
+      }
+
+      "redirect to CheckAndSubmit and save the confirmed address when the address is retrieved successfully in final check mode" in {
+        when(mockAddressLookupConnector.getAddress(any())(any()))
+          .thenReturn(ResultT.fromValue(testAddressLookupResponse))
+        when(mockUserAnswersConnector.set(any())(any())).thenReturn(Future.successful(true))
+
+        val application = applicationBuilder(userAnswers = Some(emptyUserAnswers))
+          .overrides(
+            bind[AddressLookupConnector].toInstance(mockAddressLookupConnector)
+          )
+          .build()
+
+        running(application) {
+          val request =
+            FakeRequest(GET, routes.AddressLookupController.getAddress(id = testJourneyId, FinalCheckMode).url)
+
+          val result = route(application, request).value
+
+          status(result)                 mustEqual SEE_OTHER
+          redirectLocation(result).value mustEqual controllers.routes.CheckAndSubmitController.onPageLoad().url
 
           verify(mockAddressLookupConnector, times(1)).getAddress(eqTo(testJourneyId))(any())
           verify(mockUserAnswersConnector, times(1)).set(

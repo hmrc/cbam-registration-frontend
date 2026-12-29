@@ -18,6 +18,7 @@ package utils.contactDetails
 
 import base.SpecBase
 import config.FrontendAppConfig
+import models.{CheckMode, FinalCheckMode, NormalMode}
 import models.addressLookup.{AddressLookupRequest, JourneyLabels, TimeoutConfig}
 import org.mockito.ArgumentMatchers.{any, eq as eqTo}
 import org.mockito.Mockito.*
@@ -36,7 +37,9 @@ class StartAddressLookupJourneyHelperSpec extends SpecBase {
 
   ".createRequest" must {
     when(mockConfig.host).thenReturn("http://localhost:11010")
-    when(mockConfig.addressLookupContinueUrl).thenReturn("/test-continue-url")
+    when(mockConfig.addressLookupContinueUrl(NormalMode)).thenReturn("/test-continue-url")
+    when(mockConfig.addressLookupContinueUrl(CheckMode)).thenReturn("/test-continue-url-check")
+    when(mockConfig.addressLookupContinueUrl(FinalCheckMode)).thenReturn("/test-continue-url-final-check")
     when(mockConfig.loginContinueUrl).thenReturn("/test-service-href")
     when(mockConfig.accessibilityStatementUrl).thenReturn("/test-accessibility-url")
     when(mockConfig.feedbackUrl(any())).thenReturn("/test-feedback-url")
@@ -59,12 +62,52 @@ class StartAddressLookupJourneyHelperSpec extends SpecBase {
     when(mockMessagesApi(eqTo("address.phaseBanner.text"), any())(any())).thenReturn("address.phaseBanner.text")
     when(mockMessagesApi(eqTo("address.phaseBanner.linkText"), any())(any())).thenReturn("address.phaseBanner.linkText")
 
-    "create the AddressLookupRequest" in {
-      val result = helper.createRequest()
+    "create the AddressLookupRequest in normal mode" in {
+      val result = helper.createRequest(NormalMode)
 
       result mustBe AddressLookupRequest(
         version = 2,
         options = testJourneyOptions.copy(
+          signOutHref = s"http://localhost:11010${controllers.auth.routes.AuthController.signOut().url}",
+          timeoutConfig = TimeoutConfig(
+            timeoutAmount = 900,
+            timeoutUrl = s"http://localhost:11010${controllers.auth.routes.AuthController.signOutNoSurvey().url}"
+          )
+        ),
+        labels = JourneyLabels(
+          en = testLanguageLabels,
+          cy = testLanguageLabels
+        )
+      )
+    }
+
+    "create the AddressLookupRequest in check mode" in {
+      val result = helper.createRequest(CheckMode)
+
+      result mustBe AddressLookupRequest(
+        version = 2,
+        options = testJourneyOptions.copy(
+          continueUrl = "/test-continue-url-check",
+          signOutHref = s"http://localhost:11010${controllers.auth.routes.AuthController.signOut().url}",
+          timeoutConfig = TimeoutConfig(
+            timeoutAmount = 900,
+            timeoutUrl = s"http://localhost:11010${controllers.auth.routes.AuthController.signOutNoSurvey().url}"
+          )
+        ),
+        labels = JourneyLabels(
+          en = testLanguageLabels,
+          cy = testLanguageLabels
+        )
+      )
+    }
+
+    "create the AddressLookupRequest in final check mode" in {
+      val result = helper.createRequest(FinalCheckMode)
+
+      result mustBe AddressLookupRequest(
+        version = 2,
+        options = testJourneyOptions.copy(
+          continueUrl = "/test-continue-url-final-check",
           signOutHref = s"http://localhost:11010${controllers.auth.routes.AuthController.signOut().url}",
           timeoutConfig = TimeoutConfig(
             timeoutAmount = 900,

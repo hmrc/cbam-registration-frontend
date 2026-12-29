@@ -19,7 +19,7 @@ package viewmodels.checkAnswers
 import cats.syntax.all.*
 import config.CurrencyFormatter.currencyFormat
 import controllers.importDetails.routes
-import models.{CheckMode, UserAnswers}
+import models.{CheckMode, FinalCheckMode, UserAnswers}
 import pages.TotalValueImportedPage
 import play.api.i18n.Messages
 import uk.gov.hmrc.govukfrontend.views.viewmodels.summarylist.SummaryListRow
@@ -42,7 +42,7 @@ object TotalValueImportedSummary {
         actions = Seq(
           ActionItemViewModel(
             "site.change",
-            if (isFinalCheck) "/todo-final-check-mode"
+            if (isFinalCheck) routes.TotalValueImportedController.onPageLoad(FinalCheckMode).url
             else routes.TotalValueImportedController.onPageLoad(CheckMode).url
           )
             .withVisuallyHiddenText(

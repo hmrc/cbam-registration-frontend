@@ -34,7 +34,7 @@ class ContactByPhonePageSpec extends SpecBase {
 
       "go to the address lookup handoff controller when the answer is no" in {
         val answers = emptyUserAnswers.withPage(ContactByPhonePage, false)
-        ContactByPhonePage.nextPage(NormalMode, answers) mustBe routes.AddressLookupController.initialise()
+        ContactByPhonePage.nextPage(NormalMode, answers) mustBe routes.AddressLookupController.initialise(NormalMode)
       }
 
       "go to journey recovery when there is no answer in the user answers" in {
@@ -69,6 +69,37 @@ class ContactByPhonePageSpec extends SpecBase {
           val answers = emptyUserAnswers
           ContactByPhonePage.nextPage(CheckMode, answers) mustBe controllers.routes.JourneyRecoveryController
             .onPageLoad()
+        }
+      }
+    }
+
+    "in Final Check mode" when {
+
+      "the answer has not changed" must {
+        "go to the CheckAndSubmit page" in {
+          val answers = emptyUserAnswers.withPage(ContactByPhonePage, true)
+          ContactByPhonePage.nextPage(FinalCheckMode, answers, hasAnswerChanged = false) mustBe
+            controllers.routes.CheckAndSubmitController.onPageLoad()
+        }
+      }
+
+      "the answer has changed" must {
+        "go to the phone number page when the answer is yes" in {
+          val answers = emptyUserAnswers.withPage(ContactByPhonePage, true)
+          ContactByPhonePage.nextPage(FinalCheckMode, answers) mustBe
+            routes.PhoneNumberController.onPageLoad(FinalCheckMode)
+        }
+
+        "go to the CheckAndSubmit page when the answer is no" in {
+          val answers = emptyUserAnswers.withPage(ContactByPhonePage, false)
+          ContactByPhonePage.nextPage(FinalCheckMode, answers) mustBe
+            controllers.routes.CheckAndSubmitController.onPageLoad()
+        }
+
+        "go to journey recovery when there is no answer in the user answers" in {
+          val answers = emptyUserAnswers
+          ContactByPhonePage.nextPage(FinalCheckMode, answers) mustBe
+            controllers.routes.JourneyRecoveryController.onPageLoad()
         }
       }
     }
