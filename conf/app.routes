@@ -120,6 +120,9 @@ GET         /confirmed-address                            controllers.contactDet
 
 GET         /check-contact-details                        controllers.contactDetails.CheckContactDetailsController.onPageLoad()
 
+GET         /submit-answers                               controllers.CheckAndSubmitController.onPageLoad()
+POST        /submit-answers                               controllers.CheckAndSubmitController.onSubmit()
+
 GET         /change-:sectorType-expected                  controllers.importDetails.ImportWeightController.onPageLoad(sectorType: String, mode: Mode = CheckMode)
 POST        /change-:sectorType-expected                  controllers.importDetails.ImportWeightController.onSubmit(sectorType: String, mode: Mode = CheckMode)
 GET         /:sectorType-expected                         controllers.importDetails.ImportWeightController.onPageLoad(sectorType: String, mode: Mode = NormalMode)

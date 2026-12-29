@@ -28,14 +28,22 @@ import viewmodels.implicits.*
 
 object ImportWeightSummary {
 
-  def row(answers: UserAnswers, sectorType: String)(implicit messages: Messages): Option[SummaryListRow] =
+  def row(
+      answers: UserAnswers,
+      sectorType: String,
+      isFinalCheck: Boolean
+  )(implicit messages: Messages): Option[SummaryListRow] =
     answers.get(ImportWeightPage(sectorType)).map { answer =>
       val sectorName = urlToContent(sectorType)
       SummaryListRowViewModel(
         key = KeyViewModel(messages("importWeight.checkYourAnswersLabel", sectorName.capitalize)),
         value = ValueViewModel(weightFormat(answer)),
         actions = Seq(
-          ActionItemViewModel("site.change", routes.ImportWeightController.onPageLoad(sectorType, CheckMode).url)
+          ActionItemViewModel(
+            "site.change",
+            if (isFinalCheck) "/todo-final-check-mode"
+            else routes.ImportWeightController.onPageLoad(sectorType, CheckMode).url
+          )
             .withVisuallyHiddenText(messages("importWeight.change.hidden", sectorName))
         )
       )

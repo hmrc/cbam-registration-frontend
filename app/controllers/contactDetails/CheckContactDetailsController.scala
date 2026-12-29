@@ -41,7 +41,7 @@ class CheckContactDetailsController @Inject() (
 
   def onPageLoad(): Action[AnyContent] =
     (identify andThen requireCbam andThen getData andThen requireData) { implicit request =>
-      helper.getSummaryList(request.userAnswers) match {
+      helper.getSummaryList(request.userAnswers, isFinalCheck = false) match {
         case Some(summaryList) => Ok(view(summaryList))
         case None              =>
           logger.warn(

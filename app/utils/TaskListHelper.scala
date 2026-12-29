@@ -51,7 +51,7 @@ class TaskListHelper {
       title = TaskListItemTitle(content = Text(messages("taskList.reviewAndSubmit.title"))),
       hint = Some(HintViewModel(Text(messages("taskList.reviewAndSubmit.hint")))),
       status = if (detailsComplete) incomplete else cannotStartYet,
-      href = if (detailsComplete) Some("/todo-44") else None
+      href = if (detailsComplete) Some(controllers.routes.CheckAndSubmitController.onPageLoad().url) else None
     )
 
     TaskList(items = Seq(importDetailsItem, contactDetailsItem, reviewAndSubmitItem))

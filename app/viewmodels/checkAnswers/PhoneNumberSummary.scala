@@ -26,13 +26,17 @@ import viewmodels.implicits.*
 
 object PhoneNumberSummary {
 
-  def row(answers: UserAnswers)(implicit messages: Messages): Option[SummaryListRow] =
+  def row(answers: UserAnswers, isFinalCheck: Boolean)(implicit messages: Messages): Option[SummaryListRow] =
     answers.get(PhoneNumberPage).map { answer =>
       SummaryListRowViewModel(
         key = "phoneNumber.checkYourAnswersLabel",
         value = ValueViewModel(answer),
         actions = Seq(
-          ActionItemViewModel("site.change", routes.PhoneNumberController.onPageLoad(CheckMode).url)
+          ActionItemViewModel(
+            "site.change",
+            if (isFinalCheck) "/todo-final-check-mode"
+            else routes.PhoneNumberController.onPageLoad(CheckMode).url
+          )
             .withVisuallyHiddenText(messages("phoneNumber.change.hidden"))
         )
       )

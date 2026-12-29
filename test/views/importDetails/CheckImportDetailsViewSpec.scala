@@ -24,6 +24,7 @@ import play.twirl.api.Html
 import utils.{DateTimeFormats, ViewTestHelpers}
 import viewmodels.checkAnswers.{ImportWeightSummary, SectorsToImportSummary, TotalValueImportedSummary}
 import viewmodels.govuk.summarylist.*
+import viewmodels.importDetails.CheckImportDetailsViewModel
 import views.html.importDetails.CheckImportDetailsView
 
 import java.time.LocalDate
@@ -55,13 +56,15 @@ class CheckImportDetailsViewSpec extends ViewTestHelpers {
     implicit val viewTest: ViewTest = new ViewTest {
       private implicit val msgs: Messages = mcc
       override val page: Html             = inject[CheckImportDetailsView].apply(
-        estimatedAmounts = SummaryListViewModel(TotalValueImportedSummary.row(answers).toSeq),
-        sectors = SummaryListViewModel(SectorsToImportSummary.row(answers).toSeq),
-        estimatedWeights = SummaryListViewModel(
-          Seq("aluminium", "iron-and-steel").flatMap(ImportWeightSummary.row(answers, _))
-        ),
-        liabilityStartDate = liabilityStartDate,
-        liabilityEndDate = liabilityEndDate
+        CheckImportDetailsViewModel(
+          SummaryListViewModel(TotalValueImportedSummary.row(answers, isFinalCheck = false).toSeq),
+          SummaryListViewModel(SectorsToImportSummary.row(answers, isFinalCheck = false).toSeq),
+          SummaryListViewModel(
+            Seq("aluminium", "iron-and-steel").flatMap(ImportWeightSummary.row(answers, _, isFinalCheck = false))
+          ),
+          liabilityStartDate,
+          liabilityEndDate
+        )
       )
       override val pageTitle: String      = title
       override val pageHeading: String    = title
