@@ -18,7 +18,9 @@ package controllers.actions
 
 import base.SpecBase
 import config.FrontendAppConfig
+import connectors.RegistrationDetailsConnector
 import controllers.routes
+import models.errors.ApiError.{InternalServerError, NotFoundError}
 import models.requests.IdentifierRequest
 import org.mockito.ArgumentMatchers
 import org.mockito.ArgumentMatchers.any
@@ -28,6 +30,7 @@ import play.api.mvc.Results.Ok
 import play.api.mvc.{BodyParsers, Request, Result}
 import play.api.test.FakeRequest
 import play.api.test.Helpers.{await, contentAsString, defaultAwaitTimeout, redirectLocation, status}
+import types.ResultT
 import uk.gov.hmrc.auth.core.*
 import uk.gov.hmrc.auth.core.AffinityGroup.{Agent, Individual, Organisation}
 import uk.gov.hmrc.auth.core.AuthProvider.GovernmentGateway
@@ -39,9 +42,10 @@ import scala.concurrent.Future
 
 class IdentifierActionSpec extends SpecBase {
 
-  val mockAuthConnector: AuthConnector       = mock[AuthConnector]
-  val mockAppConfig: FrontendAppConfig       = mock[FrontendAppConfig]
-  val defaultBodyParser: BodyParsers.Default = app.injector.instanceOf[BodyParsers.Default]
+  val mockAuthConnector: AuthConnector                      = mock[AuthConnector]
+  val mockAppConfig: FrontendAppConfig                      = mock[FrontendAppConfig]
+  val defaultBodyParser: BodyParsers.Default                = app.injector.instanceOf[BodyParsers.Default]
+  val mockRegDetailsConnector: RegistrationDetailsConnector = mock[RegistrationDetailsConnector]
 
   val someCredentials  = Some(Credentials(testCredId, "GovernmentGateway"))
   val cbamEnrolmentKey = "HMRC-CBAM-ORG"
@@ -71,7 +75,8 @@ class IdentifierActionSpec extends SpecBase {
     new AuthenticatedIdentifierAction(
       mockAuthConnector,
       mockAppConfig,
-      defaultBodyParser
+      defaultBodyParser,
+      mockRegDetailsConnector
     )
 
   val testAction: Request[_] => Future[Result] = { _ =>
@@ -80,7 +85,7 @@ class IdentifierActionSpec extends SpecBase {
 
   override def beforeEach(): Unit = {
     super.beforeEach()
-    reset(mockAuthConnector, mockAppConfig)
+    reset(mockAuthConnector, mockAppConfig, mockRegDetailsConnector)
     when(mockAppConfig.cdsEnrolmentKey).thenReturn(cdsEnrolmentKey)
     when(mockAppConfig.cbamEnrolmentKey).thenReturn(cbamEnrolmentKey)
     when(mockAppConfig.eoriIdentifierKey).thenReturn(identifierKey)
@@ -207,7 +212,7 @@ class IdentifierActionSpec extends SpecBase {
       contentAsString(result) mustBe testContent
     }
 
-    "execute the block and return OK if authorised with CDS and CBAM enrolments" in {
+    "execute the block and return OK if authorised with CDS and CBAM enrolments, if not already registered for CBAM" in {
       when(
         mockAuthConnector.authorise(
           ArgumentMatchers.eq(
@@ -222,6 +227,8 @@ class IdentifierActionSpec extends SpecBase {
       )
         .thenReturn(Future(new ~(new ~(new ~(someCredentials, cdsAndCbamEnrolments), Some(Organisation)), Some(User))))
 
+      when(mockRegDetailsConnector.getRegistrationDetails(any())(any())).thenReturn(ResultT.fromError(NotFoundError))
+
       val result: Future[Result] = testIdentifierAction.invokeBlock(
         FakeRequest(),
         { (request: IdentifierRequest[_]) =>
@@ -235,6 +242,54 @@ class IdentifierActionSpec extends SpecBase {
 
       status(result)          mustBe OK
       contentAsString(result) mustBe testContent
+    }
+
+    "redirect to AlreadyRegistered page when the user is already registered for CBAM" in {
+      when(
+        mockAuthConnector.authorise(
+          ArgumentMatchers.eq(
+            AuthProviders(GovernmentGateway)
+              and CredentialStrength(strong)
+              and ConfidenceLevel.L50
+          ),
+          ArgumentMatchers.eq(
+            credentials and allEnrolments and affinityGroup and credentialRole
+          )
+        )(any(), any())
+      )
+        .thenReturn(Future(new ~(new ~(new ~(someCredentials, cdsAndCbamEnrolments), Some(Organisation)), Some(User))))
+
+      when(mockRegDetailsConnector.getRegistrationDetails(any())(any()))
+        .thenReturn(ResultT.fromValue(testRegistrationDetails))
+
+      val result: Future[Result] = testIdentifierAction.invokeBlock(FakeRequest(), testAction)
+
+      status(result)                 mustBe SEE_OTHER
+      redirectLocation(result).value mustBe routes.AlreadyRegisteredController.onPageLoad().url
+    }
+
+    "redirect to JourneyRecovery page when the user has a CBAM enrolment but registration status cannot be determined" in {
+      when(
+        mockAuthConnector.authorise(
+          ArgumentMatchers.eq(
+            AuthProviders(GovernmentGateway)
+              and CredentialStrength(strong)
+              and ConfidenceLevel.L50
+          ),
+          ArgumentMatchers.eq(
+            credentials and allEnrolments and affinityGroup and credentialRole
+          )
+        )(any(), any())
+      )
+        .thenReturn(Future(new ~(new ~(new ~(someCredentials, cdsAndCbamEnrolments), Some(Organisation)), Some(User))))
+
+      when(mockRegDetailsConnector.getRegistrationDetails(any())(any()))
+        .thenReturn(ResultT.fromError(InternalServerError))
+
+      val result: Future[Result] = testIdentifierAction.invokeBlock(FakeRequest(), testAction)
+
+      status(result)                 mustBe SEE_OTHER
+      redirectLocation(result).value mustBe routes.JourneyRecoveryController.onPageLoad().url
     }
 
     "redirect to AgentCannotRegister page when affinity group is Agent" in {
