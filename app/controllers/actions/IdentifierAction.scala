@@ -18,9 +18,7 @@ package controllers.actions
 
 import com.google.inject.Inject
 import config.FrontendAppConfig
-import connectors.RegistrationDetailsConnector
 import controllers.routes
-import models.errors.ApiError.NotFoundError
 import models.requests.IdentifierRequest
 import play.api.Logging
 import play.api.mvc.*
@@ -44,8 +42,7 @@ trait IdentifierAction
 class AuthenticatedIdentifierAction @Inject() (
     override val authConnector: AuthConnector,
     config: FrontendAppConfig,
-    val parser: BodyParsers.Default,
-    registrationDetailsConnector: RegistrationDetailsConnector
+    val parser: BodyParsers.Default
 )(implicit val executionContext: ExecutionContext)
     extends IdentifierAction
     with AuthorisedFunctions
@@ -73,20 +70,7 @@ class AuthenticatedIdentifierAction @Inject() (
           getOptIdentifierValue(enrolments, config.cdsEnrolmentKey, config.eoriIdentifierKey)
         val optCbamEori: Option[String] =
           getOptIdentifierValue(enrolments, config.cbamEnrolmentKey, config.eoriIdentifierKey)
-
-        optCbamEori match {
-          case Some(eori) =>
-            registrationDetailsConnector.getRegistrationDetails(eori).value.flatMap {
-              case Right(_)            =>
-                Future.successful(Redirect(routes.AlreadyRegisteredController.onPageLoad()))
-              case Left(NotFoundError) =>
-                block(IdentifierRequest(request, credentials.providerId, hasEori, optCdsEori, optCbamEori))
-              case Left(_)             =>
-                Future.successful(Redirect(routes.JourneyRecoveryController.onPageLoad()))
-            }
-          case None       =>
-            block(IdentifierRequest(request, credentials.providerId, hasEori, optCdsEori, optCbamEori))
-        }
+        block(IdentifierRequest(request, credentials.providerId, hasEori, optCdsEori, optCbamEori))
       case _                                      =>
         logger.warn("[AuthenticatedIdentifierAction][invokeBlock] Unable to retrieve credId")
         throw new UnauthorizedException("Failed to retrieve valid auth data")

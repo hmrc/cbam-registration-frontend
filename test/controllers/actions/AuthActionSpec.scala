@@ -19,7 +19,6 @@ package controllers.actions
 import base.SpecBase
 import com.google.inject.Inject
 import config.FrontendAppConfig
-import connectors.RegistrationDetailsConnector
 import controllers.routes
 import play.api.mvc.{Action, AnyContent, BodyParsers, Results}
 import play.api.test.FakeRequest
@@ -46,15 +45,13 @@ class AuthActionSpec extends SpecBase {
         val application = applicationBuilder(userAnswers = None).build()
 
         running(application) {
-          val bodyParsers                  = application.injector.instanceOf[BodyParsers.Default]
-          val appConfig                    = application.injector.instanceOf[FrontendAppConfig]
-          val registrationDetailsConnector = application.injector.instanceOf[RegistrationDetailsConnector]
+          val bodyParsers = application.injector.instanceOf[BodyParsers.Default]
+          val appConfig   = application.injector.instanceOf[FrontendAppConfig]
 
           val authAction = new AuthenticatedIdentifierAction(
             new FakeFailingAuthConnector(new MissingBearerToken),
             appConfig,
-            bodyParsers,
-            registrationDetailsConnector
+            bodyParsers
           )
           val controller = new Harness(authAction)
           val result     = controller.onPageLoad()(FakeRequest())
@@ -72,15 +69,13 @@ class AuthActionSpec extends SpecBase {
         val application = applicationBuilder(userAnswers = None).build()
 
         running(application) {
-          val bodyParsers                  = application.injector.instanceOf[BodyParsers.Default]
-          val appConfig                    = application.injector.instanceOf[FrontendAppConfig]
-          val registrationDetailsConnector = application.injector.instanceOf[RegistrationDetailsConnector]
+          val bodyParsers = application.injector.instanceOf[BodyParsers.Default]
+          val appConfig   = application.injector.instanceOf[FrontendAppConfig]
 
           val authAction = new AuthenticatedIdentifierAction(
             new FakeFailingAuthConnector(new BearerTokenExpired),
             appConfig,
-            bodyParsers,
-            registrationDetailsConnector
+            bodyParsers
           )
           val controller = new Harness(authAction)
           val result     = controller.onPageLoad()(FakeRequest())
@@ -98,15 +93,13 @@ class AuthActionSpec extends SpecBase {
         val application = applicationBuilder(userAnswers = None).build()
 
         running(application) {
-          val bodyParsers                  = application.injector.instanceOf[BodyParsers.Default]
-          val appConfig                    = application.injector.instanceOf[FrontendAppConfig]
-          val registrationDetailsConnector = application.injector.instanceOf[RegistrationDetailsConnector]
+          val bodyParsers = application.injector.instanceOf[BodyParsers.Default]
+          val appConfig   = application.injector.instanceOf[FrontendAppConfig]
 
           val authAction = new AuthenticatedIdentifierAction(
             new FakeFailingAuthConnector(new InsufficientEnrolments),
             appConfig,
-            bodyParsers,
-            registrationDetailsConnector
+            bodyParsers
           )
           val controller = new Harness(authAction)
           val result     = controller.onPageLoad()(FakeRequest())
@@ -124,15 +117,13 @@ class AuthActionSpec extends SpecBase {
         val application = applicationBuilder(userAnswers = None).build()
 
         running(application) {
-          val bodyParsers                  = application.injector.instanceOf[BodyParsers.Default]
-          val appConfig                    = application.injector.instanceOf[FrontendAppConfig]
-          val registrationDetailsConnector = application.injector.instanceOf[RegistrationDetailsConnector]
+          val bodyParsers = application.injector.instanceOf[BodyParsers.Default]
+          val appConfig   = application.injector.instanceOf[FrontendAppConfig]
 
           val authAction = new AuthenticatedIdentifierAction(
             new FakeFailingAuthConnector(new InsufficientConfidenceLevel),
             appConfig,
-            bodyParsers,
-            registrationDetailsConnector
+            bodyParsers
           )
           val controller = new Harness(authAction)
           val result     = controller.onPageLoad()(FakeRequest())
@@ -150,15 +141,13 @@ class AuthActionSpec extends SpecBase {
         val application = applicationBuilder(userAnswers = None).build()
 
         running(application) {
-          val bodyParsers                  = application.injector.instanceOf[BodyParsers.Default]
-          val appConfig                    = application.injector.instanceOf[FrontendAppConfig]
-          val registrationDetailsConnector = application.injector.instanceOf[RegistrationDetailsConnector]
+          val bodyParsers = application.injector.instanceOf[BodyParsers.Default]
+          val appConfig   = application.injector.instanceOf[FrontendAppConfig]
 
           val authAction = new AuthenticatedIdentifierAction(
             new FakeFailingAuthConnector(new UnsupportedAuthProvider),
             appConfig,
-            bodyParsers,
-            registrationDetailsConnector
+            bodyParsers
           )
           val controller = new Harness(authAction)
           val result     = controller.onPageLoad()(FakeRequest())
@@ -176,15 +165,13 @@ class AuthActionSpec extends SpecBase {
         val application = applicationBuilder(userAnswers = None).build()
 
         running(application) {
-          val bodyParsers                  = application.injector.instanceOf[BodyParsers.Default]
-          val appConfig                    = application.injector.instanceOf[FrontendAppConfig]
-          val registrationDetailsConnector = application.injector.instanceOf[RegistrationDetailsConnector]
+          val bodyParsers = application.injector.instanceOf[BodyParsers.Default]
+          val appConfig   = application.injector.instanceOf[FrontendAppConfig]
 
           val authAction = new AuthenticatedIdentifierAction(
             new FakeFailingAuthConnector(new UnsupportedAffinityGroup),
             appConfig,
-            bodyParsers,
-            registrationDetailsConnector
+            bodyParsers
           )
           val controller = new Harness(authAction)
           val result     = controller.onPageLoad()(FakeRequest())
@@ -202,15 +189,13 @@ class AuthActionSpec extends SpecBase {
         val application = applicationBuilder(userAnswers = None).build()
 
         running(application) {
-          val bodyParsers                  = application.injector.instanceOf[BodyParsers.Default]
-          val appConfig                    = application.injector.instanceOf[FrontendAppConfig]
-          val registrationDetailsConnector = application.injector.instanceOf[RegistrationDetailsConnector]
+          val bodyParsers = application.injector.instanceOf[BodyParsers.Default]
+          val appConfig   = application.injector.instanceOf[FrontendAppConfig]
 
           val authAction = new AuthenticatedIdentifierAction(
             new FakeFailingAuthConnector(new UnsupportedCredentialRole),
             appConfig,
-            bodyParsers,
-            registrationDetailsConnector
+            bodyParsers
           )
           val controller = new Harness(authAction)
           val result     = controller.onPageLoad()(FakeRequest())

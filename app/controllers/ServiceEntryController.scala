@@ -16,8 +16,9 @@
 
 package controllers
 
-import connectors.UserAnswersConnector
+import connectors.{RegistrationDetailsConnector, UserAnswersConnector}
 import controllers.actions.*
+import models.errors.ApiError.NotFoundError
 import play.api.Logging
 import play.api.i18n.{I18nSupport, MessagesApi}
 import play.api.mvc.{Action, AnyContent, MessagesControllerComponents}
@@ -31,16 +32,15 @@ class ServiceEntryController @Inject() (
     identify: IdentifierAction,
     getData: DataRetrievalAction,
     userAnswersConnector: UserAnswersConnector,
+    registrationDetailsConnector: RegistrationDetailsConnector,
     val controllerComponents: MessagesControllerComponents
 )(implicit ec: ExecutionContext)
     extends FrontendBaseController
     with I18nSupport
     with Logging {
 
-  // TODO: Check if user is already registered via call to ETMP before creating user answers and redirect to /already-registered if so
-
   def onPageLoad(): Action[AnyContent] = (identify andThen getData).async { implicit request =>
-    request.userAnswers match {
+    lazy val serviceEntryRedirect = request.userAnswers match {
       case None    =>
         for {
           _ <- userAnswersConnector.create(request.credId)
@@ -49,6 +49,19 @@ class ServiceEntryController @Inject() (
         // TODO: Handle routing when user answers exist (e.g. if user is returning to service)
         Future.successful(Redirect(controllers.liability.routes.LiabilityIntroductionController.onPageLoad().url))
     }
-  }
 
+    request.cbamEori match {
+      case Some(eori) =>
+        registrationDetailsConnector.getRegistrationDetails(eori).value.flatMap {
+          case Right(_)            =>
+            Future.successful(Redirect(routes.AlreadyRegisteredController.onPageLoad()))
+          case Left(NotFoundError) =>
+            serviceEntryRedirect
+          case Left(_)             =>
+            Future.successful(Redirect(routes.JourneyRecoveryController.onPageLoad()))
+        }
+      case None       =>
+        serviceEntryRedirect
+    }
+  }
 }
