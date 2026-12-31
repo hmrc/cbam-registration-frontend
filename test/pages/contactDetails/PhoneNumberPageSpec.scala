@@ -29,7 +29,7 @@ class PhoneNumberPageSpec extends SpecBase {
 
       "go to the address lookup handoff controller when an answer has been provided" in {
         val answers = emptyUserAnswers.withPage(PhoneNumberPage, testPhone)
-        PhoneNumberPage.nextPage(NormalMode, answers) mustBe routes.AddressLookupController.initialise()
+        PhoneNumberPage.nextPage(NormalMode, answers) mustBe routes.AddressLookupController.initialise(NormalMode)
       }
 
       "go to journey recovery when there is no answer in the user answers" in {
@@ -54,6 +54,27 @@ class PhoneNumberPageSpec extends SpecBase {
       "go to journey recovery when there is no answer in the user answers" in {
         val answers = emptyUserAnswers
         PhoneNumberPage.nextPage(CheckMode, answers) mustBe controllers.routes.JourneyRecoveryController.onPageLoad()
+      }
+    }
+
+    "in Final Check mode" must {
+
+      "go to the CheckAndSubmit page when the answer has changed" in {
+        val answers = emptyUserAnswers.withPage(PhoneNumberPage, testPhone)
+        PhoneNumberPage.nextPage(FinalCheckMode, answers) mustBe
+          controllers.routes.CheckAndSubmitController.onPageLoad()
+      }
+
+      "go to the CheckAndSubmit page when the answer has not changed" in {
+        val answers = emptyUserAnswers.withPage(PhoneNumberPage, testPhone)
+        PhoneNumberPage.nextPage(FinalCheckMode, answers, hasAnswerChanged = false) mustBe
+          controllers.routes.CheckAndSubmitController.onPageLoad()
+      }
+
+      "go to journey recovery when there is no answer in the user answers" in {
+        val answers = emptyUserAnswers
+        PhoneNumberPage.nextPage(FinalCheckMode, answers) mustBe
+          controllers.routes.JourneyRecoveryController.onPageLoad()
       }
     }
   }

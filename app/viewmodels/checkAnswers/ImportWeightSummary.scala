@@ -18,7 +18,7 @@ package viewmodels.checkAnswers
 
 import config.WeightFormatter.weightFormat
 import controllers.importDetails.routes
-import models.{CheckMode, UserAnswers}
+import models.{CheckMode, FinalCheckMode, UserAnswers}
 import pages.ImportWeightPage
 import play.api.i18n.Messages
 import uk.gov.hmrc.govukfrontend.views.viewmodels.summarylist.SummaryListRow
@@ -41,7 +41,7 @@ object ImportWeightSummary {
         actions = Seq(
           ActionItemViewModel(
             "site.change",
-            if (isFinalCheck) "/todo-final-check-mode"
+            if (isFinalCheck) routes.ImportWeightController.onPageLoad(sectorType, FinalCheckMode).url
             else routes.ImportWeightController.onPageLoad(sectorType, CheckMode).url
           )
             .withVisuallyHiddenText(messages("importWeight.change.hidden", sectorName))

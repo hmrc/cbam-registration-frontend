@@ -17,6 +17,7 @@
 package config
 
 import com.google.inject.{Inject, Singleton}
+import models.Mode
 import play.api.Configuration
 import play.api.i18n.Lang
 import play.api.mvc.RequestHeader
@@ -91,8 +92,8 @@ class FrontendAppConfig @Inject() (configuration: Configuration, servicesConfig:
 
   private val addressLookupFrontendHost: String = servicesConfig.baseUrl("address-lookup-frontend")
 
-  val addressLookupContinueUrl: String                      =
-    configuration.get[String]("microservice.services.address-lookup-frontend.urls.continue")
+  def addressLookupContinueUrl(mode: Mode): String          =
+    configuration.get[String](s"microservice.services.address-lookup-frontend.urls.continue$mode")
   def addressLookupInitialiseUrl: String                    = {
     val host = if (addressLookupStubEnabled) cbamStubHost else addressLookupFrontendHost
     s"$host${configuration.get[String]("microservice.services.address-lookup-frontend.urls.initialise")}"

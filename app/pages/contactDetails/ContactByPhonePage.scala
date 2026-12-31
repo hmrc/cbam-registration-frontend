@@ -17,7 +17,7 @@
 package pages.contactDetails
 
 import controllers.contactDetails.routes
-import models.{CheckMode, NormalMode, UserAnswers}
+import models.{CheckMode, FinalCheckMode, NormalMode, UserAnswers}
 import pages.QuestionPage
 import play.api.libs.json.JsPath
 import play.api.mvc.Call
@@ -40,7 +40,7 @@ case object ContactByPhonePage extends QuestionPage[Boolean] {
   override protected def normalModeNextPage(userAnswers: UserAnswers): Call =
     userAnswers.get(ContactByPhonePage) match {
       case Some(true)  => routes.PhoneNumberController.onPageLoad(NormalMode)
-      case Some(false) => routes.AddressLookupController.initialise()
+      case Some(false) => routes.AddressLookupController.initialise(NormalMode)
       case None        => controllers.routes.JourneyRecoveryController.onPageLoad()
     }
 
@@ -55,4 +55,14 @@ case object ContactByPhonePage extends QuestionPage[Boolean] {
       routes.CheckContactDetailsController.onPageLoad()
     }
 
+  override protected def finalCheckModeNextPage(userAnswers: UserAnswers, hasAnswerChanged: Boolean): Call =
+    if (hasAnswerChanged) {
+      userAnswers.get(ContactByPhonePage) match {
+        case Some(true)  => routes.PhoneNumberController.onPageLoad(FinalCheckMode)
+        case Some(false) => controllers.routes.CheckAndSubmitController.onPageLoad()
+        case None        => controllers.routes.JourneyRecoveryController.onPageLoad()
+      }
+    } else {
+      controllers.routes.CheckAndSubmitController.onPageLoad()
+    }
 }

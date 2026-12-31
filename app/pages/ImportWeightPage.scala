@@ -17,7 +17,7 @@
 package pages
 
 import controllers.importDetails.routes
-import models.{NormalMode, UserAnswers}
+import models.{CheckMode, FinalCheckMode, NormalMode, UserAnswers}
 import play.api.libs.json.JsPath
 import play.api.mvc.Call
 import utils.importDetails.SectorConvert.sectorToUrl
@@ -42,16 +42,26 @@ case class ImportWeightPage(sectorType: String) extends QuestionPage[BigDecimal]
     }
 
   override protected def checkModeNextPage(userAnswers: UserAnswers, hasAnswerChanged: Boolean): Call =
-    userAnswers.get(ImportWeightPage(sectorType)) match {
-      case Some(_) =>
-        userAnswers
-          .get(SectorsToImportPage)
-          .map { selectedSectors =>
-            SectorsToImportPage.getNextEmptyImportWeightPage(selectedSectors, userAnswers)
-          }
-          .fold(
-            routes.CheckImportDetailsController.onPageLoad()
-          )(nextImportWeightPage => nextImportWeightPage)
-      case _       => controllers.routes.JourneyRecoveryController.onPageLoad()
+    (userAnswers.get(SectorsToImportPage), userAnswers.get(ImportWeightPage(sectorType))) match {
+      case (Some(sectors), Some(_)) =>
+        SectorsToImportPage.getNextEmptyImportWeightPage(
+          sectors,
+          userAnswers,
+          CheckMode,
+          controllers.importDetails.routes.CheckImportDetailsController.onPageLoad()
+        )
+      case _                        => controllers.routes.JourneyRecoveryController.onPageLoad()
+    }
+
+  override protected def finalCheckModeNextPage(userAnswers: UserAnswers, hasAnswerChanged: Boolean): Call =
+    (userAnswers.get(SectorsToImportPage), userAnswers.get(ImportWeightPage(sectorType))) match {
+      case (Some(sectors), Some(_)) =>
+        SectorsToImportPage.getNextEmptyImportWeightPage(
+          sectors,
+          userAnswers,
+          FinalCheckMode,
+          controllers.routes.CheckAndSubmitController.onPageLoad()
+        )
+      case _                        => controllers.routes.JourneyRecoveryController.onPageLoad()
     }
 }

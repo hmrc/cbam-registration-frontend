@@ -157,7 +157,7 @@ class ContactByPhoneControllerSpec extends SpecBase {
         val result = route(application, request).value
 
         status(result)                 mustEqual SEE_OTHER
-        redirectLocation(result).value mustEqual routes.AddressLookupController.initialise().url
+        redirectLocation(result).value mustEqual routes.AddressLookupController.initialise(NormalMode).url
 
         verify(mockUserAnswersConnector, times(1)).set(
           eqTo(emptyUserAnswers.withPage(ContactByPhonePage, false))

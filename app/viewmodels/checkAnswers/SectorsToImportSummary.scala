@@ -17,14 +17,14 @@
 package viewmodels.checkAnswers
 
 import controllers.importDetails.routes
-import models.{CheckMode, UserAnswers}
+import models.{CheckMode, FinalCheckMode, UserAnswers}
 import pages.SectorsToImportPage
 import play.api.i18n.Messages
 import play.twirl.api.HtmlFormat
 import uk.gov.hmrc.govukfrontend.views.viewmodels.content.HtmlContent
 import uk.gov.hmrc.govukfrontend.views.viewmodels.summarylist.SummaryListRow
-import viewmodels.govuk.summarylist._
-import viewmodels.implicits._
+import viewmodels.govuk.summarylist.*
+import viewmodels.implicits.*
 
 object SectorsToImportSummary {
 
@@ -45,7 +45,7 @@ object SectorsToImportSummary {
         actions = Seq(
           ActionItemViewModel(
             "site.change",
-            if (isFinalCheck) "/todo-final-check-mode"
+            if (isFinalCheck) routes.SectorsToImportController.onPageLoad(FinalCheckMode).url
             else routes.SectorsToImportController.onPageLoad(CheckMode).url
           )
             .withVisuallyHiddenText(messages("sectorsToImport.change.hidden"))

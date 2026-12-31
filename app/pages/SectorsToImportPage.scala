@@ -17,7 +17,7 @@
 package pages
 
 import controllers.importDetails.routes
-import models.{CheckMode, NormalMode, UserAnswers}
+import models.{CheckMode, FinalCheckMode, Mode, NormalMode, UserAnswers}
 import play.api.libs.json.JsPath
 import play.api.mvc.Call
 import utils.importDetails.SectorConvert.sectorToUrl
@@ -55,14 +55,37 @@ case object SectorsToImportPage extends QuestionPage[List[String]] {
 
   override protected def checkModeNextPage(userAnswers: UserAnswers, hasAnswerChanged: Boolean): Call =
     userAnswers.get(SectorsToImportPage) match {
-      case Some(sectors) => getNextEmptyImportWeightPage(sectors, userAnswers)
+      case Some(sectors) =>
+        getNextEmptyImportWeightPage(
+          sectors,
+          userAnswers,
+          CheckMode,
+          controllers.importDetails.routes.CheckImportDetailsController.onPageLoad()
+        )
       case _             => controllers.routes.JourneyRecoveryController.onPageLoad()
     }
 
-  def getNextEmptyImportWeightPage(selectedSectors: List[String], userAnswers: UserAnswers): Call =
+  override protected def finalCheckModeNextPage(userAnswers: UserAnswers, hasAnswerChanged: Boolean): Call =
+    userAnswers.get(SectorsToImportPage) match {
+      case Some(sectors) =>
+        getNextEmptyImportWeightPage(
+          sectors,
+          userAnswers,
+          FinalCheckMode,
+          controllers.routes.CheckAndSubmitController.onPageLoad()
+        )
+      case _             => controllers.routes.JourneyRecoveryController.onPageLoad()
+    }
+
+  def getNextEmptyImportWeightPage(
+      selectedSectors: List[String],
+      userAnswers: UserAnswers,
+      mode: Mode,
+      checkYourAnswersCall: Call
+  ): Call =
     selectedSectors
       .find(sector => userAnswers.get(ImportWeightPage(sectorToUrl(sector))).isEmpty)
-      .fold(
-        controllers.importDetails.routes.CheckImportDetailsController.onPageLoad()
-      )(foundSector => routes.ImportWeightController.onPageLoad(sectorToUrl(foundSector), CheckMode))
+      .fold(checkYourAnswersCall) { foundSector =>
+        routes.ImportWeightController.onPageLoad(sectorToUrl(foundSector), mode)
+      }
 }

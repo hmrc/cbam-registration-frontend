@@ -37,4 +37,10 @@ case object TotalValueImportedPage extends QuestionPage[BigDecimal] {
       case Some(_) => controllers.importDetails.routes.CheckImportDetailsController.onPageLoad()
       case _       => controllers.routes.JourneyRecoveryController.onPageLoad()
     }
+
+  override protected def finalCheckModeNextPage(userAnswers: UserAnswers, hasAnswerChanged: Boolean): Call =
+    userAnswers.get(TotalValueImportedPage) match {
+      case Some(_) => controllers.routes.CheckAndSubmitController.onPageLoad()
+      case _       => controllers.routes.JourneyRecoveryController.onPageLoad()
+    }
 }

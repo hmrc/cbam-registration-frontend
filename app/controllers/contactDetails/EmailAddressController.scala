@@ -72,7 +72,7 @@ class EmailAddressController @Inject() (
                                                      else Future.successful(answersWithEmail)
               updatedAnswers                      <- Future.successful(answersMaybeRemoveEmailVerification)
               _                                   <- userAnswersConnector.set(updatedAnswers)
-            } yield Redirect(EmailAddressPage.nextPage(mode, updatedAnswers, hasChanged))
+            } yield Redirect(EmailAddressPage.nextPage(mode, updatedAnswers))
           }
         )
     }

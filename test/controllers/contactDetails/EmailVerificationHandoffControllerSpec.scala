@@ -20,7 +20,7 @@ import base.SpecBase
 import config.FrontendAppConfig
 import connectors.EmailVerificationConnector
 import models.errors.ApiError.{InternalServerError, UnauthorisedError}
-import models.{CheckMode, NormalMode}
+import models.{CheckMode, FinalCheckMode, NormalMode}
 import org.mockito.ArgumentMatchers.{any, eq as eqTo}
 import org.mockito.Mockito.{reset, times, verify, when}
 import pages.contactDetails.*
@@ -97,6 +97,34 @@ class EmailVerificationHandoffControllerSpec extends SpecBase {
 
         status(result)                 mustEqual SEE_OTHER
         redirectLocation(result).value mustEqual routes.CheckContactDetailsController.onPageLoad().url
+
+        verify(mockEmailVerificationConnector, times(1)).getEmailVerificationStatus(eqTo(testCredId))(any())
+        verify(mockEmailVerificationConnector, times(0)).startEmailVerification(any())(any())
+        verify(mockHelper, times(0)).createRequest(any(), any(), any())(any())
+        verify(mockUserAnswersConnector, times(1)).set(eqTo(userAnswers.withPage(EmailVerifiedPage, true)))(any())
+      }
+    }
+
+    "redirect to CheckAndSubmit and save EmailVerifiedPage if the email address is already verified in final check mode" in {
+      when(mockEmailVerificationConnector.getEmailVerificationStatus(any())(any()))
+        .thenReturn(ResultT.fromValue(emailVerificationStatusResponse))
+      when(mockUserAnswersConnector.set(any())(any())).thenReturn(Future.successful(true))
+
+      val application = applicationBuilder(userAnswers = Some(userAnswers))
+        .overrides(
+          bind[EmailVerificationConnector].toInstance(mockEmailVerificationConnector),
+          bind[StartEmailVerificationJourneyHelper].toInstance(mockHelper),
+          bind[FrontendAppConfig].toInstance(mockConfig)
+        )
+        .build()
+
+      running(application) {
+        val request = FakeRequest(GET, routes.EmailVerificationHandoffController.onPageLoad(FinalCheckMode).url)
+
+        val result = route(application, request).value
+
+        status(result)                 mustEqual SEE_OTHER
+        redirectLocation(result).value mustEqual controllers.routes.CheckAndSubmitController.onPageLoad().url
 
         verify(mockEmailVerificationConnector, times(1)).getEmailVerificationStatus(eqTo(testCredId))(any())
         verify(mockEmailVerificationConnector, times(0)).startEmailVerification(any())(any())

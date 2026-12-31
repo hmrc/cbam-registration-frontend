@@ -27,7 +27,7 @@ class EmailAddressPageSpec extends SpecBase {
 
     "in Normal mode" must {
 
-      "go to the email verification handoff page when an answer has been provided" in {
+      "go to the email verification handoff controller when an answer has been provided" in {
         val answers = emptyUserAnswers.withPage(EmailAddressPage, testEmailAddress)
         EmailAddressPage.nextPage(NormalMode, answers) mustBe
           routes.EmailVerificationHandoffController.onPageLoad(NormalMode)
@@ -41,47 +41,65 @@ class EmailAddressPageSpec extends SpecBase {
 
     "in Check mode" must {
 
-      "go to the email verification handoff page when the answer has changed" in {
-        val answers = emptyUserAnswers.withPage(EmailAddressPage, testEmailAddress)
-        EmailAddressPage.nextPage(CheckMode, answers, hasAnswerChanged = true) mustBe
-          routes.EmailVerificationHandoffController.onPageLoad(CheckMode)
+      "go to the email verification handoff controller when EmailVerifiedPage does not contain true" in {
+        (for {
+          answers          <- Seq(
+                                emptyUserAnswers.withPage(EmailAddressPage, testEmailAddress),
+                                emptyUserAnswers
+                                  .withPage(EmailAddressPage, testEmailAddress)
+                                  .withPage(EmailVerifiedPage, false)
+                              )
+          hasAnswerChanged <- Seq(true, false)
+        } yield (answers, hasAnswerChanged))
+          .foreach { (answers, hasAnswerChanged) =>
+            EmailAddressPage.nextPage(CheckMode, answers, hasAnswerChanged) mustBe
+              routes.EmailVerificationHandoffController.onPageLoad(CheckMode)
+          }
       }
 
-      "go to the email verification handoff page when the answer has changed, regardless of verification status" in {
-        Seq(true, false).foreach { verified =>
-          val answers = emptyUserAnswers
-            .withPage(EmailAddressPage, testEmailAddress)
-            .withPage(EmailVerifiedPage, verified)
-          EmailAddressPage.nextPage(CheckMode, answers, hasAnswerChanged = true) mustBe
-            routes.EmailVerificationHandoffController.onPageLoad(CheckMode)
-        }
-      }
-
-      "go to the CYA page when the answer has not changed and the email address is verified" in {
+      "go to the CYA page when EmailVerifiedPage contains true" in {
         val answers = emptyUserAnswers
           .withPage(EmailAddressPage, testEmailAddress)
           .withPage(EmailVerifiedPage, true)
-        EmailAddressPage.nextPage(CheckMode, answers, hasAnswerChanged = false) mustBe
-          routes.CheckContactDetailsController.onPageLoad()
-      }
-
-      "go to the email verification handoff page when the answer has not changed and the email address is not verified" in {
-        val answers = emptyUserAnswers
-          .withPage(EmailAddressPage, testEmailAddress)
-          .withPage(EmailVerifiedPage, false)
-        EmailAddressPage.nextPage(CheckMode, answers, hasAnswerChanged = false) mustBe
-          routes.EmailVerificationHandoffController.onPageLoad(CheckMode)
-      }
-
-      "go to the email verification handoff page when the answer has not changed and there is no verification status" in {
-        val answers = emptyUserAnswers.withPage(EmailAddressPage, testEmailAddress)
-        EmailAddressPage.nextPage(CheckMode, answers, hasAnswerChanged = false) mustBe
-          routes.EmailVerificationHandoffController.onPageLoad(CheckMode)
+        EmailAddressPage.nextPage(CheckMode, answers) mustBe routes.CheckContactDetailsController.onPageLoad()
       }
 
       "go to journey recovery when there is no answer in the user answers" in {
         val answers = emptyUserAnswers
         EmailAddressPage.nextPage(CheckMode, answers) mustBe controllers.routes.JourneyRecoveryController.onPageLoad()
+      }
+    }
+
+    "in Final Check mode" must {
+
+      "go to the email verification handoff controller when EmailVerifiedPage does not contain true" in {
+        (for {
+          answers          <- Seq(
+                                emptyUserAnswers.withPage(EmailAddressPage, testEmailAddress),
+                                emptyUserAnswers
+                                  .withPage(EmailAddressPage, testEmailAddress)
+                                  .withPage(EmailVerifiedPage, false)
+                              )
+          hasAnswerChanged <- Seq(true, false)
+        } yield (answers, hasAnswerChanged))
+          .foreach { (answers, hasAnswerChanged) =>
+            EmailAddressPage.nextPage(FinalCheckMode, answers, hasAnswerChanged) mustBe
+              routes.EmailVerificationHandoffController.onPageLoad(FinalCheckMode)
+          }
+      }
+
+      "go to the CheckAndSubmit page when EmailVerifiedPage contains true" in {
+        val answers = emptyUserAnswers
+          .withPage(EmailAddressPage, testEmailAddress)
+          .withPage(EmailVerifiedPage, true)
+        EmailAddressPage.nextPage(FinalCheckMode, answers) mustBe
+          controllers.routes.CheckAndSubmitController.onPageLoad()
+      }
+
+      "go to journey recovery when there is no answer in the user answers" in {
+        val answers = emptyUserAnswers
+        EmailAddressPage.nextPage(FinalCheckMode, answers) mustBe
+          controllers.routes.JourneyRecoveryController.onPageLoad()
       }
     }
   }

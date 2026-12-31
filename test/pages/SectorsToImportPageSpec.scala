@@ -55,35 +55,41 @@ class SectorsToImportPageSpec extends SpecBase {
           .onPageLoad("hydrogen", CheckMode)
       }
 
-      "go to CYA when the sectors have been changed and every sector already has a weight" in {
-        SectorsToImportPage.nextPage(CheckMode, answersWithSectors) mustBe
-          routes.CheckImportDetailsController.onPageLoad()
-      }
-
-      "go to CYA when sectors have only been removed" in {
-        val existingAnswers = emptyUserAnswers
-          .withPage(SectorsToImportPage, List("Aluminium", "Cement", "Hydrogen"))
-          .withPage(ImportWeightPage("aluminium"), BigDecimal(5000))
-          .withPage(ImportWeightPage("cement"), BigDecimal(2000))
-          .withPage(ImportWeightPage("hydrogen"), BigDecimal(3000))
-
-        val updatedAnswers = existingAnswers.set(SectorsToImportPage, List("Aluminium", "Hydrogen")).get
-
-        updatedAnswers.get(ImportWeightPage("cement"))          mustBe None
-        SectorsToImportPage.nextPage(CheckMode, updatedAnswers) mustBe routes.CheckImportDetailsController.onPageLoad()
-      }
-
-      "go to CYA when the sectors have not been changed" in {
-        SectorsToImportPage.nextPage(
-          CheckMode,
-          answersWithSectors,
-          false
-        ) mustBe routes.CheckImportDetailsController.onPageLoad()
+      "go to the CYA page when every selected sector already has a weight" in {
+        Seq(true, false).foreach { hasAnswerChanged =>
+          SectorsToImportPage.nextPage(CheckMode, answersWithSectors, hasAnswerChanged) mustBe
+            routes.CheckImportDetailsController.onPageLoad()
+        }
       }
 
       "go to journey recovery when there is no answer in the user answers" in {
         SectorsToImportPage.nextPage(CheckMode, emptyUserAnswers) mustBe controllers.routes.JourneyRecoveryController
           .onPageLoad()
+      }
+    }
+
+    "in Final Check mode" must {
+
+      "go to the next sector without a weight, skipping sectors that already have one, when the sectors have been changed" in {
+        val answers = emptyUserAnswers
+          .withPage(SectorsToImportPage, List("Aluminium", "Cement", "Hydrogen"))
+          .withPage(ImportWeightPage("aluminium"), BigDecimal(5000))
+          .withPage(ImportWeightPage("cement"), BigDecimal(2000))
+
+        SectorsToImportPage.nextPage(FinalCheckMode, answers) mustBe
+          routes.ImportWeightController.onPageLoad("hydrogen", FinalCheckMode)
+      }
+
+      "go to the CheckAndSubmit page when every selected sector already has a weight" in {
+        Seq(true, false).foreach { hasAnswerChanged =>
+          SectorsToImportPage.nextPage(FinalCheckMode, answersWithSectors, hasAnswerChanged) mustBe
+            controllers.routes.CheckAndSubmitController.onPageLoad()
+        }
+      }
+
+      "go to journey recovery when there is no answer in the user answers" in {
+        SectorsToImportPage.nextPage(FinalCheckMode, emptyUserAnswers) mustBe
+          controllers.routes.JourneyRecoveryController.onPageLoad()
       }
     }
 

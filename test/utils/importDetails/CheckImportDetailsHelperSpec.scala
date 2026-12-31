@@ -17,7 +17,7 @@
 package utils.importDetails
 
 import base.SpecBase
-import models.{CheckMode, UserAnswers}
+import models.{CheckMode, FinalCheckMode, UserAnswers}
 import pages.*
 import play.api.i18n.Messages
 import uk.gov.hmrc.govukfrontend.views.Aliases.Text
@@ -92,7 +92,8 @@ class CheckImportDetailsHelperSpec extends SpecBase {
           ActionItem(
             content = Text("Change"),
             href =
-              if (isFinalCheck) "/todo-final-check-mode"
+              if (isFinalCheck)
+                controllers.importDetails.routes.TotalValueImportedController.onPageLoad(FinalCheckMode).url
               else controllers.importDetails.routes.TotalValueImportedController.onPageLoad(CheckMode).url,
             visuallyHiddenText =
               Some("the total value of CBAM goods you imported between 11 June 2024 and 11 June 2025")
@@ -107,7 +108,8 @@ class CheckImportDetailsHelperSpec extends SpecBase {
           ActionItem(
             content = Text("Change"),
             href =
-              if (isFinalCheck) "/todo-final-check-mode"
+              if (isFinalCheck)
+                controllers.importDetails.routes.SectorsToImportController.onPageLoad(FinalCheckMode).url
               else controllers.importDetails.routes.SectorsToImportController.onPageLoad(CheckMode).url,
             visuallyHiddenText = Some("sectors expected to import")
           )
@@ -121,14 +123,16 @@ class CheckImportDetailsHelperSpec extends SpecBase {
           ActionItem(
             content = Text("Change"),
             href =
-              if (isFinalCheck) "/todo-final-check-mode"
+              if (isFinalCheck)
+                controllers.importDetails.routes.ImportWeightController.onPageLoad("aluminium", FinalCheckMode).url
               else controllers.importDetails.routes.ImportWeightController.onPageLoad("aluminium", CheckMode).url,
             visuallyHiddenText = Some("the estimated weight of aluminium you expect to import")
           ),
           ActionItem(
             content = Text("Change"),
             href =
-              if (isFinalCheck) "/todo-final-check-mode"
+              if (isFinalCheck)
+                controllers.importDetails.routes.ImportWeightController.onPageLoad("iron-and-steel", FinalCheckMode).url
               else controllers.importDetails.routes.ImportWeightController.onPageLoad("iron-and-steel", CheckMode).url,
             visuallyHiddenText = Some("the estimated weight of iron and steel you expect to import")
           )

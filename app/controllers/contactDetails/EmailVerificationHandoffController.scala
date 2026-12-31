@@ -20,7 +20,7 @@ import config.FrontendAppConfig
 import connectors.{EmailVerificationConnector, UserAnswersConnector}
 import controllers.actions.*
 import models.errors.ApiError.UnauthorisedError
-import models.{CheckMode, Mode, NormalMode}
+import models.{CheckMode, FinalCheckMode, Mode, NormalMode}
 import pages.contactDetails.*
 import play.api.Logging
 import play.api.i18n.{I18nSupport, MessagesApi}
@@ -67,9 +67,9 @@ class EmailVerificationHandoffController @Inject() (
                   updatedAnswers <- Future.fromTry(request.userAnswers.set(EmailVerifiedPage, true))
                   _              <- userAnswersConnector.set(updatedAnswers)
                 } yield mode match {
-                  case NormalMode =>
-                    Redirect(controllers.contactDetails.routes.ContactByPhoneController.onPageLoad(NormalMode))
-                  case CheckMode  => Redirect(routes.CheckContactDetailsController.onPageLoad())
+                  case NormalMode     => Redirect(routes.ContactByPhoneController.onPageLoad(NormalMode))
+                  case CheckMode      => Redirect(routes.CheckContactDetailsController.onPageLoad())
+                  case FinalCheckMode => Redirect(controllers.routes.CheckAndSubmitController.onPageLoad())
                 }
               } else if (successResponse.isLocked(emailAddress)) {
                 Future.successful(Redirect(controllers.contactDetails.routes.EmailRequestLimitController.onPageLoad()))

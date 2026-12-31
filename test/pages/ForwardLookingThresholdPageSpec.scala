@@ -116,5 +116,21 @@ class ForwardLookingThresholdPageSpec extends SpecBase {
         }
       }
     }
+
+    "in Final Check mode" must {
+
+      "redirect to journey recovery" in {
+        val answers = emptyUserAnswers
+          .withPage(ForwardLookingThresholdPage, true)
+          .withPage(ExpectToExceedThresholdPage, LocalDate.now())
+          .withPage(BackwardLookingThresholdPage, true)
+          .withPage(BackwardLookingDatePage, LocalDate.now())
+
+        Seq(true, false).foreach { hasAnswerChanged =>
+          ForwardLookingThresholdPage.nextPage(FinalCheckMode, answers, hasAnswerChanged) mustBe
+            routes.JourneyRecoveryController.onPageLoad()
+        }
+      }
+    }
   }
 }

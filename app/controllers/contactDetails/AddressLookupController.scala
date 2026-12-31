@@ -18,6 +18,7 @@ package controllers.contactDetails
 
 import connectors.{AddressLookupConnector, UserAnswersConnector}
 import controllers.actions.*
+import models.{FinalCheckMode, Mode}
 import pages.contactDetails.*
 import play.api.Logging
 import play.api.i18n.{I18nSupport, MessagesApi}
@@ -43,9 +44,9 @@ class AddressLookupController @Inject() (
     with I18nSupport
     with Logging {
 
-  def initialise(): Action[AnyContent] =
+  def initialise(mode: Mode): Action[AnyContent] =
     (identify andThen requireCbam andThen getData andThen requireData).async { implicit request =>
-      val addressLookupRequest = startJourneyHelper.createRequest()
+      val addressLookupRequest = startJourneyHelper.createRequest(mode)
       addressLookupConnector.initialiseJourney(addressLookupRequest).value.map {
         case Left(error)        =>
           logger.warn(s"[AddressLookupController][initialise] Unable to initialise address lookup journey: $error")
@@ -55,7 +56,7 @@ class AddressLookupController @Inject() (
       }
     }
 
-  def getAddress(id: String): Action[AnyContent] =
+  def getAddress(id: String, mode: Mode): Action[AnyContent] =
     (identify andThen requireCbam andThen getData andThen requireData).async { implicit request =>
       addressLookupConnector.getAddress(id).value.flatMap {
         case Left(error)                  =>
@@ -65,7 +66,10 @@ class AddressLookupController @Inject() (
           for {
             updatedAnswers <- Future.fromTry(request.userAnswers.set(AddressPage, addressLookupResponse.address))
             _              <- userAnswersConnector.set(updatedAnswers)
-          } yield Redirect(routes.CheckContactDetailsController.onPageLoad())
+          } yield mode match {
+            case FinalCheckMode => Redirect(controllers.routes.CheckAndSubmitController.onPageLoad())
+            case _              => Redirect(routes.CheckContactDetailsController.onPageLoad())
+          }
       }
     }
 }

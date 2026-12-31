@@ -16,7 +16,7 @@
 
 package pages
 
-import models.{CheckMode, Mode, NormalMode, UserAnswers}
+import models.{CheckMode, FinalCheckMode, Mode, NormalMode, UserAnswers}
 import play.api.mvc.Call
 
 trait Navigable {
@@ -25,8 +25,11 @@ trait Navigable {
 
   protected def checkModeNextPage(userAnswers: UserAnswers, hasAnswerChanged: Boolean): Call
 
+  protected def finalCheckModeNextPage(userAnswers: UserAnswers, hasAnswerChanged: Boolean): Call
+
   final def nextPage(mode: Mode, userAnswers: UserAnswers, hasAnswerChanged: Boolean = true): Call = mode match {
-    case NormalMode => normalModeNextPage(userAnswers)
-    case CheckMode  => checkModeNextPage(userAnswers, hasAnswerChanged)
+    case NormalMode     => normalModeNextPage(userAnswers)
+    case CheckMode      => checkModeNextPage(userAnswers, hasAnswerChanged)
+    case FinalCheckMode => finalCheckModeNextPage(userAnswers, hasAnswerChanged)
   }
 }

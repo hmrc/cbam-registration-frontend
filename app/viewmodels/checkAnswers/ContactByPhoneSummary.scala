@@ -17,7 +17,7 @@
 package viewmodels.checkAnswers
 
 import controllers.contactDetails.routes
-import models.{CheckMode, UserAnswers}
+import models.{CheckMode, FinalCheckMode, UserAnswers}
 import pages.contactDetails.ContactByPhonePage
 import play.api.i18n.Messages
 import uk.gov.hmrc.govukfrontend.views.viewmodels.summarylist.SummaryListRow
@@ -36,7 +36,7 @@ object ContactByPhoneSummary {
         actions = Seq(
           ActionItemViewModel(
             "site.change",
-            if (isFinalCheck) "/todo-final-check-mode"
+            if (isFinalCheck) routes.ContactByPhoneController.onPageLoad(FinalCheckMode).url
             else routes.ContactByPhoneController.onPageLoad(CheckMode).url
           )
             .withVisuallyHiddenText(messages("contactByPhone.change.hidden"))

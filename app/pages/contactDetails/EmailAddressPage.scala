@@ -17,7 +17,7 @@
 package pages.contactDetails
 
 import controllers.contactDetails.routes
-import models.{CheckMode, NormalMode, UserAnswers}
+import models.{CheckMode, FinalCheckMode, NormalMode, UserAnswers}
 import pages.QuestionPage
 import play.api.libs.json.JsPath
 import play.api.mvc.Call
@@ -36,8 +36,15 @@ case object EmailAddressPage extends QuestionPage[String] {
 
   override protected def checkModeNextPage(userAnswers: UserAnswers, hasAnswerChanged: Boolean): Call =
     (userAnswers.get(EmailAddressPage), userAnswers.get(EmailVerifiedPage)) match {
-      case (Some(_), Some(true)) if !hasAnswerChanged => routes.CheckContactDetailsController.onPageLoad()
-      case (Some(_), _)                               => routes.EmailVerificationHandoffController.onPageLoad(CheckMode)
-      case _                                          => controllers.routes.JourneyRecoveryController.onPageLoad()
+      case (Some(_), Some(true)) => routes.CheckContactDetailsController.onPageLoad()
+      case (Some(_), _)          => routes.EmailVerificationHandoffController.onPageLoad(CheckMode)
+      case _                     => controllers.routes.JourneyRecoveryController.onPageLoad()
+    }
+
+  override protected def finalCheckModeNextPage(userAnswers: UserAnswers, hasAnswerChanged: Boolean): Call =
+    (userAnswers.get(EmailAddressPage), userAnswers.get(EmailVerifiedPage)) match {
+      case (Some(_), Some(true)) => controllers.routes.CheckAndSubmitController.onPageLoad()
+      case (Some(_), _)          => routes.EmailVerificationHandoffController.onPageLoad(FinalCheckMode)
+      case _                     => controllers.routes.JourneyRecoveryController.onPageLoad()
     }
 }

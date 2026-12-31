@@ -18,7 +18,7 @@ package utils.contactDetails
 
 import base.SpecBase
 import config.FrontendAppConfig
-import models.{CheckMode, NormalMode}
+import models.{CheckMode, FinalCheckMode, NormalMode}
 import models.emailVerification.EmailModel
 import org.mockito.ArgumentMatchers.{any, eq as eqTo}
 import org.mockito.Mockito.*
@@ -64,6 +64,20 @@ class StartEmailVerificationJourneyHelperSpec extends SpecBase {
       result mustBe testEmailVerificationRequest.copy(
         continueUrl =
           s"http://localhost:11010${controllers.contactDetails.routes.EmailVerificationResultController.onPageLoad(CheckMode).url}",
+        backUrl = expectedBackUrl,
+        email = EmailModel(address = testEmail, enterUrl = expectedBackUrl)
+      )
+    }
+
+    "create the request when starting email verification in final check mode" in {
+      val expectedBackUrl =
+        s"http://localhost:11010${controllers.contactDetails.routes.EmailAddressController.onPageLoad(FinalCheckMode).url}"
+
+      val result = helper.createRequest(testCredId, testEmail, FinalCheckMode)
+
+      result mustBe testEmailVerificationRequest.copy(
+        continueUrl =
+          s"http://localhost:11010${controllers.contactDetails.routes.EmailVerificationResultController.onPageLoad(FinalCheckMode).url}",
         backUrl = expectedBackUrl,
         email = EmailModel(address = testEmail, enterUrl = expectedBackUrl)
       )

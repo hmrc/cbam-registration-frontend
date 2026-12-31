@@ -57,5 +57,26 @@ class TotalValueImportedPageSpec extends SpecBase {
         TotalValueImportedPage.nextPage(CheckMode, answers) mustBe routes.JourneyRecoveryController.onPageLoad()
       }
     }
+
+    "in Final Check mode" must {
+
+      "go to the CheckAndSubmit page when the answer has changed" in {
+        val answers = emptyUserAnswers.withPage(TotalValueImportedPage, 1234.56)
+        TotalValueImportedPage.nextPage(FinalCheckMode, answers) mustBe
+          controllers.routes.CheckAndSubmitController.onPageLoad()
+      }
+
+      "go to the CheckAndSubmit page when the answer has not changed" in {
+        val answers = emptyUserAnswers.withPage(TotalValueImportedPage, 1234.56)
+        TotalValueImportedPage.nextPage(FinalCheckMode, answers, hasAnswerChanged = false) mustBe
+          controllers.routes.CheckAndSubmitController.onPageLoad()
+      }
+
+      "go to journey recovery when there is no answer in the user answers" in {
+        val answers = emptyUserAnswers
+        TotalValueImportedPage.nextPage(FinalCheckMode, answers) mustBe
+          controllers.routes.JourneyRecoveryController.onPageLoad()
+      }
+    }
   }
 }
