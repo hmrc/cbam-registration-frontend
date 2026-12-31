@@ -18,7 +18,7 @@ package common
 
 import models.addressLookup.*
 import models.emailVerification.*
-import models.{Address, CDSResponseDetail, ContactInformation, Country, UserAnswers}
+import models.{Address, CDSResponseDetail, ContactInformation, Country, RegistrationDetails, UserAnswers}
 import uk.gov.hmrc.govukfrontend.views.Aliases.Text
 import uk.gov.hmrc.govukfrontend.views.viewmodels.summarylist.*
 import uk.gov.hmrc.govukfrontend.views.viewmodels.tasklist.{TaskList, TaskListItem, TaskListItemStatus, TaskListItemTitle}
@@ -248,4 +248,5 @@ trait TestData {
     )
   )
 
+  val testRegistrationDetails = RegistrationDetails("ABCDE1234567890")
 }
