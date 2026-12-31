@@ -21,7 +21,7 @@ import controllers.actions.*
 import models.errors.ApiError.NotFoundError
 import play.api.Logging
 import play.api.i18n.{I18nSupport, MessagesApi}
-import play.api.mvc.{Action, AnyContent, MessagesControllerComponents}
+import play.api.mvc.{Action, AnyContent, MessagesControllerComponents, Result}
 import uk.gov.hmrc.play.bootstrap.frontend.controller.FrontendBaseController
 
 import javax.inject.Inject
@@ -40,7 +40,8 @@ class ServiceEntryController @Inject() (
     with Logging {
 
   def onPageLoad(): Action[AnyContent] = (identify andThen getData).async { implicit request =>
-    lazy val serviceEntryRedirect = request.userAnswers match {
+
+    def serviceEntryRedirect(hasCbamEnrolment: Boolean): Future[Result] = request.userAnswers match {
       case None    =>
         for {
           _ <- userAnswersConnector.create(request.credId)
@@ -56,12 +57,12 @@ class ServiceEntryController @Inject() (
           case Right(_)            =>
             Future.successful(Redirect(routes.AlreadyRegisteredController.onPageLoad()))
           case Left(NotFoundError) =>
-            serviceEntryRedirect
+            serviceEntryRedirect(hasCbamEnrolment = true)
           case Left(_)             =>
             Future.successful(Redirect(routes.JourneyRecoveryController.onPageLoad()))
         }
       case None       =>
-        serviceEntryRedirect
+        serviceEntryRedirect(hasCbamEnrolment = false)
     }
   }
 }
